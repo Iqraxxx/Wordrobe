@@ -1112,6 +1112,76 @@
   <!-- Toast -->
   <div class="toast" id="toast"></div>
 
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, setDoc, onSnapshot, updateDoc, increment, arrayUnion
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBIS7wMJFybOEqrCYlzw9nqsu0LUOecv14",
+      authDomain: "wordrobe-699b5.firebaseapp.com",
+      projectId: "wordrobe-699b5",
+      storageBucket: "wordrobe-699b5.firebasestorage.app",
+      messagingSenderId: "974249697609",
+      appId: "1:974249697609:web:ce569f8ce5a964a660fa98"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const NOTES_COLLECTION = collection(db, 'artifacts', 'wordrobe-699b5', 'public', 'data', 'notes');
+
+    window.__firebaseReady = false;
+    window.__wordrobeDB = {
+      async addNote(note) {
+        if (!auth.currentUser) return false;
+        const ref = doc(NOTES_COLLECTION, note.id);
+        await setDoc(ref, { ...note, createdAt: Date.now() });
+        return true;
+      },
+      async toggleReaction(postId, type, isNowActive) {
+        if (!auth.currentUser) return;
+        const ref = doc(NOTES_COLLECTION, postId);
+        const field = type === 'fits' ? 'fitsCount' : 'warmthCount';
+        await updateDoc(ref, { [field]: increment(isNowActive ? 1 : -1) }).catch(() => {});
+      },
+      async addPocketNote(postId, pocketNote) {
+        if (!auth.currentUser) return;
+        const ref = doc(NOTES_COLLECTION, postId);
+        await updateDoc(ref, { pocketNotes: arrayUnion(pocketNote) }).catch(() => {});
+      }
+    };
+
+    // Sign in anonymously first, then listen to live shared notes
+    signInAnonymously(auth).then(() => {
+      window.__firebaseReady = true;
+      onSnapshot(NOTES_COLLECTION, (snapshot) => {
+        if (snapshot.empty) {
+          // Seed initial wordrobe notes to Firestore once if the database is brand new
+          if (typeof window.__seedFirestoreIfEmpty === 'function') {
+            window.__seedFirestoreIfEmpty(async (note) => {
+              const ref = doc(NOTES_COLLECTION, note.id);
+              await setDoc(ref, { ...note, createdAt: Date.now() - Math.floor(Math.random() * 100000) });
+            });
+          }
+          return;
+        }
+        const remoteNotes = [];
+        snapshot.forEach((d) => remoteNotes.push(d.data()));
+        remoteNotes.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        if (typeof window.__syncRemotePosts === 'function') {
+          window.__syncRemotePosts(remoteNotes);
+        }
+      }, (err) => {
+        console.warn('wordrobe sync error:', err.message);
+      });
+    }).catch((err) => {
+      console.warn('Anonymous auth skipped:', err.message);
+    });
+  </script>
+
   <script>
     const SHELVES = [
       {
@@ -1286,6 +1356,28 @@ It's never about how you are, it's about how they make you feel you are. You can
     const STORAGE_KEY_POSTS = 'wordrobe_posts_v1';
     const STORAGE_KEY_REACTIONS = 'wordrobe_reactions_v1';
     const STORAGE_KEY_THEME = 'wordrobe_theme';
+    const STORAGE_KEY_IDENTITY = 'wordrobe_my_name_v1';
+
+    // Keeps one consistent cute anonymous name per visitor (no login needed)
+    function getMyCuteName() {
+      try {
+        let saved = localStorage.getItem(STORAGE_KEY_IDENTITY);
+        if (!saved) {
+          saved = getRandomCuteName();
+          localStorage.setItem(STORAGE_KEY_IDENTITY, saved);
+        }
+        return saved;
+      } catch (e) {
+        return getRandomCuteName();
+      }
+    }
+
+    // Lightweight Layer 1 filter to gently block spam links or obvious slurs
+    const BLOCKED_TERMS = ['http://', 'https://', 'www.', '.com/', 'bit.ly'];
+    function isNoteKind(text) {
+      const lower = text.toLowerCase();
+      return !BLOCKED_TERMS.some(term => lower.includes(term));
+    }
 
     let activeShelf = null;
     let currentPostId = null;
@@ -1320,6 +1412,24 @@ It's never about how you are, it's about how they make you feel you are. You can
 
     let posts = loadPosts();
     let userReactions = loadUserReactions();
+
+    // Sync callbacks called by Firebase when remote notes update
+    window.__seedFirestoreIfEmpty = function(saveFn) {
+      SEED_POSTS.forEach(note => saveFn(note));
+    };
+
+    window.__syncRemotePosts = function(remotePosts) {
+      posts = remotePosts;
+      savePosts();
+      if (activeShelf) renderPosts();
+      if (currentPostId) {
+        const updated = posts.find(p => p.id === currentPostId);
+        if (updated) {
+          renderReaderReactions(updated);
+          renderPocketNotes(updated);
+        }
+      }
+    };
 
     // Theme Switcher (Default: Pure White)
     function setTheme(theme) {
@@ -1402,6 +1512,9 @@ It's never about how you are, it's about how they make you feel you are. You can
       saveUserReactions();
       renderPosts();
       if (currentPostId === postId) renderReaderReactions(post);
+      if (window.__wordrobeDB && window.__firebaseReady) {
+        window.__wordrobeDB.toggleReaction(postId, type, isNowActive);
+      }
     }
 
     function renderPosts() {
@@ -1520,19 +1633,27 @@ It's never about how you are, it's about how they make you feel you are. You can
         input.focus();
         return;
       }
+      if (!isNoteKind(text)) {
+        showToast('Please leave links out and keep wordrobe gentle.');
+        return;
+      }
       if (!currentPostId) return;
 
       const post = posts.find(p => p.id === currentPostId);
       if (!post) return;
 
       if (!post.pocketNotes) post.pocketNotes = [];
-      const cuteName = getRandomCuteName();
-      post.pocketNotes.push({ text, author: cuteName, date: 'Just now' });
+      const cuteName = getMyCuteName();
+      const pocketObj = { text, author: cuteName, date: 'Just now' };
+      post.pocketNotes.push(pocketObj);
 
       input.value = '';
       savePosts();
       renderPocketNotes(post);
       renderPosts();
+      if (window.__wordrobeDB && window.__firebaseReady) {
+        window.__wordrobeDB.addPocketNote(currentPostId, pocketObj);
+      }
       showToast(`Tucked inside the pocket as ${cuteName}.`);
 
       const list = document.getElementById('pocketList');
@@ -1600,8 +1721,13 @@ It's never about how you are, it's about how they make you feel you are. You can
       const title = document.getElementById('noteTitle').value.trim();
       const content = document.getElementById('noteContent').value.trim();
       if (!content) return;
+      if (!isNoteKind(title + ' ' + content)) {
+        showToast('Please leave links out and keep wordrobe gentle.');
+        return;
+      }
 
       const shelfMeta = SHELVES.find(s => s.id === shelf) || SHELVES[0];
+      const myName = getMyCuteName();
       const newPost = {
         id: 'note-' + Date.now(),
         title: title,
@@ -1610,7 +1736,7 @@ It's never about how you are, it's about how they make you feel you are. You can
         accent: shelfMeta.accent,
         excerpt: content.length > 140 ? content.slice(0, 140).trim() + '...' : content,
         content: content,
-        signature: 'anonymous',
+        signature: myName,
         fitsCount: 0,
         warmthCount: 0,
         pocketNotes: []
@@ -1618,9 +1744,12 @@ It's never about how you are, it's about how they make you feel you are. You can
 
       posts.unshift(newPost);
       savePosts();
+      if (window.__wordrobeDB && window.__firebaseReady) {
+        window.__wordrobeDB.addNote(newPost);
+      }
       closeModal('hangModal');
       openShelf(shelf);
-      showToast('Hung anonymously inside ' + shelf + '.');
+      showToast(`Hung as ${myName} inside ${shelf}.`);
     }
 
     function triggerRelease() {

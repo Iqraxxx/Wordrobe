@@ -1847,15 +1847,60 @@ It's never about how you are, it's about how they make you feel you are. You can
     const STORAGE_KEY_POSTS = 'wordrobe_posts_v1';
     const STORAGE_KEY_REACTIONS = 'wordrobe_reactions_v1';
     const STORAGE_KEY_THEME = 'wordrobe_theme_v1';
+    const STORAGE_KEY_MY_NOTES = 'wordrobe_my_notes_v1';
     let activeShelf = null;
     let currentPostId = null;
 
+    function getMyNoteIds() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_MY_NOTES) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function addMyNoteId(id) {
+      try {
+        const list = getMyNoteIds();
+        if (!list.includes(id)) {
+          list.push(id);
+          localStorage.setItem(STORAGE_KEY_MY_NOTES, JSON.stringify(list));
+        }
+      } catch (e) {}
+    }
+
+    function removeMyNoteId(id) {
+      try {
+        const list = getMyNoteIds().filter(x => x !== id);
+        localStorage.setItem(STORAGE_KEY_MY_NOTES, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function isMyNote(id) {
+      return getMyNoteIds().includes(id);
+    }
+
+    function deleteMyNote(event, postId) {
+      if (event) event.stopPropagation();
+      if (!isMyNote(postId)) return;
+      posts = posts.filter(p => p.id !== postId);
+      removeMyNoteId(postId);
+      savePosts();
+      if (window.__wordrobeDB && window.__firebaseReady) {
+        window.__wordrobeDB.deleteNote(postId);
+      }
+      if (currentPostId === postId) closeReader();
+      renderAlmirah();
+      if (activeShelf) renderPosts();
+      showToast('Taken off the hanger.');
+    }
+
     function getMyCuteName() {
       try {
-        let name = localStorage.getItem('wordrobe_cute_name');
+        let name = localStorage.getItem('wordrobe_my_name_v1');
         if (!name) {
           name = getRandomCuteName();
-          localStorage.setItem('wordrobe_cute_name', name);
+          localStorage.setItem('wordrobe_my_name_v1', name);
         }
         return name;
       } catch (e) {
@@ -2324,7 +2369,10 @@ It's never about how you are, it's about how they make you feel you are. You can
                   Passed along <span>${post.shareCount || 0}</span>
                 </button>
               </div>
-              <span class="pocket-link" onclick="event.stopPropagation(); openReader('${post.id}', true)">${noteCount === 0 ? '+ Tuck a note inside the pocket' : `${noteCount} pocket ${noteCount === 1 ? 'note' : 'notes'} · + Tuck one inside`}</span>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                ${isMyNote(post.id) && !showAdmin ? `<button class="danger-btn" onclick="deleteMyNote(event, '${post.id}')">Take off the hanger</button>` : ''}
+                <span class="pocket-link" onclick="event.stopPropagation(); openReader('${post.id}', true)">${noteCount === 0 ? '+ Tuck a note inside the pocket' : `${noteCount} pocket ${noteCount === 1 ? 'note' : 'notes'} · + Tuck one inside`}</span>
+              </div>
             </div>
           </article>
         `;
@@ -2379,6 +2427,7 @@ It's never about how you are, it's about how they make you feel you are. You can
         <button class="react-btn" onclick="openShareCardModal()">
           Passed along <span>${post.shareCount || 0}</span>
         </button>
+        ${isMyNote(post.id) ? `<button class="danger-btn" onclick="deleteMyNote(event, '${post.id}')">Take off the hanger</button>` : ''}
       `;
     }
 
@@ -2657,6 +2706,7 @@ It's never about how you are, it's about how they make you feel you are. You can
       };
 
       posts.unshift(newPost);
+      addMyNoteId(newPost.id);
       savePosts();
       if (window.__wordrobeDB && window.__firebaseReady) {
         window.__wordrobeDB.addNote(newPost);

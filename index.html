@@ -392,9 +392,19 @@
       background: var(--surface-soft);
     }
 
+    .back-icon-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
     .current-shelf-heading {
       font-family: 'Lora', Georgia, serif;
-      font-size: 1.35rem;
+      font-size: 1.45rem;
       font-weight: 400;
       color: var(--text);
     }
@@ -1310,7 +1320,8 @@
     <!-- Inline Admin Mode Bar (only visible when unlocked as admin) -->
     <div class="admin-banner" id="adminBanner">
       <div id="adminBannerText">Admin mode active · Your visits are ignored</div>
-      <div style="display:flex; gap:8px;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="danger-btn" onclick="resetAnalyticsStats()">Reset stats</button>
         <button class="btn btn-secondary" style="padding:6px 12px; font-size:0.78rem;" onclick="exitAdminMode()">Exit admin</button>
       </div>
     </div>
@@ -1328,7 +1339,11 @@
     <!-- Selected Shelf Notes View -->
     <section class="shelf-view" id="shelfView">
       <div class="shelf-view-header">
-        <button class="back-almirah-btn" onclick="showAlmirah()">&larr; Back to wordrobe</button>
+        <button class="back-almirah-btn back-icon-btn" onclick="showAlmirah()" aria-label="Back to wordrobe" title="Back">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"></path>
+          </svg>
+        </button>
         <h2 class="current-shelf-heading" id="currentShelfHeading"></h2>
         <button class="back-almirah-btn" id="shareShelfBtn" onclick="shareCurrentShelf()">Share shelf</button>
       </div>
@@ -1367,7 +1382,7 @@
             <div style="font-size:0.82rem; color:var(--muted);">Live analytics & moderation</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="closeAdminDashboard(); openHangModal();">+ Add note</button>
+            <button class="danger-btn" onclick="resetAnalyticsStats()">Reset stats</button>
             <button class="btn btn-secondary" onclick="closeAdminDashboard()">Exit admin</button>
           </div>
         </div>
@@ -1391,7 +1406,11 @@
   <div id="reader" role="dialog" aria-modal="true" aria-label="Reading note">
     <div class="reader-inner">
       <div class="reader-top">
-        <button class="back-btn" onclick="closeReader()">&larr; Back to shelf</button>
+        <button class="back-btn back-icon-btn" onclick="closeReader()" aria-label="Back to shelf" title="Back">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"></path>
+          </svg>
+        </button>
         <button class="copy-btn" id="copyBtn" onclick="openShareCardModal()">Share card</button>
       </div>
       <div class="meta" id="readerMeta"></div>
@@ -1596,6 +1615,18 @@
         if (shelfId) payload[`shelfTime.${shelfId}`] = increment(seconds);
         if (postId) payload[`postTime.${postId}`] = increment(seconds);
         await setDoc(ANALYTICS_DOC, payload, { merge: true }).catch(() => {});
+      },
+      async resetStats() {
+        if (!auth.currentUser) return;
+        await setDoc(ANALYTICS_DOC, {
+          uniqueVisitors: 0,
+          totalVisits: 0,
+          lastVisitorAt: 0,
+          shelfTime: {},
+          postTime: {},
+          postReads: {},
+          postUniqueReaders: {}
+        }).catch(() => {});
       }
     };
 
@@ -1658,10 +1689,10 @@
 
     const SHELVES = [
       {
-        id: 'Heavy Coats',
-        name: 'Heavy Coats',
-        accent: '#4A5568',
-        description: 'Thoughts that weigh heavy on you—things you have faced, suffered through, or emotions that feel hard to carry alone.'
+        id: 'What Fits Right Now',
+        name: 'Regular Wear',
+        accent: '#527066',
+        description: 'Thoughts that regularly occur, things that come to your head, small wins, and little moments from your everyday.'
       },
       {
         id: 'Worn Soft',
@@ -1670,16 +1701,16 @@
         description: 'Gentle reminders and quiet words to keep close, like something familiar that brings a little comfort on hard days.'
       },
       {
+        id: 'Heavy Coats',
+        name: 'Heavy Coats',
+        accent: '#4A5568',
+        description: 'Thoughts that weigh heavy on you—things you have faced, suffered through, or emotions that feel hard to carry alone.'
+      },
+      {
         id: 'Things I Never Wore',
         name: 'Things I Never Wore',
         accent: '#7B6D65',
         description: 'Unspoken words, unsent letters, and the things you kept folded away instead of saying out loud.'
-      },
-      {
-        id: 'Messy & Unsorted',
-        name: 'Messy & Unsorted',
-        accent: '#5C5470',
-        description: 'Confusions, doubts, quiet guilts, and tangled late-night thoughts that don’t quite make sense yet.'
       },
       {
         id: "Things I've outgrown",
@@ -1688,10 +1719,10 @@
         description: 'Old habits, past versions of yourself, or people and expectations that no longer fit who you are becoming.'
       },
       {
-        id: 'What Fits Right Now',
-        name: 'What Fits Right Now',
-        accent: '#527066',
-        description: 'Small wins, honest realizations, and pieces of clarity that feel true in this exact moment.'
+        id: 'Messy & Unsorted',
+        name: 'Messy & Unsorted',
+        accent: '#5C5470',
+        description: 'Confusions, doubts, quiet guilts, and tangled late-night thoughts that don’t quite make sense yet.'
       }
     ];
 
@@ -1858,45 +1889,37 @@ It's never about how you are, it's about how they make you feel you are. You can
       if (!ctx) return;
       const now = ctx.currentTime;
 
-      // 1. Hollow wooden knob release ("tuck")
-      const knockOsc = ctx.createOscillator();
-      const knockGain = ctx.createGain();
-      knockOsc.type = 'triangle';
-      knockOsc.frequency.setValueAtTime(165, now);
-      knockOsc.frequency.exponentialRampToValueAtTime(68, now + 0.065);
-      knockGain.gain.setValueAtTime(0.001, now);
-      knockGain.gain.linearRampToValueAtTime(0.22, now + 0.008);
-      knockGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-      knockOsc.connect(knockGain);
-      knockGain.connect(ctx.destination);
-      knockOsc.start(now);
-      knockOsc.stop(now + 0.1);
-
-      // 2. Smooth low wooden rail glide (no chime)
-      const dur = 0.26;
+      const dur = 0.28;
       const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
       const data = buf.getChannelData(0);
       for (let i = 0; i < data.length; i++) {
         const t = i / data.length;
-        const env = Math.pow(Math.sin(t * Math.PI), 0.85);
+        // Soft fade-in and gentle tapered release
+        const env = Math.pow(Math.sin(t * Math.PI), 1.3);
         data[i] = (Math.random() * 2 - 1) * env;
       }
+
       const slide = ctx.createBufferSource();
       slide.buffer = buf;
-      const slideFilter = ctx.createBiquadFilter();
-      slideFilter.type = 'bandpass';
-      slideFilter.frequency.setValueAtTime(280, now + 0.03);
-      slideFilter.frequency.linearRampToValueAtTime(420, now + 0.14);
-      slideFilter.frequency.exponentialRampToValueAtTime(180, now + dur);
-      slideFilter.Q.value = 1.6;
-      const slideGain = ctx.createGain();
-      slideGain.gain.setValueAtTime(0.001, now + 0.03);
-      slideGain.gain.linearRampToValueAtTime(0.14, now + 0.09);
-      slideGain.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.03);
-      slide.connect(slideFilter);
-      slideFilter.connect(slideGain);
-      slideGain.connect(ctx.destination);
-      slide.start(now + 0.03);
+
+      // Warm, airy low-mid bandpass sweep like wood gliding on a felt track
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(520, now);
+      filter.frequency.exponentialRampToValueAtTime(920, now + dur * 0.55);
+      filter.frequency.exponentialRampToValueAtTime(420, now + dur);
+      filter.Q.value = 1.4;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.11, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      slide.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      slide.start(now);
+      slide.stop(now + dur + 0.02);
     }
 
     // Crisp, gentle button-snap sound for "This fits me too"
@@ -2162,12 +2185,33 @@ It's never about how you are, it's about how they make you feel you are. You can
       document.getElementById('shelfView').classList.add('open');
       const shelfMeta = SHELVES.find(s => s.id === shelfId);
       document.getElementById('currentShelfHeading').textContent =
-        shelfId === 'All' ? 'All Shelves' : shelfId;
+        shelfId === 'All' ? 'All Shelves' : (shelfMeta ? shelfMeta.name : shelfId);
       document.getElementById('currentShelfDescription').textContent =
         shelfMeta && shelfMeta.description ? shelfMeta.description : '';
       try { window.location.hash = 'shelf:' + encodeURIComponent(shelfId); } catch (e) {}
       renderPosts();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function shareCurrentShelf() {
+      if (!activeShelf) return;
+      const shelfMeta = SHELVES.find(s => s.id === activeShelf);
+      const shelfLabel = shelfMeta ? shelfMeta.name : activeShelf;
+      const url = `${window.location.origin}${window.location.pathname}#shelf:${encodeURIComponent(activeShelf)}`;
+      try {
+        const temp = document.createElement('input');
+        temp.value = url;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      } catch (e) {}
+      const btn = document.getElementById('shareShelfBtn');
+      if (btn) {
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = 'Share shelf', 1600);
+      }
+      showToast(`Link copied for ${shelfLabel}.`);
     }
 
     function shareCurrentShelf() {
@@ -2678,7 +2722,7 @@ It's never about how you are, it's about how they make you feel you are. You can
     }
 
     // Admin Dashboard (access privately via #admin)
-    const ADMIN_PASSCODE = 'wordrobe-admin'; // Change this to your own secret passcode
+    const ADMIN_PASSCODE = 'wordrobe7171'; // Change this to your own secret passcode
     let adminUnlocked = false;
     try {
       if (localStorage.getItem('wordrobe_is_admin') === 'true') adminUnlocked = true;
@@ -2732,18 +2776,18 @@ It's never about how you are, it's about how they make you feel you are. You can
       return rem ? `${m}m ${rem}s` : `${m}m`;
     }
 
-    function openAdminDashboard() {
-      document.getElementById('adminOverlay').classList.add('open');
-      document.body.style.overflow = 'hidden';
-      try { window.location.hash = 'admin'; } catch (e) {}
-      if (adminUnlocked) {
-        document.getElementById('adminGate').style.display = 'none';
-        document.getElementById('adminContent').style.display = 'block';
-        renderAdminDashboard();
-      } else {
-        document.getElementById('adminGate').style.display = 'block';
-        document.getElementById('adminContent').style.display = 'none';
+    function resetAnalyticsStats() {
+      if (window.__wordrobeDB && window.__firebaseReady) {
+        window.__wordrobeDB.resetStats();
       }
+      window.__analytics = {
+        uniqueVisitors: 0, totalVisits: 0, lastVisitorAt: 0,
+        shelfTime: {}, postTime: {}, postReads: {}, postUniqueReaders: {}
+      };
+      updateAdminBanner();
+      renderAlmirah();
+      if (activeShelf) renderPosts();
+      showToast('Analytics stats reset to 0.');
     }
 
     function closeAdminDashboard() {
@@ -2929,6 +2973,44 @@ It's never about how you are, it's about how they make you feel you are. You can
     } else if (window.location.hash) {
       openReader(window.location.hash.slice(1));
     }
+
+    // Handle browser Back / Forward button via hash navigation
+    window.addEventListener('hashchange', () => {
+      const hash = window.location.hash;
+      if (hash === '#admin') {
+        openAdminDashboard();
+        return;
+      }
+      // Close admin overlay if navigating away from #admin
+      const adminOverlay = document.getElementById('adminOverlay');
+      if (adminOverlay && adminOverlay.classList.contains('open')) {
+        adminOverlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+      if (hash.startsWith('#shelf:')) {
+        if (currentPostId) {
+          document.getElementById('reader').classList.remove('open');
+          document.body.style.overflow = '';
+          currentPostId = null;
+        }
+        const targetShelf = decodeURIComponent(hash.slice(7));
+        if (activeShelf !== targetShelf) openShelf(targetShelf);
+      } else if (hash) {
+        const postId = hash.slice(1);
+        if (currentPostId !== postId) openReader(postId);
+      } else {
+        if (currentPostId) {
+          document.getElementById('reader').classList.remove('open');
+          document.body.style.overflow = '';
+          currentPostId = null;
+        }
+        if (activeShelf) {
+          activeShelf = null;
+          document.getElementById('shelfView').classList.remove('open');
+          document.getElementById('almirahView').classList.remove('hidden');
+        }
+      }
+    });
   </script>
 </body>
 </html>

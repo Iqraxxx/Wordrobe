@@ -1897,10 +1897,10 @@ It's never about how you are, it's about how they make you feel you are. You can
 
     function getMyCuteName() {
       try {
-        let name = localStorage.getItem('wordrobe_my_name_v1');
+        let name = sessionStorage.getItem('wordrobe_my_name_session');
         if (!name) {
           name = getRandomCuteName();
-          localStorage.setItem('wordrobe_my_name_v1', name);
+          sessionStorage.setItem('wordrobe_my_name_session', name);
         }
         return name;
       } catch (e) {
@@ -1927,6 +1927,22 @@ It's never about how you are, it's about how they make you feel you are. You can
         return null;
       }
     }
+
+    // Unlock Web Audio on the very first tap on mobile (iOS Safari / Instagram browser)
+    function unlockMobileAudio() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        if (ctx.state === 'suspended') ctx.resume();
+        const buf = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch (e) {}
+    }
+    window.addEventListener('touchstart', unlockMobileAudio, { once: true, passive: true });
+    window.addEventListener('click', unlockMobileAudio, { once: true, passive: true });
 
     // Solid wooden drawer pull: hollow "tuck" knock + wood-on-wood slide + soft settle
     function playDrawerSound() {
@@ -2242,7 +2258,7 @@ It's never about how you are, it's about how they make you feel you are. You can
       if (!activeShelf) return;
       const shelfMeta = SHELVES.find(s => s.id === activeShelf);
       const shelfLabel = shelfMeta ? shelfMeta.name : activeShelf;
-      const url = `${window.location.origin}${window.location.pathname}#shelf:${encodeURIComponent(activeShelf)}`;
+      const url = `${window.location.origin}${window.location.pathname}#shelf:${encodeURIComponent(shelfLabel)}`;
       try {
         const temp = document.createElement('input');
         temp.value = url;
@@ -2257,25 +2273,6 @@ It's never about how you are, it's about how they make you feel you are. You can
         setTimeout(() => btn.textContent = 'Share shelf', 1600);
       }
       showToast(`Link copied for ${shelfLabel}.`);
-    }
-
-    function shareCurrentShelf() {
-      if (!activeShelf) return;
-      const url = `${window.location.origin}${window.location.pathname}#shelf:${encodeURIComponent(activeShelf)}`;
-      try {
-        const temp = document.createElement('input');
-        temp.value = url;
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand('copy');
-        document.body.removeChild(temp);
-      } catch (e) {}
-      const btn = document.getElementById('shareShelfBtn');
-      if (btn) {
-        btn.textContent = 'Copied!';
-        setTimeout(() => btn.textContent = 'Share shelf', 1600);
-      }
-      showToast(`Link copied for ${activeShelf}.`);
     }
 
     function escapeHTML(str) {
@@ -2539,10 +2536,13 @@ It's never about how you are, it's about how they make you feel you are. You can
       const post = posts.find(p => p.id === currentPostId);
       if (!post) return;
 
-      post.shareCount = (post.shareCount || 0) + 1;
-      savePosts();
-      if (window.__wordrobeDB && window.__firebaseReady) {
-        window.__wordrobeDB.incrementShareCount(post.id);
+      const isOwnPost = isMyNote(post.id) || (post.signature && post.signature === getMyCuteName());
+      if (!isOwnPost) {
+        post.shareCount = (post.shareCount || 0) + 1;
+        savePosts();
+        if (window.__wordrobeDB && window.__firebaseReady) {
+          window.__wordrobeDB.incrementShareCount(post.id);
+        }
       }
 
       const canvas = document.getElementById('shareCardCanvas');
@@ -2779,7 +2779,7 @@ It's never about how you are, it's about how they make you feel you are. You can
     } catch (e) {}
 
     function isAdminModeActive() {
-      return adminUnlocked && window.location.hash === '#admin' && sessionStorage.getItem('wordrobe_admin_view') !== 'off';
+      return adminUnlocked && sessionStorage.getItem('wordrobe_admin_view') === 'on';
     }
 
     function updateAdminBanner() {
@@ -2800,12 +2800,16 @@ It's never about how you are, it's about how they make you feel you are. You can
       try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
       renderAlmirah();
       if (activeShelf) renderPosts();
+      if (currentPostId) {
+        const post = posts.find(p => p.id === currentPostId);
+        if (post) renderPocketNotes(post);
+      }
       showToast('Viewing as a regular visitor.');
     }
 
     function openAdminDashboard() {
-      sessionStorage.setItem('wordrobe_admin_view', 'on');
       if (adminUnlocked) {
+        sessionStorage.setItem('wordrobe_admin_view', 'on');
         document.getElementById('adminOverlay').classList.remove('open');
         document.body.style.overflow = '';
         renderAlmirah();
@@ -2916,7 +2920,9 @@ It's never about how you are, it's about how they make you feel you are. You can
       }
       document.getElementById('adminOverlay').classList.remove('open');
       if (h.startsWith('#shelf:')) {
-        const shelfId = decodeURIComponent(h.slice('#shelf:'.length));
+        const rawShelf = decodeURIComponent(h.slice('#shelf:'.length));
+        const matchedShelf = SHELVES.find(s => s.id === rawShelf || s.name === rawShelf);
+        const shelfId = matchedShelf ? matchedShelf.id : rawShelf;
         if (currentPostId) {
           document.getElementById('reader').classList.remove('open');
           document.body.style.overflow = '';

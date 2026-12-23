@@ -1462,7 +1462,7 @@
         </div>
         <div class="modal-footer">
           <span class="privacy-note">Anonymous · kept gentle</span>
-          <button type="submit" class="btn btn-primary">Hang note</button>
+          <button type="button" class="btn btn-primary" onclick="submitNewNote(event)">Hang note</button>
         </div>
       </form>
     </div>
@@ -1689,7 +1689,7 @@
 
     const SHELVES = [
       {
-        id: 'What Fits Right Now',
+        id: 'Regular Wear',
         name: 'Regular Wear',
         accent: '#527066',
         description: 'Thoughts that regularly occur, things that come to your head, small wins, and little moments from your everyday.'
@@ -1735,7 +1735,7 @@
     ];
 
     const SHELF_PROMPTS = {
-      'What Fits Right Now': [
+      'Regular Wear': [
         "What's a small thought or moment from today?",
         "What's taking up the most space in your head right now?",
         "Leave a little win, observation, or everyday feeling.",
@@ -1774,9 +1774,10 @@
     };
 
     function getPromptForShelf(shelfId) {
-      const list = SHELF_PROMPTS[shelfId] || PROMPTS;
+      const normalized = shelfId === 'What Fits Right Now' ? 'Regular Wear' : shelfId;
+      const list = SHELF_PROMPTS[normalized] || PROMPTS;
       try {
-        const key = 'wordrobe_prompt_idx_' + shelfId;
+        const key = 'wordrobe_prompt_idx_' + normalized;
         let idx = sessionStorage.getItem(key);
         if (idx === null) {
           idx = String(Math.floor(Math.random() * list.length));
@@ -1884,8 +1885,46 @@ It's never about how you are, it's about how they make you feel you are. You can
     const STORAGE_KEY_REACTIONS = 'wordrobe_reactions_v1';
     const STORAGE_KEY_THEME = 'wordrobe_theme_v1';
     const STORAGE_KEY_MY_NOTES = 'wordrobe_my_notes_v1';
+    const ADMIN_PASSCODE = 'wordrobe7171';
+    let adminUnlocked = false;
     let activeShelf = null;
     let currentPostId = null;
+
+    function isAdminModeActive() {
+      try {
+        return sessionStorage.getItem('wordrobe_admin_view') === 'on';
+      } catch (e) {
+        return adminUnlocked;
+      }
+    }
+
+    function updateAdminBanner() {
+      const banner = document.getElementById('adminBanner');
+      const textEl = document.getElementById('adminBannerText');
+      if (!banner) return;
+      if (!isAdminModeActive()) {
+        banner.classList.remove('show');
+        return;
+      }
+      const a = window.__analytics || {};
+      const unique = a.uniqueVisitors || 0;
+      const total = a.totalVisits || 0;
+      const last = formatTimeAgo(a.lastVisitorAt || 0);
+      if (textEl) {
+        textEl.textContent = `Admin mode · ${unique} unique visitors · ${total} visits · Last visitor: ${last}`;
+      }
+      banner.classList.add('show');
+    }
+
+    let __toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      if (__toastTimer) clearTimeout(__toastTimer);
+      __toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
 
     const CUTE_NAMES = [
       'Soft Cardigan', 'Warm Mitten', 'Velvet Ribbon', 'Cotton Pocket',
@@ -2239,15 +2278,18 @@ It's never about how you are, it's about how they make you feel you are. You can
       }
     };
 
-    // Theme Switcher (Default: Pure White)
-    function setTheme(theme) {
-      if (theme === 'cream') document.documentElement.removeAttribute('data-theme');
-      else document.documentElement.setAttribute('data-theme', theme);
-      try { localStorage.setItem(STORAGE_KEY_THEME, theme); } catch (e) {}
+    function getShelfDisplayName(shelfId) {
+      if (!shelfId || shelfId === 'What Fits Right Now') return 'Regular Wear';
+      const meta = SHELVES.find(s => s.id === shelfId || s.name === shelfId);
+      return meta ? meta.name : shelfId;
+    }
 
-      document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active-theme'));
-      const activeBtn = document.getElementById('btn-' + theme);
-      if (activeBtn) activeBtn.classList.add('active-theme');
+    function matchesShelf(postShelf, activeShelfId) {
+      if (activeShelfId === 'All') return true;
+      if (activeShelfId === 'Regular Wear') {
+        return postShelf === 'Regular Wear' || postShelf === 'What Fits Right Now';
+      }
+      return postShelf === activeShelfId;
     }
 
     // Render Minimalist Almirah Drawers (only drawer name + centered round knob)
@@ -2256,7 +2298,7 @@ It's never about how you are, it's about how they make you feel you are. You can
       const a = window.__analytics || { shelfTime: {} };
       const showAdmin = isAdminModeActive();
       container.innerHTML = SHELVES.map(shelf => {
-        const count = posts.filter(p => p.shelf === shelf.id).length;
+        const count = posts.filter(p => matchesShelf(p.shelf, shelf.id)).length;
         const sec = (a.shelfTime && a.shelfTime[shelf.id]) || 0;
         return `
           <button class="almirah-shelf" onclick="pullDrawerOpen(this, '${shelf.id.replace(/'/g, "\\'")}')">
@@ -2366,7 +2408,7 @@ It's never about how you are, it's about how they make you feel you are. You can
       const container = document.getElementById('postList');
       const filtered = activeShelf === 'All'
         ? posts
-        : posts.filter(p => p.shelf === activeShelf);
+        : posts.filter(p => matchesShelf(p.shelf, activeShelf));
       const a = window.__analytics || { postReads: {}, postUniqueReaders: {}, postTime: {} };
       const showAdmin = isAdminModeActive();
 
@@ -2390,7 +2432,7 @@ It's never about how you are, it's about how they make you feel you are. You can
           <article class="card" onclick="openReader('${post.id}')">
             <div class="card-accent-bar" style="background:${post.accent || '#69555E'}"></div>
             <div class="meta">
-              <span>${escapeHTML(post.shelf)}</span>
+              <span>${escapeHTML(getShelfDisplayName(post.shelf))}</span>
               <span class="meta-date">${escapeHTML(post.date)}</span>
             </div>
             ${post.title ? `<h2>${escapeHTML(post.title)}</h2>` : ''}
@@ -2432,8 +2474,8 @@ It's never about how you are, it's about how they make you feel you are. You can
         window.__wordrobeDB.recordPostRead(id);
       }
 
-      document.getElementById('readerMeta').textContent = `${post.shelf} · ${post.date}`;
-      document.getElementById('readerTitle').textContent = post.title || 'An untitled note';
+      document.getElementById('readerMeta').textContent = `${getShelfDisplayName(post.shelf)} · ${post.date}`;
+      document.getElementById('readerTitle').textContent = post.title || 'Unlabelled note';
       document.getElementById('readerBody').innerHTML = post.content
         .split('\n\n')
         .map(p => `<p>${escapeHTML(p)}</p>`)
@@ -2609,7 +2651,7 @@ It's never about how you are, it's about how they make you feel you are. You can
       ctx.fillStyle = post.accent || '#69555E';
       ctx.font = '600 22px Lato, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText((post.shelf || 'wordrobe').toUpperCase(), W / 2, 130);
+      ctx.fillText(getShelfDisplayName(post.shelf || 'wordrobe').toUpperCase(), W / 2, 130);
 
       // Opening quote mark
       ctx.fillStyle = '#CBBFAB';
@@ -2726,119 +2768,53 @@ It's never about how you are, it's about how they make you feel you are. You can
     }
 
     function submitNewNote(event) {
-      event.preventDefault();
-      const shelf = document.getElementById('noteShelf').value;
-      const title = document.getElementById('noteTitle').value.trim();
-      const content = document.getElementById('noteContent').value.trim();
-      if (!content) return;
-      if (!isNoteKind(title + ' ' + content)) {
-        showToast('Please leave links out and keep wordrobe gentle.');
-        return;
-      }
+      if (event && event.preventDefault) event.preventDefault();
+      try {
+        const shelfEl = document.getElementById('noteShelf');
+        const titleEl = document.getElementById('noteTitle');
+        const contentEl = document.getElementById('noteContent');
+        const shelf = shelfEl ? shelfEl.value : SHELVES[0].id;
+        const title = titleEl ? titleEl.value.trim() : '';
+        const content = contentEl ? contentEl.value.trim() : '';
+        if (!content) {
+          showToast('Write a note first before hanging it.');
+          if (contentEl) contentEl.focus();
+          return;
+        }
+        if (!isNoteKind(title + ' ' + content)) {
+          showToast('Please leave links out and keep wordrobe gentle.');
+          return;
+        }
 
-      const shelfMeta = SHELVES.find(s => s.id === shelf) || SHELVES[0];
-      const myName = getMyCuteName();
-      const newPost = {
-        id: 'note-' + Date.now(),
-        title: title,
-        shelf: shelf,
-        date: 'Just now',
-        accent: shelfMeta.accent,
-        excerpt: content.length > 140 ? content.slice(0, 140).trim() + '...' : content,
-        content: content,
-        signature: myName,
-        fitsCount: 0,
-        warmthCount: 0,
-        pocketNotes: []
-      };
+        const shelfMeta = SHELVES.find(s => s.id === shelf) || SHELVES[0];
+        const myName = getMyCuteName();
+        const newPost = {
+          id: 'note-' + Date.now(),
+          title: title,
+          shelf: shelf,
+          date: 'Just now',
+          accent: shelfMeta.accent,
+          excerpt: content.length > 140 ? content.slice(0, 140).trim() + '...' : content,
+          content: content,
+          signature: myName,
+          fitsCount: 0,
+          warmthCount: 0,
+          pocketNotes: []
+        };
 
-      posts.unshift(newPost);
-      addMyNoteId(newPost.id);
-      savePosts();
-      if (window.__wordrobeDB && window.__firebaseReady) {
-        window.__wordrobeDB.addNote(newPost);
-      }
-      playHangSound();
-      closeModal('hangModal');
-      openShelf(shelf);
-      showToast(`Hung as ${myName} inside ${shelf}.`);
-    }
-
-    function triggerRelease() {
-      const input = document.getElementById('releaseInput');
-      const stage = document.getElementById('releaseStage');
-      if (!input.value.trim()) {
-        showToast('Write a thought to let it go.');
-        input.focus();
-        return;
-      }
-
-      playBurnSound();
-      input.classList.add('releasing');
-
-      const emberColors = ['#EA580C', '#F59E0B', '#D97706', '#9A3412', '#78716C'];
-      for (let i = 0; i < 42; i++) {
-        const dot = document.createElement('span');
-        dot.className = 'ember-particle';
-        dot.style.background = emberColors[i % emberColors.length];
-        dot.style.left = (10 + Math.random() * 80) + '%';
-        dot.style.top = (55 + Math.random() * 40) + '%';
-        dot.style.setProperty('--dx', ((Math.random() - 0.5) * 170) + 'px');
-        dot.style.setProperty('--dy', (-80 - Math.random() * 160) + 'px');
-        dot.style.animationDelay = (0.15 + Math.random() * 1.1) + 's';
-        stage.appendChild(dot);
-      }
-
-      for (let i = 0; i < 14; i++) {
-        const wisp = document.createElement('span');
-        wisp.className = 'ash-wisp';
-        wisp.style.left = (18 + Math.random() * 64) + '%';
-        wisp.style.top = (45 + Math.random() * 38) + '%';
-        wisp.style.setProperty('--dx', ((Math.random() - 0.5) * 120) + 'px');
-        wisp.style.setProperty('--dy', (-90 - Math.random() * 110) + 'px');
-        wisp.style.animationDelay = (0.5 + Math.random() * 0.9) + 's';
-        stage.appendChild(wisp);
-      }
-
-      setTimeout(() => {
-        input.value = '';
-        input.classList.remove('releasing');
-        stage.querySelectorAll('.ember-particle, .ash-wisp, .dust-particle').forEach(p => p.remove());
-        document.getElementById('releaseFormWrap').style.display = 'none';
-        document.getElementById('releasedMessage').classList.add('show');
-      }, 3200);
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
-    }
-
-    // Admin Dashboard (access privately via #admin)
-    const ADMIN_PASSCODE = 'wordrobe7171'; // Change this to your own secret passcode
-    let adminUnlocked = false;
-    try {
-      if (localStorage.getItem('wordrobe_is_admin') === 'true') adminUnlocked = true;
-    } catch (e) {}
-
-    function isAdminModeActive() {
-      return adminUnlocked && sessionStorage.getItem('wordrobe_admin_view') === 'on';
-    }
-
-    function updateAdminBanner() {
-      const banner = document.getElementById('adminBanner');
-      const textEl = document.getElementById('adminBannerText');
-      if (!banner || !textEl) return;
-      if (isAdminModeActive()) {
-        const a = window.__analytics || { uniqueVisitors: 0, totalVisits: 0, lastVisitorAt: 0 };
-        textEl.innerHTML = `<strong>Admin mode</strong> · <strong>${a.uniqueVisitors || 0}</strong> unique visitors (${a.totalVisits || 0} visits) · Last: ${formatTimeAgo(a.lastVisitorAt)} · <em>Your visits are ignored</em>`;
-        banner.classList.add('show');
-      } else {
-        banner.classList.remove('show');
+        posts.unshift(newPost);
+        addMyNoteId(newPost.id);
+        savePosts();
+        if (window.__wordrobeDB && window.__firebaseReady) {
+          window.__wordrobeDB.addNote(newPost);
+        }
+        playHangSound();
+        closeModal('hangModal');
+        openShelf(shelf);
+        showToast(`Hung as ${myName} inside ${shelfMeta.name}.`);
+      } catch (err) {
+        console.error('Hang note error:', err);
+        showToast('Something went wrong. Please try again.');
       }
     }
 
@@ -2968,8 +2944,9 @@ It's never about how you are, it's about how they make you feel you are. You can
       document.getElementById('adminOverlay').classList.remove('open');
       if (h.startsWith('#shelf:')) {
         const rawShelf = decodeURIComponent(h.slice('#shelf:'.length));
-        const matchedShelf = SHELVES.find(s => s.id === rawShelf || s.name === rawShelf);
-        const shelfId = matchedShelf ? matchedShelf.id : rawShelf;
+        const normalizedRaw = rawShelf === 'What Fits Right Now' ? 'Regular Wear' : rawShelf;
+        const matchedShelf = SHELVES.find(s => s.id === normalizedRaw || s.name === normalizedRaw);
+        const shelfId = matchedShelf ? matchedShelf.id : normalizedRaw;
         if (currentPostId) {
           document.getElementById('reader').classList.remove('open');
           document.body.style.overflow = '';
@@ -3000,6 +2977,18 @@ It's never about how you are, it's about how they make you feel you are. You can
     }
 
     window.addEventListener('hashchange', handleHashRoute);
+
+    // Theme switcher
+    function setTheme(theme) {
+      const valid = ['cream', 'white', 'dark'];
+      const chosen = valid.includes(theme) ? theme : 'white';
+      document.documentElement.setAttribute('data-theme', chosen);
+      valid.forEach(t => {
+        const btn = document.getElementById('btn-' + t);
+        if (btn) btn.classList.toggle('active-theme', t === chosen);
+      });
+      try { localStorage.setItem(STORAGE_KEY_THEME, chosen); } catch (e) {}
+    }
 
     // Initial boot
     (function init() {

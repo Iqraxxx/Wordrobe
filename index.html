@@ -2729,7 +2729,7 @@ It's never about how you are, it's about how they make you feel you are. You can
     } catch (e) {}
 
     function isAdminModeActive() {
-      return adminUnlocked && sessionStorage.getItem('wordrobe_admin_view') !== 'off';
+      return adminUnlocked && window.location.hash === '#admin' && sessionStorage.getItem('wordrobe_admin_view') !== 'off';
     }
 
     function updateAdminBanner() {
@@ -2747,6 +2747,7 @@ It's never about how you are, it's about how they make you feel you are. You can
 
     function exitAdminMode() {
       sessionStorage.setItem('wordrobe_admin_view', 'off');
+      try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
       renderAlmirah();
       if (activeShelf) renderPosts();
       showToast('Viewing as a regular visitor.');
@@ -2809,10 +2810,35 @@ It's never about how you are, it's about how they make you feel you are. You can
       document.getElementById('adminPassInput').value = '';
       document.getElementById('adminOverlay').classList.remove('open');
       document.body.style.overflow = '';
-      try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
+      try { history.replaceState(null, '', window.location.pathname + '#admin'); } catch (e) {}
       renderAlmirah();
       if (activeShelf) renderPosts();
       showToast('Admin mode active — stats & delete buttons are now visible.');
+    }
+
+    function adminDeleteNote(postId) {
+      posts = posts.filter(p => p.id !== postId);
+      savePosts();
+      if (window.__wordrobeDB && window.__firebaseReady) {
+        window.__wordrobeDB.deleteNote(postId);
+      }
+      if (currentPostId === postId) closeReader();
+      renderAlmirah();
+      if (activeShelf) renderPosts();
+      showToast('Note deleted.');
+    }
+
+    function adminDeletePocketNote(postId, idx) {
+      const post = posts.find(p => p.id === postId);
+      if (!post || !Array.isArray(post.pocketNotes)) return;
+      post.pocketNotes.splice(idx, 1);
+      savePosts();
+      if (window.__wordrobeDB && window.__firebaseReady) {
+        window.__wordrobeDB.deletePocketNote(postId, post.pocketNotes);
+      }
+      renderPocketNotes(post);
+      if (activeShelf) renderPosts();
+      showToast('Pocket note deleted.');
     }
 
     window.__renderAdminIfOpen = function() {
@@ -2823,194 +2849,68 @@ It's never about how you are, it's about how they make you feel you are. You can
       }
     };
 
-    function renderAdminDashboard() {
-      const a = window.__analytics || {
-        uniqueVisitors: 0, totalVisits: 0, lastVisitorAt: 0,
-        shelfTime: {}, postTime: {}, postReads: {}, postUniqueReaders: {}
-      };
-      const totalPocket = posts.reduce((acc, p) => acc + ((p.pocketNotes || []).length), 0);
-      const totalReads = Object.values(a.postReads || {}).reduce((acc, v) => acc + v, 0);
-      const totalUniqueReaders = Object.values(a.postUniqueReaders || {}).reduce((acc, v) => acc + v, 0);
-
-      // Find top shelf by screen time
-      let topShelf = '—';
-      let topShelfSec = 0;
-      Object.entries(a.shelfTime || {}).forEach(([shelf, sec]) => {
-        if (sec > topShelfSec) { topShelfSec = sec; topShelf = shelf; }
-      });
-
-      // Find most-watched post by screen time
-      let topPostTitle = '—';
-      let topPostSec = 0;
-      Object.entries(a.postTime || {}).forEach(([pid, sec]) => {
-        if (sec > topPostSec) {
-          topPostSec = sec;
-          const found = posts.find(p => p.id === pid);
-          topPostTitle = found ? (found.title || found.excerpt.slice(0, 32) + '...') : pid;
-        }
-      });
-
-      document.getElementById('adminStatsGrid').innerHTML = `
-        <div class="stat-card">
-          <div class="stat-label">Unique visitors</div>
-          <div class="stat-value">${a.uniqueVisitors || 0}</div>
-          <div class="stat-sub">${a.totalVisits || 0} total visits · Last: ${formatTimeAgo(a.lastVisitorAt)}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Total notes</div>
-          <div class="stat-value">${posts.length}</div>
-          <div class="stat-sub">${totalPocket} pocket notes</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Post readers</div>
-          <div class="stat-value">${totalUniqueReaders}</div>
-          <div class="stat-sub">${totalReads} total opens</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Top shelf (time)</div>
-          <div class="stat-value" style="font-size:1.1rem;">${escapeHTML(topShelf)}</div>
-          <div class="stat-sub">${formatDuration(topShelfSec)} screen time</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Top post (time)</div>
-          <div class="stat-value" style="font-size:1rem;">${escapeHTML(topPostTitle)}</div>
-          <div class="stat-sub">${formatDuration(topPostSec)} screen time</div>
-        </div>
-      `;
-
-      document.getElementById('adminShelfStats').innerHTML = SHELVES.map(s => {
-        const sec = (a.shelfTime && a.shelfTime[s.id]) || 0;
-        const count = posts.filter(p => p.shelf === s.id).length;
-        return `
-          <div class="admin-row">
-            <div class="admin-row-main">
-              <div class="admin-row-title">${escapeHTML(s.name)}</div>
-              <div class="admin-row-meta">${count} notes · ${formatDuration(sec)} screen time</div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('adminNotesList').innerHTML = SHELVES.map(s => {
-        const shelfPosts = posts.filter(p => p.shelf === s.id);
-        if (shelfPosts.length === 0) return '';
-        return `
-          <div style="margin-bottom:20px;">
-            <div style="font-family:'Lora',serif; font-size:1.05rem; color:var(--accent); margin-bottom:8px;">${escapeHTML(s.name)}</div>
-            <div style="display:flex; flex-direction:column; gap:10px;">
-              ${shelfPosts.map(p => {
-                const opens = (a.postReads && a.postReads[p.id]) || 0;
-                const unique = (a.postUniqueReaders && a.postUniqueReaders[p.id]) || 0;
-                const sec = (a.postTime && a.postTime[p.id]) || 0;
-                const pNotes = p.pocketNotes || [];
-                return `
-                  <div class="admin-row" style="border-left:4px solid ${s.accent};">
-                    <div class="admin-row-main">
-                      <div class="admin-row-title">${escapeHTML(p.title || 'Untitled note')}</div>
-                      <div style="font-size:0.86rem; color:var(--muted); margin:4px 0 8px;">${escapeHTML(p.excerpt)}</div>
-                      <div class="admin-row-meta">
-                        <strong>${unique} unique ${unique === 1 ? 'reader' : 'readers'}</strong> · ${opens} total ${opens === 1 ? 'open' : 'opens'} · ${formatDuration(sec)} reading time · by ${escapeHTML(p.signature || 'anonymous')}
-                      </div>
-                      ${pNotes.map((pn, idx) => `
-                        <div class="admin-pocket-item">
-                          <span><strong>${escapeHTML(pn.author || 'anonymous')}:</strong> ${escapeHTML(pn.text)}</span>
-                          <button class="danger-btn" onclick="adminDeletePocketNote('${p.id}', ${idx})">Delete</button>
-                        </div>
-                      `).join('')}
-                    </div>
-                    <button class="danger-btn" onclick="adminDeleteNote('${p.id}')">Delete note</button>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function adminDeleteNote(postId) {
-      posts = posts.filter(p => p.id !== postId);
-      savePosts();
-      if (window.__wordrobeDB && window.__firebaseReady) {
-        window.__wordrobeDB.deleteNote(postId);
-      }
-      renderAlmirah();
-      if (activeShelf) renderPosts();
-      showToast('Note deleted.');
-    }
-
-    function adminDeletePocketNote(postId, idx) {
-      const post = posts.find(p => p.id === postId);
-      if (!post || !post.pocketNotes) return;
-      post.pocketNotes.splice(idx, 1);
-      savePosts();
-      if (window.__wordrobeDB && window.__firebaseReady) {
-        window.__wordrobeDB.deletePocketNote(postId, post.pocketNotes);
-      }
-      if (currentPostId === postId) renderPocketNotes(post);
-      if (activeShelf) renderPosts();
-      showToast('Pocket note deleted.');
-    }
-
-    // Track screen time every 5 seconds when tab is visible (ignores admin device)
+    // Track screen time on shelves and notes (every 10s, paused when tab is hidden)
     setInterval(() => {
-      if (document.hidden || !window.__wordrobeDB || !window.__firebaseReady) return;
-      if (activeShelf || currentPostId) {
-        window.__wordrobeDB.recordScreenTime(activeShelf, currentPostId, 5);
+      if (document.hidden || isAdminModeActive()) return;
+      if ((activeShelf || currentPostId) && window.__wordrobeDB && window.__firebaseReady) {
+        window.__wordrobeDB.recordScreenTime(activeShelf, currentPostId, 10);
       }
-    }, 5000);
+    }, 10000);
 
-    // Initialize App
-    let savedTheme = 'white';
-    try { savedTheme = localStorage.getItem(STORAGE_KEY_THEME) || 'white'; } catch (e) {}
-    setTheme(savedTheme);
-    renderAlmirah();
-    if (window.location.hash === '#admin') {
-      openAdminDashboard();
-    } else if (window.location.hash.startsWith('#shelf:')) {
-      const targetShelf = decodeURIComponent(window.location.hash.slice(7));
-      openShelf(targetShelf);
-    } else if (window.location.hash) {
-      openReader(window.location.hash.slice(1));
-    }
-
-    // Handle browser Back / Forward button via hash navigation
-    window.addEventListener('hashchange', () => {
-      const hash = window.location.hash;
-      if (hash === '#admin') {
+    // Handle URL hash navigation (Back/Forward button & direct links)
+    function handleHashRoute() {
+      const h = window.location.hash || '';
+      if (h === '#admin') {
         openAdminDashboard();
         return;
       }
-      // Close admin overlay if navigating away from #admin
-      const adminOverlay = document.getElementById('adminOverlay');
-      if (adminOverlay && adminOverlay.classList.contains('open')) {
-        adminOverlay.classList.remove('open');
+      document.getElementById('adminOverlay').classList.remove('open');
+      if (h.startsWith('#shelf:')) {
+        const shelfId = decodeURIComponent(h.slice('#shelf:'.length));
+        if (currentPostId) {
+          document.getElementById('reader').classList.remove('open');
+          document.body.style.overflow = '';
+          currentPostId = null;
+        }
+        openShelf(shelfId);
+        return;
+      }
+      if (h && h !== '#') {
+        const postId = h.slice(1);
+        const found = posts.find(p => p.id === postId);
+        if (found) {
+          openReader(found.id);
+          return;
+        }
+      }
+      if (currentPostId) {
+        document.getElementById('reader').classList.remove('open');
         document.body.style.overflow = '';
+        currentPostId = null;
       }
-      if (hash.startsWith('#shelf:')) {
-        if (currentPostId) {
-          document.getElementById('reader').classList.remove('open');
-          document.body.style.overflow = '';
-          currentPostId = null;
-        }
-        const targetShelf = decodeURIComponent(hash.slice(7));
-        if (activeShelf !== targetShelf) openShelf(targetShelf);
-      } else if (hash) {
-        const postId = hash.slice(1);
-        if (currentPostId !== postId) openReader(postId);
-      } else {
-        if (currentPostId) {
-          document.getElementById('reader').classList.remove('open');
-          document.body.style.overflow = '';
-          currentPostId = null;
-        }
-        if (activeShelf) {
-          activeShelf = null;
-          document.getElementById('shelfView').classList.remove('open');
-          document.getElementById('almirahView').classList.remove('hidden');
-        }
+      if (activeShelf) {
+        activeShelf = null;
+        document.getElementById('shelfView').classList.remove('open');
+        document.getElementById('almirahView').classList.remove('hidden');
       }
-    });
+      renderAlmirah();
+    }
+
+    window.addEventListener('hashchange', handleHashRoute);
+
+    // Initial boot
+    (function init() {
+      try {
+        const savedTheme = localStorage.getItem(STORAGE_KEY_THEME) || 'white';
+        setTheme(savedTheme);
+      } catch (e) {
+        setTheme('white');
+      }
+      renderAlmirah();
+      if (window.location.hash) {
+        handleHashRoute();
+      }
+    })();
   </script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>wordrobe — open the almirah</title>
+  <title>wordrobe</title>
 
   <!-- Google Fonts for Lora & Lato -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -114,6 +114,25 @@
       display: inline-flex;
       flex-direction: column;
       line-height: 1.05;
+    }
+
+    .brand-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+      color: var(--knob);
+      flex-shrink: 0;
+    }
+
+    .btn-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
     }
 
     .brand::after {
@@ -815,35 +834,93 @@
     }
 
     .releasing {
-      animation: vanishIntoDust 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: burnIntoAir 3.2s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
       pointer-events: none;
-      transform-origin: center center;
+      transform-origin: center bottom;
     }
 
-    @keyframes vanishIntoDust {
+    @keyframes burnIntoAir {
       0% {
         opacity: 1;
-        transform: scale(1) translateY(0);
-        filter: blur(0px);
-        letter-spacing: normal;
+        transform: scale(1) translateY(0) rotate(0deg);
+        filter: blur(0px) sepia(0) brightness(1);
+        box-shadow: inset 0 0 0 rgba(234, 88, 12, 0), 0 0 0 rgba(234, 88, 12, 0);
       }
-      30% {
-        opacity: 0.9;
-        transform: scale(0.96) rotate(-0.6deg) translateY(-4px);
-        filter: blur(0.4px);
+      18% {
+        opacity: 1;
+        transform: scale(0.995) translateY(0) rotate(-0.3deg);
+        filter: blur(0px) sepia(0.25) brightness(0.96);
+        box-shadow: inset 0 -22px 32px rgba(217, 119, 6, 0.55), 0 4px 18px rgba(234, 88, 12, 0.35);
       }
-      65% {
-        opacity: 0.45;
-        transform: scale(0.84) rotate(1.2deg) translateY(-18px);
-        filter: blur(3px);
-        letter-spacing: 0.08em;
+      45% {
+        opacity: 0.92;
+        transform: scale(0.96) translateY(-6px) rotate(0.6deg);
+        filter: blur(0.4px) sepia(0.75) brightness(0.78) contrast(1.1);
+        box-shadow: inset 0 -65px 48px rgba(194, 65, 12, 0.72), 0 10px 30px rgba(234, 88, 12, 0.48);
+        color: #451a03;
+      }
+      72% {
+        opacity: 0.55;
+        transform: scale(0.88) translateY(-24px) rotate(-0.8deg);
+        filter: blur(2.4px) sepia(1) grayscale(0.45) brightness(0.45);
+        box-shadow: inset 0 -110px 60px rgba(67, 20, 7, 0.85), 0 14px 36px rgba(124, 45, 18, 0.35);
       }
       100% {
         opacity: 0;
-        transform: scale(0.62) rotate(-1.5deg) translateY(-56px);
-        filter: blur(10px);
-        letter-spacing: 0.22em;
+        transform: scale(0.72) translateY(-58px) rotate(1.2deg);
+        filter: blur(12px) grayscale(1) brightness(0.2);
+        box-shadow: none;
       }
+    }
+
+    .ember-particle {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      animation: emberRise 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+    }
+
+    @keyframes emberRise {
+      0% {
+        opacity: 0;
+        transform: translate(0, 0) scale(0.8);
+      }
+      15% {
+        opacity: 0.95;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(0.1);
+      }
+    }
+
+    .ash-wisp {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(120, 113, 108, 0.42) 0%, rgba(120, 113, 108, 0) 70%);
+      pointer-events: none;
+      opacity: 0;
+      animation: ashFloat 2.9s ease-out forwards;
+    }
+
+    @keyframes ashFloat {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+      25% { opacity: 0.65; }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(2.8); }
+    }
+
+    .share-card-preview {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      display: block;
+      margin: 14px 0 16px;
+      box-shadow: 0 8px 24px var(--wood-shadow);
     }
 
     .dust-particle {
@@ -1178,7 +1255,27 @@
   <div class="container">
     <!-- Header -->
     <header>
-      <div class="brand" onclick="showAlmirah()">wordrobe</div>
+      <div class="brand" onclick="showAlmirah()">
+        <span class="brand-row">
+          <svg class="brand-icon" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <!-- Top crown molding -->
+            <rect x="2.5" y="1.5" width="19" height="2.4" rx="1"></rect>
+            <!-- Cabinet body -->
+            <rect x="4" y="4" width="16" height="18" rx="1.5"></rect>
+            <!-- Stacked drawers -->
+            <line x1="4" y1="10" x2="20" y2="10"></line>
+            <line x1="4" y1="16" x2="20" y2="16"></line>
+            <!-- Centered round knobs -->
+            <circle cx="12" cy="7" r="0.9" fill="currentColor"></circle>
+            <circle cx="12" cy="13" r="0.9" fill="currentColor"></circle>
+            <circle cx="12" cy="19" r="0.9" fill="currentColor"></circle>
+            <!-- Little feet -->
+            <line x1="6.5" y1="22" x2="6.5" y2="24.2"></line>
+            <line x1="17.5" y1="22" x2="17.5" y2="24.2"></line>
+          </svg>
+          <span>wordrobe</span>
+        </span>
+      </div>
       <div class="theme-btns" aria-label="Theme switcher">
         <button class="theme-btn" id="btn-cream" style="background:#FAF8F5" onclick="setTheme('cream')" title="Warm Paper"></button>
         <button class="theme-btn" id="btn-white" style="background:#FFFFFF" onclick="setTheme('white')" title="Pure White"></button>
@@ -1192,10 +1289,20 @@
       <p class="tagline">Open the wordrobe and see if something fits you, or leave your thing behind and we'll handle it.</p>
       <div class="hero-actions">
         <button class="btn btn-primary" onclick="openHangModal()">
-          <span>+</span> Hang something
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 6a2 2 0 1 1 2-2c0 1.2-2 1.6-2 3"></path>
+            <path d="M12 7L3.8 14.5A1.5 1.5 0 0 0 4.8 17h14.4a1.5 1.5 0 0 0 1-2.5L12 7z"></path>
+          </svg>
+          <span>Hang something</span>
         </button>
         <button class="btn btn-secondary" onclick="openReleaseModal()">
-          Dump your item
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9h16l-1.5 9.5a2 2 0 0 1-2 1.5H7.5a2 2 0 0 1-2-1.5L4 9z"></path>
+            <path d="M8 9l3-4"></path>
+            <path d="M16 9l-3-4"></path>
+            <line x1="8.5" y1="13" x2="15.5" y2="13"></line>
+          </svg>
+          <span>Dump your item</span>
         </button>
       </div>
     </section>
@@ -1223,6 +1330,7 @@
       <div class="shelf-view-header">
         <button class="back-almirah-btn" onclick="showAlmirah()">&larr; Back to wordrobe</button>
         <h2 class="current-shelf-heading" id="currentShelfHeading"></h2>
+        <button class="back-almirah-btn" id="shareShelfBtn" onclick="shareCurrentShelf()">Share shelf</button>
       </div>
       <p class="shelf-description" id="currentShelfDescription"></p>
       <main class="post-list" id="postList"></main>
@@ -1231,7 +1339,7 @@
     <!-- Footer -->
     <footer>
       <span style="font-family: 'Lora', Georgia, serif;">wordrobe</span>
-      <a href="https://www.instagram.com/wordrobe" target="_blank" rel="noopener">wordrobe on Instagram &rarr;</a>
+      <a href="https://www.instagram.com/wordrobeee?evlk=Y3RkNGxkajAxcHh1&utm_source=qr" target="_blank" rel="noopener">wordrobe on Instagram</a>
     </footer>
   </div>
 
@@ -1284,7 +1392,7 @@
     <div class="reader-inner">
       <div class="reader-top">
         <button class="back-btn" onclick="closeReader()">&larr; Back to shelf</button>
-        <button class="copy-btn" id="copyBtn" onclick="copyLink()">Share link</button>
+        <button class="copy-btn" id="copyBtn" onclick="openShareCardModal()">Share card</button>
       </div>
       <div class="meta" id="readerMeta"></div>
       <h1 class="reader-title" id="readerTitle"></h1>
@@ -1322,61 +1430,81 @@
       <span class="prompt-chip" id="hangPrompt"></span>
       <form onsubmit="submitNewNote(event)">
         <div class="form-group">
-          <label class="form-label" for="noteShelf">Choose a shelf</label>
+          <label class="form-label" for="noteShelf">Choose a drawer</label>
           <select id="noteShelf" class="form-select"></select>
         </div>
         <div class="form-group">
           <label class="form-label" for="noteTitle">Title (optional)</label>
-          <input id="noteTitle" type="text" class="form-input" placeholder="A short line or leave blank..." maxlength="90" />
+          <input id="noteTitle" type="text" class="form-input" placeholder="A few words to fold it under..." />
         </div>
         <div class="form-group">
           <label class="form-label" for="noteContent">Your note</label>
-          <textarea id="noteContent" class="form-textarea" placeholder="Write whatever is taking up space in your head today..." required></textarea>
+          <textarea id="noteContent" class="form-textarea" placeholder="Leave what you're carrying here..." required></textarea>
         </div>
         <div class="modal-footer">
-          <span class="privacy-note">Stored locally in this preview.</span>
-          <button type="submit" class="btn btn-primary">Hang anonymously</button>
+          <span class="privacy-note">Anonymous · kept gentle</span>
+          <button type="submit" class="btn btn-primary">Hang note</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Dump Your Item Modal -->
+  <!-- Dump Your Item (Release) Modal -->
   <div class="modal-backdrop" id="releaseModal" onclick="backdropClose(event, 'releaseModal')">
     <div class="modal-card">
-      <div id="releaseFormWrap">
-        <div class="modal-header">
-          <div>
-            <h2 class="modal-title">Dump your item</h2>
-            <p class="modal-sub">Sometimes you don't want advice. Write it down and let it disappear.</p>
-          </div>
-          <button class="icon-close" onclick="closeModal('releaseModal')" aria-label="Close">&times;</button>
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Dump your item</h2>
+          <p class="modal-sub">Write what you want to let go of. It will burn and vanish into thin air—never saved anywhere.</p>
         </div>
-        <div class="form-group release-stage" id="releaseStage">
-          <textarea id="releaseInput" class="form-textarea" style="min-height: 160px;" placeholder="Type the heavy feeling you want to pack away..."></textarea>
+        <button class="icon-close" onclick="closeModal('releaseModal')" aria-label="Close">&times;</button>
+      </div>
+      <div id="releaseFormWrap">
+        <div class="release-stage" id="releaseStage">
+          <textarea id="releaseInput" class="form-textarea" placeholder="Write the heavy thought, unsent anger, or old worry you're ready to release..."></textarea>
         </div>
         <div class="modal-footer">
-          <span class="privacy-note">Never saved. Zero trace.</span>
-          <button type="button" class="btn btn-primary" onclick="triggerRelease()">Let it go</button>
+          <span class="privacy-note">Never stored · vanishes completely</span>
+          <button type="button" class="btn btn-primary" onclick="triggerRelease()">Let it burn & vanish</button>
         </div>
       </div>
       <div class="released-message" id="releasedMessage">
-        <h3>Folded away.</h3>
-        <p>That thought is no longer here. Take a slow breath—your shoulders can drop now.</p>
-        <button type="button" class="btn btn-secondary" onclick="closeModal('releaseModal')">Back to almirah</button>
+        <h3>Gone into thin air.</h3>
+        <p>You don't have to carry that anymore.</p>
+        <button type="button" class="btn btn-secondary" onclick="closeModal('releaseModal')">Close</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast -->
+  <!-- Share Quote Card Modal -->
+  <div class="modal-backdrop" id="shareCardModal" onclick="backdropClose(event, 'shareCardModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Share quote card</h2>
+          <p class="modal-sub" id="shareCardSub">Quoted card ready</p>
+        </div>
+        <button class="icon-close" onclick="closeModal('shareCardModal')" aria-label="Close">&times;</button>
+      </div>
+      <canvas id="shareCardCanvas" width="900" height="900" style="display:none;"></canvas>
+      <img id="shareCardImg" class="share-card-preview" alt="wordrobe quote card preview" />
+      <div class="modal-footer" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="copyCurrentNoteLink()">Copy link</button>
+        <button type="button" class="btn btn-primary" onclick="downloadOrShareCard()">Save / Share card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, doc, setDoc, onSnapshot, updateDoc, increment, arrayUnion, deleteDoc
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+      getFirestore, collection, doc, setDoc, updateDoc, deleteDoc,
+      onSnapshot, increment, arrayUnion
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBIS7wMJFybOEqrCYlzw9nqsu0LUOecv14",
@@ -1390,20 +1518,10 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-    const NOTES_COLLECTION = collection(db, 'artifacts', 'wordrobe-699b5', 'public', 'data', 'notes');
-    const ANALYTICS_DOC = doc(db, 'artifacts', 'wordrobe-699b5', 'public', 'data', 'analytics', 'summary');
-    const VISITORS_COLLECTION = collection(db, 'artifacts', 'wordrobe-699b5', 'public', 'data', 'visitors');
 
-    window.__firebaseReady = false;
-    window.__analytics = {
-      uniqueVisitors: 0,
-      totalVisits: 0,
-      lastVisitorAt: 0,
-      shelfTime: {},
-      postTime: {},
-      postReads: {},
-      postUniqueReaders: {}
-    };
+    const NOTES_COLLECTION = collection(db, 'artifacts', 'wordrobe-699b5', 'public', 'data', 'notes');
+    const VISITORS_COLLECTION = collection(db, 'artifacts', 'wordrobe-699b5', 'public', 'data', 'visitors');
+    const ANALYTICS_DOC = doc(db, 'artifacts', 'wordrobe-699b5', 'public', 'data', 'analytics', 'summary');
 
     function isAdminDevice() {
       try { return localStorage.getItem('wordrobe_is_admin') === 'true'; } catch (e) { return false; }
@@ -1429,6 +1547,11 @@
         const ref = doc(NOTES_COLLECTION, postId);
         const field = type === 'fits' ? 'fitsCount' : 'warmthCount';
         await updateDoc(ref, { [field]: increment(isNowActive ? 1 : -1) }).catch(() => {});
+      },
+      async incrementShareCount(postId) {
+        if (!auth.currentUser) return;
+        const ref = doc(NOTES_COLLECTION, postId);
+        await updateDoc(ref, { shareCount: increment(1) }).catch(() => {});
       },
       async addPocketNote(postId, pocketNote) {
         if (!auth.currentUser) return;
@@ -1524,6 +1647,15 @@
   </script>
 
   <script>
+    function formatTimeAgo(ts) {
+      if (!ts) return 'Never';
+      const diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diff < 60) return 'Just now';
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+      return `${Math.floor(diff / 86400)}d ago`;
+    }
+
     const SHELVES = [
       {
         id: 'Heavy Coats',
@@ -1672,56 +1804,260 @@ It's never about how you are, it's about how they make you feel you are. You can
         shelf: "Things I've outgrown",
         date: "3 days ago",
         accent: "#8C7260",
-        excerpt: "It feels strange when the things that used to comfort you don't fit anymore, even if they did nothing wrong.",
-        content: `It feels strange when the things that used to comfort you don't fit anymore, even if they did nothing wrong. Growing up sometimes just means gently folding away who you used to be.`,
+        excerpt: "It feels strange to let go of habits and people that once felt like home, even when you know they no longer fit.",
+        content: `It feels strange to let go of habits and people that once felt like home, even when you know they no longer fit. Outgrowing something doesn't mean it was bad—it just means you're growing.`,
         signature: "anonymous",
         fitsCount: 16,
         warmthCount: 12,
-        pocketNotes: []
-      },
-      {
-        id: "fits-right-now-sample",
-        title: "A quiet win today",
-        shelf: "What Fits Right Now",
-        date: "Today",
-        accent: "#527066",
-        excerpt: "I finally said no without writing a three-paragraph apology to justify it.",
-        content: `I finally said no without writing a three-paragraph apology to justify it. My heart was racing at first, but afterward I just felt relief.`,
-        signature: "anonymous",
-        fitsCount: 21,
-        warmthCount: 15,
         pocketNotes: []
       }
     ];
 
     const STORAGE_KEY_POSTS = 'wordrobe_posts_v1';
     const STORAGE_KEY_REACTIONS = 'wordrobe_reactions_v1';
-    const STORAGE_KEY_THEME = 'wordrobe_theme';
-    const STORAGE_KEY_IDENTITY = 'wordrobe_my_name_v1';
+    const STORAGE_KEY_THEME = 'wordrobe_theme_v1';
+    let activeShelf = null;
+    let currentPostId = null;
 
-    // Keeps one consistent cute anonymous name per visitor (no login needed)
     function getMyCuteName() {
       try {
-        let saved = localStorage.getItem(STORAGE_KEY_IDENTITY);
-        if (!saved) {
-          saved = getRandomCuteName();
-          localStorage.setItem(STORAGE_KEY_IDENTITY, saved);
+        let name = localStorage.getItem('wordrobe_cute_name');
+        if (!name) {
+          name = getRandomCuteName();
+          localStorage.setItem('wordrobe_cute_name', name);
         }
-        return saved;
+        return name;
       } catch (e) {
         return getRandomCuteName();
       }
     }
 
-    // Lightweight Layer 1 filter to gently block spam links or obvious slurs
-    const BLOCKED_TERMS = ['http://', 'https://', 'www.', '.com/', 'bit.ly'];
     function isNoteKind(text) {
-      const lower = text.toLowerCase();
-      return !BLOCKED_TERMS.some(term => lower.includes(term));
+      return !/(https?:\/\/|www\.)/i.test(text);
     }
 
-    let activeShelf = null;
-    let currentPostId = null;
+    let __audioCtx = null;
+    function getAudioCtx() {
+      try {
+        if (!__audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) __audioCtx = new AudioContext();
+        }
+        if (__audioCtx && __audioCtx.state === 'suspended') {
+          __audioCtx.resume();
+        }
+        return __audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Solid wooden drawer pull: hollow "tuck" knock + wood-on-wood slide + soft settle
+    function playDrawerSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // 1. Hollow wooden knob release ("tuck")
+      const knockOsc = ctx.createOscillator();
+      const knockGain = ctx.createGain();
+      knockOsc.type = 'triangle';
+      knockOsc.frequency.setValueAtTime(165, now);
+      knockOsc.frequency.exponentialRampToValueAtTime(68, now + 0.065);
+      knockGain.gain.setValueAtTime(0.001, now);
+      knockGain.gain.linearRampToValueAtTime(0.22, now + 0.008);
+      knockGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      knockOsc.connect(knockGain);
+      knockGain.connect(ctx.destination);
+      knockOsc.start(now);
+      knockOsc.stop(now + 0.1);
+
+      // 2. Smooth low wooden rail glide (no chime)
+      const dur = 0.26;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        const t = i / data.length;
+        const env = Math.pow(Math.sin(t * Math.PI), 0.85);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+      const slide = ctx.createBufferSource();
+      slide.buffer = buf;
+      const slideFilter = ctx.createBiquadFilter();
+      slideFilter.type = 'bandpass';
+      slideFilter.frequency.setValueAtTime(280, now + 0.03);
+      slideFilter.frequency.linearRampToValueAtTime(420, now + 0.14);
+      slideFilter.frequency.exponentialRampToValueAtTime(180, now + dur);
+      slideFilter.Q.value = 1.6;
+      const slideGain = ctx.createGain();
+      slideGain.gain.setValueAtTime(0.001, now + 0.03);
+      slideGain.gain.linearRampToValueAtTime(0.14, now + 0.09);
+      slideGain.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.03);
+      slide.connect(slideFilter);
+      slideFilter.connect(slideGain);
+      slideGain.connect(ctx.destination);
+      slide.start(now + 0.03);
+    }
+
+    // Crisp, gentle button-snap sound for "This fits me too"
+    function playFitsSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(620, now);
+      osc.frequency.exponentialRampToValueAtTime(980, now + 0.045);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.11, now + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    }
+
+    // Soft, cozy golden chord swell for "Leaving warmth"
+    function playWarmthSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [261.63, 329.63, 392.0]; // C4, E4, G4
+
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.055);
+        gain.gain.setValueAtTime(0.001, now + i * 0.055);
+        gain.gain.linearRampToValueAtTime(0.05, now + i * 0.055 + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.72);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.055);
+        osc.stop(now + i * 0.055 + 0.76);
+      });
+    }
+
+    // Gentle button-snap / fabric-fit sound for "This fits me too"
+    function playFitsSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(392, now); // G4
+      osc.frequency.exponentialRampToValueAtTime(523.25, now + 0.09); // C5
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.1, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.26);
+    }
+
+    // Soft, cozy warm chord chime for "Leaving warmth"
+    function playWarmthSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [329.63, 440, 523.25]; // E4, A4, C5 (gentle warm swell)
+
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.045);
+        gain.gain.setValueAtTime(0.001, now + i * 0.045);
+        gain.gain.linearRampToValueAtTime(0.055, now + i * 0.045 + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.045);
+        osc.stop(now + i * 0.045 + 0.6);
+      });
+    }
+
+    // Crisp paper fold + gentle cloth pocket tuck sound
+    function playFoldAndTuckSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const makeRustle = (start, dur, freq, q, peak) => {
+        const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          const t = i / data.length;
+          const env = Math.pow(Math.sin(t * Math.PI), 0.9);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(freq, start);
+        filter.frequency.exponentialRampToValueAtTime(freq * 0.65, start + dur);
+        filter.Q.value = q;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.001, start);
+        g.gain.linearRampToValueAtTime(peak, start + dur * 0.25);
+        g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(ctx.destination);
+        src.start(start);
+      };
+
+      // Two crisp paper folds
+      makeRustle(now, 0.11, 2200, 1.2, 0.12);
+      makeRustle(now + 0.13, 0.12, 1850, 1.1, 0.11);
+      // Soft fabric pocket tuck
+      makeRustle(now + 0.27, 0.22, 680, 0.9, 0.13);
+    }
+
+    // Soft paper fold & pocket tuck when hanging a note
+    function playHangSound() {
+      playFoldAndTuckSound();
+    }
+
+    // Longer, realistic paper crackle & ember burn sound
+    function playBurnSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const dur = 2.8;
+      const bufferSize = Math.floor(ctx.sampleRate * dur);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        const t = i / bufferSize;
+        const env = Math.sin(Math.min(1, t * 2.2) * (Math.PI / 2)) * Math.pow(1 - t, 1.15);
+        const crackle = Math.random() > 0.992 ? 2.4 : (Math.random() > 0.96 ? 1.4 : 0.28);
+        data[i] = (Math.random() * 2 - 1) * env * crackle;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1400, now);
+      filter.frequency.exponentialRampToValueAtTime(340, now + dur);
+      filter.Q.value = 0.7;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.18, now + 0.22);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now + dur + 0.05);
+    }
 
     function loadPosts() {
       try {
@@ -1804,6 +2140,7 @@ It's never about how you are, it's about how they make you feel you are. You can
 
     function pullDrawerOpen(btn, shelfId) {
       if (btn.classList.contains('drawer-opening')) return;
+      playDrawerSound();
       btn.classList.add('drawer-opening');
       setTimeout(() => {
         openShelf(shelfId);
@@ -1815,6 +2152,7 @@ It's never about how you are, it's about how they make you feel you are. You can
       activeShelf = null;
       document.getElementById('shelfView').classList.remove('open');
       document.getElementById('almirahView').classList.remove('hidden');
+      try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1827,8 +2165,28 @@ It's never about how you are, it's about how they make you feel you are. You can
         shelfId === 'All' ? 'All Shelves' : shelfId;
       document.getElementById('currentShelfDescription').textContent =
         shelfMeta && shelfMeta.description ? shelfMeta.description : '';
+      try { window.location.hash = 'shelf:' + encodeURIComponent(shelfId); } catch (e) {}
       renderPosts();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function shareCurrentShelf() {
+      if (!activeShelf) return;
+      const url = `${window.location.origin}${window.location.pathname}#shelf:${encodeURIComponent(activeShelf)}`;
+      try {
+        const temp = document.createElement('input');
+        temp.value = url;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      } catch (e) {}
+      const btn = document.getElementById('shareShelfBtn');
+      if (btn) {
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = 'Share shelf', 1600);
+      }
+      showToast(`Link copied for ${activeShelf}.`);
     }
 
     function escapeHTML(str) {
@@ -1856,6 +2214,11 @@ It's never about how you are, it's about how they make you feel you are. You can
 
       if (type === 'fits') post.fitsCount = Math.max(0, (post.fitsCount || 0) + (isNowActive ? 1 : -1));
       if (type === 'warmth') post.warmthCount = Math.max(0, (post.warmthCount || 0) + (isNowActive ? 1 : -1));
+
+      if (isNowActive) {
+        if (type === 'fits') playFitsSound();
+        if (type === 'warmth') playWarmthSound();
+      }
 
       savePosts();
       saveUserReactions();
@@ -1913,8 +2276,11 @@ It's never about how you are, it's about how they make you feel you are. You can
                 <button class="react-btn ${rx.warmth ? 'active' : ''}" onclick="toggleReaction(event, '${post.id}', 'warmth')">
                   Leaving warmth <span>${post.warmthCount || 0}</span>
                 </button>
+                <button class="react-btn" onclick="event.stopPropagation(); currentPostId='${post.id}'; openShareCardModal();">
+                  Passed along <span>${post.shareCount || 0}</span>
+                </button>
               </div>
-              <span class="pocket-link" onclick="event.stopPropagation(); openReader('${post.id}', true)">${noteCount === 0 ? '+ Tuck a note inside the pocket' : `${noteCount} pocket ${noteCount === 1 ? 'note' : 'notes'} · Tuck one inside`} &rarr;</span>
+              <span class="pocket-link" onclick="event.stopPropagation(); openReader('${post.id}', true)">${noteCount === 0 ? '+ Tuck a note inside the pocket' : `${noteCount} pocket ${noteCount === 1 ? 'note' : 'notes'} · + Tuck one inside`}</span>
             </div>
           </article>
         `;
@@ -1966,6 +2332,9 @@ It's never about how you are, it's about how they make you feel you are. You can
         <button class="react-btn ${rx.warmth ? 'active' : ''}" onclick="toggleReaction(event, '${post.id}', 'warmth')">
           Leaving warmth <span>${post.warmthCount || 0}</span>
         </button>
+        <button class="react-btn" onclick="openShareCardModal()">
+          Passed along <span>${post.shareCount || 0}</span>
+        </button>
       `;
     }
 
@@ -1973,7 +2342,7 @@ It's never about how you are, it's about how they make you feel you are. You can
       const list = document.getElementById('pocketList');
       const notes = post.pocketNotes || [];
       if (notes.length === 0) {
-        list.innerHTML = `<p style="font-size:0.9rem; color:var(--muted); font-style:italic;">No pocket notes tucked in yet. Leave the first gentle word below.</p>`;
+        list.innerHTML = `<p style="font-size:0.86rem; color:var(--muted); font-style:italic;">No pocket notes yet. Be the first to tuck one inside.</p>`;
         return;
       }
       const showAdmin = isAdminModeActive();
@@ -2018,6 +2387,7 @@ It's never about how you are, it's about how they make you feel you are. You can
       savePosts();
       renderPocketNotes(post);
       renderPosts();
+      playFoldAndTuckSound();
       if (window.__wordrobeDB && window.__firebaseReady) {
         window.__wordrobeDB.addPocketNote(currentPostId, pocketObj);
       }
@@ -2037,17 +2407,150 @@ It's never about how you are, it's about how they make you feel you are. You can
     }
 
     function copyLink() {
+      openShareCardModal();
+    }
+
+    function copyCurrentNoteLink() {
+      const url = currentPostId
+        ? `${window.location.origin}${window.location.pathname}#${currentPostId}`
+        : window.location.href;
       try {
         const temp = document.createElement('input');
-        temp.value = window.location.href;
+        temp.value = url;
         document.body.appendChild(temp);
         temp.select();
         document.execCommand('copy');
         document.body.removeChild(temp);
       } catch (e) {}
-      const btn = document.getElementById('copyBtn');
-      btn.textContent = 'Copied!';
-      setTimeout(() => btn.textContent = 'Share link', 1500);
+      showToast('Note link copied!');
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = String(text).split(/\s+/);
+      const lines = [];
+      let line = '';
+      for (const word of words) {
+        const test = line ? line + ' ' + word : word;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function openShareCardModal() {
+      const post = posts.find(p => p.id === currentPostId);
+      if (!post) return;
+
+      post.shareCount = (post.shareCount || 0) + 1;
+      savePosts();
+      if (window.__wordrobeDB && window.__firebaseReady) {
+        window.__wordrobeDB.incrementShareCount(post.id);
+      }
+
+      const canvas = document.getElementById('shareCardCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = 900, H = 900;
+
+      // Soft warm paper background
+      ctx.fillStyle = '#FAF8F5';
+      ctx.fillRect(0, 0, W, H);
+
+      // Accent border frame
+      ctx.strokeStyle = '#D9CFC3';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(48, 48, W - 96, H - 96);
+
+      // Top shelf label
+      ctx.fillStyle = post.accent || '#69555E';
+      ctx.font = '600 22px Lato, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText((post.shelf || 'wordrobe').toUpperCase(), W / 2, 130);
+
+      // Opening quote mark
+      ctx.fillStyle = '#CBBFAB';
+      ctx.font = 'italic 96px Lora, Georgia, serif';
+      ctx.fillText('“', W / 2, 235);
+
+      // Quoted body text
+      const quoteText = post.title ? `${post.title} — ${post.content}` : post.content;
+      const clipped = quoteText.length > 340 ? quoteText.slice(0, 337).trim() + '...' : quoteText;
+      ctx.fillStyle = '#262422';
+      ctx.font = '400 34px Lora, Georgia, serif';
+      const lines = wrapCanvasText(ctx, clipped, W - 180).slice(0, 9);
+      const lineHeight = 52;
+      const startY = Math.max(295, H / 2 - ((lines.length * lineHeight) / 2) + 20);
+      lines.forEach((l, i) => ctx.fillText(l, W / 2, startY + i * lineHeight));
+
+      // Footer signature with tiny wordrobe almirah icon (no share count on card)
+      const sigY = H - 108;
+      ctx.font = '400 24px Lora, Georgia, serif';
+      ctx.textAlign = 'left';
+      const label = 'wordrobe';
+      const textWidth = ctx.measureText(label).width;
+      const iconW = 18;
+      const gap = 8;
+      const startX = (W - (iconW + gap + textWidth)) / 2;
+
+      // Tiny stacked-drawer almirah icon
+      ctx.strokeStyle = '#8C7260';
+      ctx.fillStyle = '#8C7260';
+      ctx.lineWidth = 1.6;
+      const ix = startX;
+      const iy = sigY - 19;
+      ctx.strokeRect(ix - 1, iy, iconW + 2, 2.2); // crown
+      ctx.strokeRect(ix + 1, iy + 2.2, iconW - 2, 16); // body
+      ctx.beginPath();
+      ctx.moveTo(ix + 1, iy + 7.5);
+      ctx.lineTo(ix + iconW - 1, iy + 7.5);
+      ctx.moveTo(ix + 1, iy + 12.8);
+      ctx.lineTo(ix + iconW - 1, iy + 12.8);
+      ctx.moveTo(ix + 3.5, iy + 18.2);
+      ctx.lineTo(ix + 3.5, iy + 20);
+      ctx.moveTo(ix + iconW - 3.5, iy + 18.2);
+      ctx.lineTo(ix + iconW - 3.5, iy + 20);
+      ctx.stroke();
+      [5, 10.2, 15.5].forEach(dy => {
+        ctx.beginPath();
+        ctx.arc(ix + iconW / 2, iy + dy, 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.fillStyle = '#6E6A66';
+      ctx.fillText(label, startX + iconW + gap, sigY);
+
+      document.getElementById('shareCardImg').src = canvas.toDataURL('image/png');
+      document.getElementById('shareCardSub').textContent = 'Ready to pass along';
+      document.getElementById('shareCardModal').classList.add('open');
+      if (activeShelf) renderPosts();
+      renderReaderReactions(post);
+    }
+
+    function downloadOrShareCard() {
+      const canvas = document.getElementById('shareCardCanvas');
+      const post = posts.find(p => p.id === currentPostId);
+      const filename = `wordrobe-${post ? post.id : 'note'}.png`;
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], filename, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: 'wordrobe' });
+            return;
+          } catch (e) {}
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('Quote card saved!');
+      }, 'image/png');
     }
 
     // Modals
@@ -2114,6 +2617,7 @@ It's never about how you are, it's about how they make you feel you are. You can
       if (window.__wordrobeDB && window.__firebaseReady) {
         window.__wordrobeDB.addNote(newPost);
       }
+      playHangSound();
       closeModal('hangModal');
       openShelf(shelf);
       showToast(`Hung as ${myName} inside ${shelf}.`);
@@ -2128,26 +2632,40 @@ It's never about how you are, it's about how they make you feel you are. You can
         return;
       }
 
+      playBurnSound();
       input.classList.add('releasing');
 
-      for (let i = 0; i < 24; i++) {
+      const emberColors = ['#EA580C', '#F59E0B', '#D97706', '#9A3412', '#78716C'];
+      for (let i = 0; i < 42; i++) {
         const dot = document.createElement('span');
-        dot.className = 'dust-particle';
-        dot.style.left = (15 + Math.random() * 70) + '%';
-        dot.style.top = (25 + Math.random() * 55) + '%';
-        dot.style.setProperty('--dx', ((Math.random() - 0.5) * 140) + 'px');
-        dot.style.setProperty('--dy', (-50 - Math.random() * 110) + 'px');
-        dot.style.animationDelay = (Math.random() * 0.3) + 's';
+        dot.className = 'ember-particle';
+        dot.style.background = emberColors[i % emberColors.length];
+        dot.style.left = (10 + Math.random() * 80) + '%';
+        dot.style.top = (55 + Math.random() * 40) + '%';
+        dot.style.setProperty('--dx', ((Math.random() - 0.5) * 170) + 'px');
+        dot.style.setProperty('--dy', (-80 - Math.random() * 160) + 'px');
+        dot.style.animationDelay = (0.15 + Math.random() * 1.1) + 's';
         stage.appendChild(dot);
+      }
+
+      for (let i = 0; i < 14; i++) {
+        const wisp = document.createElement('span');
+        wisp.className = 'ash-wisp';
+        wisp.style.left = (18 + Math.random() * 64) + '%';
+        wisp.style.top = (45 + Math.random() * 38) + '%';
+        wisp.style.setProperty('--dx', ((Math.random() - 0.5) * 120) + 'px');
+        wisp.style.setProperty('--dy', (-90 - Math.random() * 110) + 'px');
+        wisp.style.animationDelay = (0.5 + Math.random() * 0.9) + 's';
+        stage.appendChild(wisp);
       }
 
       setTimeout(() => {
         input.value = '';
         input.classList.remove('releasing');
-        stage.querySelectorAll('.dust-particle').forEach(p => p.remove());
+        stage.querySelectorAll('.ember-particle, .ash-wisp, .dust-particle').forEach(p => p.remove());
         document.getElementById('releaseFormWrap').style.display = 'none';
         document.getElementById('releasedMessage').classList.add('show');
-      }, 1450);
+      }, 3200);
     }
 
     let toastTimer = null;
@@ -2405,6 +2923,9 @@ It's never about how you are, it's about how they make you feel you are. You can
     renderAlmirah();
     if (window.location.hash === '#admin') {
       openAdminDashboard();
+    } else if (window.location.hash.startsWith('#shelf:')) {
+      const targetShelf = decodeURIComponent(window.location.hash.slice(7));
+      openShelf(targetShelf);
     } else if (window.location.hash) {
       openReader(window.location.hash.slice(1));
     }

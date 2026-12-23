@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="white">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>wordrobe — open the almirah</title>
+
+  <!-- Google Fonts for Lora & Lato -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Theme Tokens */
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-soft: #F3EFEA;
+      --text: #262422;
+      --muted: #6E6A66;
+      --border: #E2DBD2;
+      --accent: #69555E;
+      --accent-soft: rgba(105, 85, 94, 0.08);
+      --wood-frame: #D9CFC3;
+      --wood-interior: #F6F2EC;
+      --wood-plank: #CBBFAB;
+      --wood-shadow: rgba(38, 36, 34, 0.08);
+      --knob: #9B8E82;
+      --overlay: rgba(26, 24, 22, 0.38);
+      --btn-primary-bg: #8C7260;
+      --btn-primary-text: #FAF6F1;
+    }
+
+    [data-theme="white"] {
+      --bg: #FFFFFF;
+      --surface: #FAFAFA;
+      --surface-soft: #F4F4F4;
+      --text: #1A1A1A;
+      --muted: #6B6B6B;
+      --border: #E6E6E6;
+      --accent: #495661;
+      --accent-soft: rgba(73, 86, 97, 0.08);
+      --wood-frame: #C8B5A6;
+      --wood-interior: #FAF6F1;
+      --wood-plank: #BFA997;
+      --wood-shadow: rgba(140, 114, 96, 0.14);
+      --knob: #8C7260;
+      --overlay: rgba(0, 0, 0, 0.32);
+      --btn-primary-bg: #7A6352;
+      --btn-primary-text: #FAF6F1;
+    }
+
+    [data-theme="dark"] {
+      --bg: #141517;
+      --surface: #1C1E21;
+      --surface-soft: #25272B;
+      --text: #E6E4DF;
+      --muted: #9A9893;
+      --border: #2C2E33;
+      --accent: #C7B2BC;
+      --accent-soft: rgba(199, 178, 188, 0.12);
+      --wood-frame: #4E4036;
+      --wood-interior: #221D1A;
+      --wood-plank: #5E4E42;
+      --wood-shadow: rgba(0, 0, 0, 0.5);
+      --knob: #9E8675;
+      --overlay: rgba(0, 0, 0, 0.65);
+      --btn-primary-bg: #8C7260;
+      --btn-primary-text: #FAF6F1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Lato', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.75;
+      padding: env(safe-area-inset-top) 20px 64px;
+      transition: background 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 32px 0 12px;
+    }
+
+    .brand {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 2.05rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      color: var(--text);
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .brand::after {
+      content: '';
+      width: 28px;
+      height: 2px;
+      background: var(--knob);
+      margin-top: 6px;
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .brand:hover::after {
+      width: 100%;
+    }
+
+    .theme-btns {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .theme-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .theme-btn.active-theme {
+      box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--text);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 16px 0 28px;
+      text-align: center;
+    }
+
+    .hook-title {
+      font-family: 'Lora', Georgia, serif;
+      font-size: clamp(1.5rem, 4vw, 1.95rem);
+      font-weight: 400;
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+      margin-bottom: 10px;
+    }
+
+    .tagline {
+      color: var(--muted);
+      font-size: 0.96rem;
+      max-width: 460px;
+      margin: 0 auto 22px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn {
+      font-family: 'Lato', sans-serif;
+      font-size: 0.9rem;
+      padding: 11px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border-color: var(--btn-primary-bg);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-soft);
+      transform: translateY(-1px);
+    }
+
+    /* Minimalist Almirah Component */
+    .almirah-wrapper {
+      max-width: 440px;
+      margin: 8px auto 24px;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .almirah-wrapper.hidden {
+      display: none;
+    }
+
+    /* Top Crown Molding */
+    .almirah-crown {
+      height: 18px;
+      margin: 0 -10px;
+      background: var(--wood-frame);
+      border: 1.5px solid var(--wood-plank);
+      border-radius: 8px 8px 2px 2px;
+      box-shadow: 0 3px 8px var(--wood-shadow);
+    }
+
+    /* Main Cabinet Body */
+    .almirah-body {
+      background: var(--wood-frame);
+      border: 10px solid var(--wood-frame);
+      border-top: none;
+      border-bottom: 12px solid var(--wood-frame);
+      border-radius: 0 0 8px 8px;
+      box-shadow: inset 0 10px 24px var(--wood-shadow), 0 16px 36px var(--wood-shadow);
+      position: relative;
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 6px 0;
+    }
+
+    /* Tactile Drawers Inside Almirah */
+    .almirah-shelf {
+      width: 100%;
+      background: var(--wood-interior);
+      border: 1.5px solid var(--wood-plank);
+      border-radius: 6px;
+      padding: 20px 20px 18px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 3px 6px var(--wood-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.34s ease, background 0.2s ease, border-color 0.2s ease;
+      text-align: center;
+    }
+
+    .almirah-shelf:hover {
+      background: #FFFDFB;
+      border-color: var(--knob);
+      box-shadow: 0 6px 14px var(--wood-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    [data-theme="dark"] .almirah-shelf:hover {
+      background: #2A2420;
+    }
+
+    .almirah-shelf.drawer-opening {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 18px 34px rgba(140, 114, 96, 0.28);
+      z-index: 10;
+      border-color: var(--knob);
+    }
+
+    .almirah-shelf:hover .shelf-label-text {
+      letter-spacing: 0.03em;
+      color: var(--knob);
+    }
+
+    .shelf-label-text {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.08rem;
+      font-weight: 400;
+      color: var(--text);
+      transition: all 0.2s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Centered Round Wooden Knob */
+    .drawer-knob {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, #A68D7B 0%, var(--knob) 75%);
+      box-shadow: 0 3px 5px rgba(38, 36, 34, 0.26), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: transform 0.25s ease;
+    }
+
+    .almirah-shelf:hover .drawer-knob,
+    .almirah-shelf.drawer-opening .drawer-knob {
+      transform: scale(1.12);
+    }
+
+    /* Small Cabinet Feet */
+    .almirah-feet {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 28px;
+    }
+
+    .foot {
+      width: 24px;
+      height: 16px;
+      background: var(--wood-plank);
+      border-radius: 0 0 6px 6px;
+    }
+
+    /* Shelf Notes View */
+    .shelf-view {
+      display: none;
+      animation: fadeIn 0.24s ease;
+      margin-top: 8px;
+    }
+
+    .shelf-view.open {
+      display: block;
+    }
+
+    .shelf-view-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-almirah-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .back-almirah-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .current-shelf-heading {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    .shelf-description {
+      font-family: 'Lora', Georgia, serif;
+      font-style: italic;
+      font-size: 0.94rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin: -10px 0 22px;
+      padding: 0 2px;
+    }
+
+    /* Post List Cards */
+    .post-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 24px 18px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px var(--wood-shadow);
+      border-color: var(--muted);
+    }
+
+    .card-accent-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+    }
+
+    .meta {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .meta-date {
+      color: var(--muted);
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 0.78rem;
+    }
+
+    .card h2 {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.24rem;
+      font-weight: 400;
+      line-height: 1.4;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.65;
+    }
+
+    .card-footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .reactions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .react-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .react-btn:hover {
+      border-color: var(--text);
+      color: var(--text);
+    }
+
+    .react-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .pocket-link {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      color: var(--muted);
+    }
+
+    .empty-state p {
+      font-family: 'Lora', Georgia, serif;
+      font-style: italic;
+      margin-bottom: 14px;
+    }
+
+    /* Distraction-Free Reader View */
+    #reader {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      overflow-y: auto;
+      padding: calc(20px + env(safe-area-inset-top)) 20px 80px;
+      z-index: 60;
+      animation: fadeIn 0.22s ease;
+    }
+
+    #reader.open {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reader-inner {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .reader-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 36px;
+      gap: 12px;
+    }
+
+    .back-btn, .copy-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .back-btn:hover, .copy-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .reader-title {
+      font-family: 'Lora', Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(1.55rem, 4vw, 1.9rem);
+      line-height: 1.3;
+      margin: 10px 0 26px;
+    }
+
+    .reader-divider {
+      width: 44px;
+      height: 1.5px;
+      background: var(--border);
+      margin-bottom: 26px;
+    }
+
+    .reader-body p {
+      font-size: 1.12rem;
+      line-height: 1.88;
+      margin-bottom: 1.35em;
+      color: var(--text);
+    }
+
+    .signature {
+      font-family: 'Lora', Georgia, serif;
+      letter-spacing: 0.18em;
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .reader-reactions {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Pocket Notes */
+    .pocket-section {
+      margin-top: 44px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pocket-heading {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.15rem;
+      font-weight: 400;
+      margin-bottom: 6px;
+    }
+
+    .pocket-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .pocket-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .pocket-note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-size: 0.95rem;
+      line-height: 1.65;
+    }
+
+    .pocket-note-meta {
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .pocket-form textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.95rem;
+      color: var(--text);
+      resize: vertical;
+      min-height: 92px;
+      line-height: 1.6;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .pocket-form textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .pocket-form-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--overlay);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 80;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 520px;
+      padding: 28px;
+      box-shadow: 0 16px 40px var(--wood-shadow);
+      position: relative;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 18px;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.38rem;
+      font-weight: 400;
+      line-height: 1.3;
+    }
+
+    .modal-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .icon-close {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .icon-close:hover {
+      color: var(--text);
+      border-color: var(--text);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .prompt-chip {
+      font-family: 'Lora', Georgia, serif;
+      font-style: italic;
+      font-size: 0.86rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.95rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .form-textarea {
+      min-height: 130px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .privacy-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Release Animation */
+    .release-stage {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+    }
+
+    .releasing {
+      animation: vanishIntoDust 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+      transform-origin: center center;
+    }
+
+    @keyframes vanishIntoDust {
+      0% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        filter: blur(0px);
+        letter-spacing: normal;
+      }
+      30% {
+        opacity: 0.9;
+        transform: scale(0.96) rotate(-0.6deg) translateY(-4px);
+        filter: blur(0.4px);
+      }
+      65% {
+        opacity: 0.45;
+        transform: scale(0.84) rotate(1.2deg) translateY(-18px);
+        filter: blur(3px);
+        letter-spacing: 0.08em;
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.62) rotate(-1.5deg) translateY(-56px);
+        filter: blur(10px);
+        letter-spacing: 0.22em;
+      }
+    }
+
+    .dust-particle {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--knob);
+      pointer-events: none;
+      opacity: 0;
+      animation: driftUp 1.3s ease-out forwards;
+    }
+
+    @keyframes driftUp {
+      0% {
+        opacity: 0.7;
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(0.15);
+      }
+    }
+
+    .released-message {
+      display: none;
+      text-align: center;
+      padding: 20px 8px 6px;
+    }
+
+    .pocket-link {
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 400;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: opacity 0.15s ease;
+    }
+
+    .card:hover .pocket-link {
+      opacity: 0.8;
+    }
+
+    .released-message.show {
+      display: block;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .released-message h3 {
+      font-family: 'Lora', Georgia, serif;
+      font-weight: 400;
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+    }
+
+    .released-message p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 120;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer a {
+      color: var(--text);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.15s ease;
+    }
+
+    footer a:hover {
+      border-color: var(--text);
+    }
+
+    @media (max-width: 520px) {
+      .almirah-wrapper {
+        max-width: 100%;
+      }
+      .almirah-shelf {
+        padding: 24px 16px 16px;
+      }
+      .card {
+        padding: 20px 18px 16px;
+      }
+      .modal-card {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="brand" onclick="showAlmirah()">wordrobe</div>
+      <div class="theme-btns" aria-label="Theme switcher">
+        <button class="theme-btn" id="btn-cream" style="background:#FAF8F5" onclick="setTheme('cream')" title="Warm Paper"></button>
+        <button class="theme-btn" id="btn-white" style="background:#FFFFFF" onclick="setTheme('white')" title="Pure White"></button>
+        <button class="theme-btn" id="btn-dark" style="background:#141517" onclick="setTheme('dark')" title="Midnight Calm"></button>
+      </div>
+    </header>
+
+    <!-- Hook & Actions -->
+    <section class="hero">
+      <h1 class="hook-title">Too many things in your wordrobe?<br />It's time to dump something.</h1>
+      <p class="tagline">Open the wordrobe and see if something fits you, or leave your thing behind and we'll handle it.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="openHangModal()">
+          <span>+</span> Hang something
+        </button>
+        <button class="btn btn-secondary" onclick="openReleaseModal()">
+          Dump your item
+        </button>
+      </div>
+    </section>
+
+    <!-- Minimalist Almirah View -->
+    <section class="almirah-wrapper" id="almirahView" aria-label="wordrobe almirah drawers">
+      <div class="almirah-crown"></div>
+      <div class="almirah-body" id="almirahShelves"></div>
+      <div class="almirah-feet">
+        <div class="foot"></div>
+        <div class="foot"></div>
+      </div>
+    </section>
+
+    <!-- Selected Shelf Notes View -->
+    <section class="shelf-view" id="shelfView">
+      <div class="shelf-view-header">
+        <button class="back-almirah-btn" onclick="showAlmirah()">&larr; Back to wordrobe</button>
+        <h2 class="current-shelf-heading" id="currentShelfHeading"></h2>
+      </div>
+      <p class="shelf-description" id="currentShelfDescription"></p>
+      <main class="post-list" id="postList"></main>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <span style="font-family: 'Lora', Georgia, serif;">wordrobe</span>
+      <a href="https://www.instagram.com/wordrobe" target="_blank" rel="noopener">wordrobe on Instagram &rarr;</a>
+    </footer>
+  </div>
+
+  <!-- Distraction-Free Reader View -->
+  <div id="reader" role="dialog" aria-modal="true" aria-label="Reading note">
+    <div class="reader-inner">
+      <div class="reader-top">
+        <button class="back-btn" onclick="closeReader()">&larr; Back to shelf</button>
+        <button class="copy-btn" id="copyBtn" onclick="copyLink()">Share link</button>
+      </div>
+      <div class="meta" id="readerMeta"></div>
+      <h1 class="reader-title" id="readerTitle"></h1>
+      <div class="reader-divider"></div>
+      <div class="reader-body" id="readerBody"></div>
+      <div class="signature" id="readerSig"></div>
+
+      <div class="reader-reactions" id="readerReactions"></div>
+
+      <!-- Pocket Notes Reply Section -->
+      <section class="pocket-section">
+        <h3 class="pocket-heading">Pocket notes</h3>
+        <p class="pocket-sub">Quiet, anonymous words tucked inside the pocket for the person who wrote this.</p>
+        <div class="pocket-list" id="pocketList"></div>
+        <form class="pocket-form" onsubmit="submitPocketNote(event)">
+          <textarea id="pocketInput" placeholder="Tuck a note inside the pocket anonymously..."></textarea>
+          <div class="pocket-form-actions">
+            <button type="button" class="btn btn-primary" onclick="submitPocketNote(event)">Tuck a note inside the pocket</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <!-- Hang Something Modal -->
+  <div class="modal-backdrop" id="hangModal" onclick="backdropClose(event, 'hangModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Hang something</h2>
+          <p class="modal-sub">No names, no accounts. Just a thought placed in a drawer inside wordrobe.</p>
+        </div>
+        <button class="icon-close" onclick="closeModal('hangModal')" aria-label="Close">&times;</button>
+      </div>
+      <span class="prompt-chip" id="hangPrompt"></span>
+      <form onsubmit="submitNewNote(event)">
+        <div class="form-group">
+          <label class="form-label" for="noteShelf">Choose a shelf</label>
+          <select id="noteShelf" class="form-select"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="noteTitle">Title (optional)</label>
+          <input id="noteTitle" type="text" class="form-input" placeholder="A short line or leave blank..." maxlength="90" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="noteContent">Your note</label>
+          <textarea id="noteContent" class="form-textarea" placeholder="Write whatever is taking up space in your head today..." required></textarea>
+        </div>
+        <div class="modal-footer">
+          <span class="privacy-note">Stored locally in this preview.</span>
+          <button type="submit" class="btn btn-primary">Hang anonymously</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dump Your Item Modal -->
+  <div class="modal-backdrop" id="releaseModal" onclick="backdropClose(event, 'releaseModal')">
+    <div class="modal-card">
+      <div id="releaseFormWrap">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title">Dump your item</h2>
+            <p class="modal-sub">Sometimes you don't want advice. Write it down and let it disappear.</p>
+          </div>
+          <button class="icon-close" onclick="closeModal('releaseModal')" aria-label="Close">&times;</button>
+        </div>
+        <div class="form-group release-stage" id="releaseStage">
+          <textarea id="releaseInput" class="form-textarea" style="min-height: 160px;" placeholder="Type the heavy feeling you want to pack away..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <span class="privacy-note">Never saved. Zero trace.</span>
+          <button type="button" class="btn btn-primary" onclick="triggerRelease()">Let it go</button>
+        </div>
+      </div>
+      <div class="released-message" id="releasedMessage">
+        <h3>Folded away.</h3>
+        <p>That thought is no longer here. Take a slow breath—your shoulders can drop now.</p>
+        <button type="button" class="btn btn-secondary" onclick="closeModal('releaseModal')">Back to almirah</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SHELVES = [
+      {
+        id: 'Heavy Coats',
+        name: 'Heavy Coats',
+        accent: '#4A5568',
+        description: 'Thoughts that weigh heavy on you—things you have faced, suffered through, or emotions that feel hard to carry alone.'
+      },
+      {
+        id: 'Worn Soft',
+        name: 'Worn Soft',
+        accent: '#69555E',
+        description: 'Gentle reminders and quiet words to keep close, like something familiar that brings a little comfort on hard days.'
+      },
+      {
+        id: 'Things I Never Wore',
+        name: 'Things I Never Wore',
+        accent: '#7B6D65',
+        description: 'Unspoken words, unsent letters, and the things you kept folded away instead of saying out loud.'
+      },
+      {
+        id: 'Messy & Unsorted',
+        name: 'Messy & Unsorted',
+        accent: '#5C5470',
+        description: 'Confusions, doubts, quiet guilts, and tangled late-night thoughts that don’t quite make sense yet.'
+      },
+      {
+        id: "Things I've outgrown",
+        name: "Things I've outgrown",
+        accent: '#8C7260',
+        description: 'Old habits, past versions of yourself, or people and expectations that no longer fit who you are becoming.'
+      },
+      {
+        id: 'What Fits Right Now',
+        name: 'What Fits Right Now',
+        accent: '#527066',
+        description: 'Small wins, honest realizations, and pieces of clarity that feel true in this exact moment.'
+      }
+    ];
+
+    const PROMPTS = [
+      "What is something you wish you could tell someone right now?",
+      "What's taking up the most space in your head today?",
+      "Leave a piece of advice you needed a year ago.",
+      "What are you quietly carrying that nobody notices?",
+      "What is a feeling you're finally ready to set down?"
+    ];
+
+    const CUTE_NAMES = [
+      "Soft Cardigan",
+      "Warm Mitten",
+      "Quiet Button",
+      "Folded Scarf",
+      "Loose Thread",
+      "Pocket Lint",
+      "Velvet Hanger",
+      "Cozy Sock",
+      "Faded Ribbon",
+      "Knitted Sleeve",
+      "Woolen Hat",
+      "Gentle Collar",
+      "Paper Tag",
+      "Tiny Stitch",
+      "Sunday Sweater",
+      "Linen Pocket"
+    ];
+
+    function getRandomCuteName() {
+      return CUTE_NAMES[Math.floor(Math.random() * CUTE_NAMES.length)];
+    }
+
+    const SEED_POSTS = [
+      {
+        id: "know-your-boundaries",
+        title: "Know Your Boundaries",
+        shelf: "Worn Soft",
+        date: "1 October 2021",
+        accent: "#69555E",
+        excerpt: "It's okay to be kind but not by giving it all. There's a thin line between being kind and being used by everyone.",
+        content: `It's okay to be kind but not by giving it all. There's a thin line between being kind and being used by everyone. Don't let anyone take advantage of your kindness. Know your boundaries, set them for people who don't know.`,
+        signature: "wordrobe",
+        fitsCount: 24,
+        warmthCount: 18,
+        pocketNotes: [
+          { text: "Needed to hear this today. Thank you for leaving it here.", date: "2 days ago", author: "Soft Cardigan" }
+        ]
+      },
+      {
+        id: "defines-them-not-you",
+        title: "The Way People Make You Feel, Defines Them Not You",
+        shelf: "Worn Soft",
+        date: "13 September 2021",
+        accent: "#69555E",
+        excerpt: "It's never about how you are, it's about how they make you feel you are. Never let them take your charm away from you.",
+        content: `The way people make you feel, defines them not you.
+
+It's never about how you are, it's about how they make you feel you are. You can feel terribly bad about yourself just by staying with the wrong person. But the right ones will make you glow, make you love yourself even more, make you feel confident and will show you how you're not hard to love at all, it's just the wrong people you wanted to feel loved from. Never let them take your charm away from you.`,
+        signature: "wordrobe",
+        fitsCount: 31,
+        warmthCount: 22,
+        pocketNotes: []
+      },
+      {
+        id: "heavy-coat-sample",
+        title: "Tired of pretending I'm okay",
+        shelf: "Heavy Coats",
+        date: "Today",
+        accent: "#4A5568",
+        excerpt: "Some days I smile through the whole afternoon and come home completely drained by the weight of keeping it together.",
+        content: `Some days I smile through the whole afternoon and come home completely drained by the weight of keeping it together. It feels like wearing a heavy coat in warm weather—nobody sees how exhausting it is to carry.`,
+        signature: "anonymous",
+        fitsCount: 14,
+        warmthCount: 9,
+        pocketNotes: [
+          { text: "You don't have to carry it alone tonight. Sending warmth.", date: "3 hours ago", author: "Warm Mitten" }
+        ]
+      },
+      {
+        id: "never-wore-sample",
+        title: "The message I never sent",
+        shelf: "Things I Never Wore",
+        date: "Yesterday",
+        accent: "#7B6D65",
+        excerpt: "I still catch myself drafting replies to people who aren't even in my life anymore.",
+        content: `I still catch myself drafting replies to people who aren't even in my life anymore. I know I'll never hit send, and maybe that's for the best, but it still lingers in the quiet moments.`,
+        signature: "anonymous",
+        fitsCount: 19,
+        warmthCount: 7,
+        pocketNotes: []
+      },
+      {
+        id: "messy-unsorted-sample",
+        title: "Overthinking at 2 AM",
+        shelf: "Messy & Unsorted",
+        date: "2 days ago",
+        accent: "#5C5470",
+        excerpt: "Why does my brain wait until everything is quiet to replay conversations from three years ago?",
+        content: `Why does my brain wait until everything is quiet to replay conversations from three years ago? Nothing is even wrong right now, yet I can't stop questioning every small choice I've made.`,
+        signature: "anonymous",
+        fitsCount: 27,
+        warmthCount: 11,
+        pocketNotes: []
+      },
+      {
+        id: "outgrown-sample",
+        title: "Outgrowing old versions of myself",
+        shelf: "Things I've outgrown",
+        date: "3 days ago",
+        accent: "#8C7260",
+        excerpt: "It feels strange when the things that used to comfort you don't fit anymore, even if they did nothing wrong.",
+        content: `It feels strange when the things that used to comfort you don't fit anymore, even if they did nothing wrong. Growing up sometimes just means gently folding away who you used to be.`,
+        signature: "anonymous",
+        fitsCount: 16,
+        warmthCount: 12,
+        pocketNotes: []
+      },
+      {
+        id: "fits-right-now-sample",
+        title: "A quiet win today",
+        shelf: "What Fits Right Now",
+        date: "Today",
+        accent: "#527066",
+        excerpt: "I finally said no without writing a three-paragraph apology to justify it.",
+        content: `I finally said no without writing a three-paragraph apology to justify it. My heart was racing at first, but afterward I just felt relief.`,
+        signature: "anonymous",
+        fitsCount: 21,
+        warmthCount: 15,
+        pocketNotes: []
+      }
+    ];
+
+    const STORAGE_KEY_POSTS = 'wordrobe_posts_v1';
+    const STORAGE_KEY_REACTIONS = 'wordrobe_reactions_v1';
+    const STORAGE_KEY_THEME = 'wordrobe_theme';
+
+    let activeShelf = null;
+    let currentPostId = null;
+
+    function loadPosts() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_POSTS);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(SEED_POSTS));
+    }
+
+    function savePosts() {
+      try { localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(posts)); } catch (e) {}
+    }
+
+    function loadUserReactions() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_REACTIONS);
+        return saved ? JSON.parse(saved) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveUserReactions() {
+      try { localStorage.setItem(STORAGE_KEY_REACTIONS, JSON.stringify(userReactions)); } catch (e) {}
+    }
+
+    let posts = loadPosts();
+    let userReactions = loadUserReactions();
+
+    // Theme Switcher (Default: Pure White)
+    function setTheme(theme) {
+      if (theme === 'cream') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', theme);
+      try { localStorage.setItem(STORAGE_KEY_THEME, theme); } catch (e) {}
+
+      document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active-theme'));
+      const activeBtn = document.getElementById('btn-' + theme);
+      if (activeBtn) activeBtn.classList.add('active-theme');
+    }
+
+    // Render Minimalist Almirah Drawers (only drawer name + centered round knob)
+    function renderAlmirah() {
+      const container = document.getElementById('almirahShelves');
+      container.innerHTML = SHELVES.map(shelf => `
+        <button class="almirah-shelf" onclick="pullDrawerOpen(this, '${shelf.id.replace(/'/g, "\\'")}')">
+          <span class="shelf-label-text">${shelf.name}</span>
+          <span class="drawer-knob" aria-hidden="true"></span>
+        </button>
+      `).join('');
+    }
+
+    function pullDrawerOpen(btn, shelfId) {
+      if (btn.classList.contains('drawer-opening')) return;
+      btn.classList.add('drawer-opening');
+      setTimeout(() => {
+        openShelf(shelfId);
+        btn.classList.remove('drawer-opening');
+      }, 320);
+    }
+
+    function showAlmirah() {
+      activeShelf = null;
+      document.getElementById('shelfView').classList.remove('open');
+      document.getElementById('almirahView').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openShelf(shelfId) {
+      activeShelf = shelfId;
+      document.getElementById('almirahView').classList.add('hidden');
+      document.getElementById('shelfView').classList.add('open');
+      const shelfMeta = SHELVES.find(s => s.id === shelfId);
+      document.getElementById('currentShelfHeading').textContent =
+        shelfId === 'All' ? 'All Shelves' : shelfId;
+      document.getElementById('currentShelfDescription').textContent =
+        shelfMeta && shelfMeta.description ? shelfMeta.description : '';
+      renderPosts();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getReactionState(postId) {
+      return userReactions[postId] || { fits: false, warmth: false };
+    }
+
+    function toggleReaction(event, postId, type) {
+      if (event) event.stopPropagation();
+      const post = posts.find(p => p.id === postId);
+      if (!post) return;
+
+      const state = getReactionState(postId);
+      const isNowActive = !state[type];
+      state[type] = isNowActive;
+      userReactions[postId] = state;
+
+      if (type === 'fits') post.fitsCount = Math.max(0, (post.fitsCount || 0) + (isNowActive ? 1 : -1));
+      if (type === 'warmth') post.warmthCount = Math.max(0, (post.warmthCount || 0) + (isNowActive ? 1 : -1));
+
+      savePosts();
+      saveUserReactions();
+      renderPosts();
+      if (currentPostId === postId) renderReaderReactions(post);
+    }
+
+    function renderPosts() {
+      const container = document.getElementById('postList');
+      const filtered = activeShelf === 'All'
+        ? posts
+        : posts.filter(p => p.shelf === activeShelf);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <p>This shelf is quiet right now.</p>
+            <button class="btn btn-secondary" onclick="openHangModal('${activeShelf}')">Be the first to hang a note</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(post => {
+        const rx = getReactionState(post.id);
+        const noteCount = (post.pocketNotes || []).length;
+        return `
+          <article class="card" onclick="openReader('${post.id}')">
+            <div class="card-accent-bar" style="background:${post.accent || '#69555E'}"></div>
+            <div class="meta">
+              <span>${escapeHTML(post.shelf)}</span>
+              <span class="meta-date">${escapeHTML(post.date)}</span>
+            </div>
+            ${post.title ? `<h2>${escapeHTML(post.title)}</h2>` : ''}
+            <p>${escapeHTML(post.excerpt)}</p>
+            <div class="card-footer">
+              <div class="reactions-row">
+                <button class="react-btn ${rx.fits ? 'active' : ''}" onclick="toggleReaction(event, '${post.id}', 'fits')">
+                  This fits me too <span>${post.fitsCount || 0}</span>
+                </button>
+                <button class="react-btn ${rx.warmth ? 'active' : ''}" onclick="toggleReaction(event, '${post.id}', 'warmth')">
+                  Leaving warmth <span>${post.warmthCount || 0}</span>
+                </button>
+              </div>
+              <span class="pocket-link" onclick="event.stopPropagation(); openReader('${post.id}', true)">${noteCount === 0 ? '+ Tuck a note inside the pocket' : `${noteCount} pocket ${noteCount === 1 ? 'note' : 'notes'} · Tuck one inside`} &rarr;</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Reader View
+    function openReader(id, focusPocket = false) {
+      const post = posts.find(p => p.id === id);
+      if (!post) return;
+      currentPostId = id;
+
+      document.getElementById('readerMeta').textContent = `${post.shelf} · ${post.date}`;
+      document.getElementById('readerTitle').textContent = post.title || 'An untitled note';
+      document.getElementById('readerBody').innerHTML = post.content
+        .split('\n\n')
+        .map(p => `<p>${escapeHTML(p)}</p>`)
+        .join('');
+      document.getElementById('readerSig').textContent = post.signature || 'anonymous';
+
+      renderReaderReactions(post);
+      renderPocketNotes(post);
+
+      document.getElementById('reader').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      try { window.location.hash = post.id; } catch (e) {}
+
+      if (focusPocket) {
+        setTimeout(() => {
+          const pocketSection = document.querySelector('.pocket-section');
+          if (pocketSection) pocketSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const input = document.getElementById('pocketInput');
+          if (input) input.focus({ preventScroll: true });
+        }, 120);
+      } else {
+        document.getElementById('reader').scrollTop = 0;
+      }
+    }
+
+    function renderReaderReactions(post) {
+      const rx = getReactionState(post.id);
+      document.getElementById('readerReactions').innerHTML = `
+        <button class="react-btn ${rx.fits ? 'active' : ''}" onclick="toggleReaction(event, '${post.id}', 'fits')">
+          This fits me too <span>${post.fitsCount || 0}</span>
+        </button>
+        <button class="react-btn ${rx.warmth ? 'active' : ''}" onclick="toggleReaction(event, '${post.id}', 'warmth')">
+          Leaving warmth <span>${post.warmthCount || 0}</span>
+        </button>
+      `;
+    }
+
+    function renderPocketNotes(post) {
+      const list = document.getElementById('pocketList');
+      const notes = post.pocketNotes || [];
+      if (notes.length === 0) {
+        list.innerHTML = `<p style="font-size:0.9rem; color:var(--muted); font-style:italic;">No pocket notes tucked in yet. Leave the first gentle word below.</p>`;
+        return;
+      }
+      list.innerHTML = notes.map((n, idx) => {
+        const authorName = n.author || CUTE_NAMES[idx % CUTE_NAMES.length];
+        return `
+        <div class="pocket-note">
+          <div>${escapeHTML(n.text)}</div>
+          <div class="pocket-note-meta"><strong>${escapeHTML(authorName)}</strong> · ${escapeHTML(n.date || 'Just now')}</div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function submitPocketNote(event) {
+      if (event && event.preventDefault) event.preventDefault();
+      const input = document.getElementById('pocketInput');
+      const text = input.value.trim();
+      if (!text) {
+        showToast('Write a gentle note first.');
+        input.focus();
+        return;
+      }
+      if (!currentPostId) return;
+
+      const post = posts.find(p => p.id === currentPostId);
+      if (!post) return;
+
+      if (!post.pocketNotes) post.pocketNotes = [];
+      const cuteName = getRandomCuteName();
+      post.pocketNotes.push({ text, author: cuteName, date: 'Just now' });
+
+      input.value = '';
+      savePosts();
+      renderPocketNotes(post);
+      renderPosts();
+      showToast(`Tucked inside the pocket as ${cuteName}.`);
+
+      const list = document.getElementById('pocketList');
+      if (list && list.lastElementChild) {
+        list.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function closeReader() {
+      document.getElementById('reader').classList.remove('open');
+      document.body.style.overflow = '';
+      currentPostId = null;
+      try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
+    }
+
+    function copyLink() {
+      try {
+        const temp = document.createElement('input');
+        temp.value = window.location.href;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      } catch (e) {}
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Share link', 1500);
+    }
+
+    // Modals
+    function openHangModal(preselectShelf) {
+      const select = document.getElementById('noteShelf');
+      select.innerHTML = SHELVES.map(s => `<option value="${escapeHTML(s.id)}">${escapeHTML(s.name)}</option>`).join('');
+      const targetShelf = preselectShelf && preselectShelf !== 'All' ? preselectShelf : (activeShelf || SHELVES[0].id);
+      select.value = targetShelf;
+
+      document.getElementById('hangPrompt').textContent = PROMPTS[Math.floor(Math.random() * PROMPTS.length)];
+      document.getElementById('noteTitle').value = '';
+      document.getElementById('noteContent').value = '';
+      document.getElementById('hangModal').classList.add('open');
+    }
+
+    function openReleaseModal() {
+      const input = document.getElementById('releaseInput');
+      const stage = document.getElementById('releaseStage');
+      input.value = '';
+      input.classList.remove('releasing');
+      stage.querySelectorAll('.dust-particle').forEach(p => p.remove());
+      document.getElementById('releaseFormWrap').style.display = 'block';
+      document.getElementById('releasedMessage').classList.remove('show');
+      document.getElementById('releaseModal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function backdropClose(event, id) {
+      if (event.target.id === id) closeModal(id);
+    }
+
+    function submitNewNote(event) {
+      event.preventDefault();
+      const shelf = document.getElementById('noteShelf').value;
+      const title = document.getElementById('noteTitle').value.trim();
+      const content = document.getElementById('noteContent').value.trim();
+      if (!content) return;
+
+      const shelfMeta = SHELVES.find(s => s.id === shelf) || SHELVES[0];
+      const newPost = {
+        id: 'note-' + Date.now(),
+        title: title,
+        shelf: shelf,
+        date: 'Just now',
+        accent: shelfMeta.accent,
+        excerpt: content.length > 140 ? content.slice(0, 140).trim() + '...' : content,
+        content: content,
+        signature: 'anonymous',
+        fitsCount: 0,
+        warmthCount: 0,
+        pocketNotes: []
+      };
+
+      posts.unshift(newPost);
+      savePosts();
+      closeModal('hangModal');
+      openShelf(shelf);
+      showToast('Hung anonymously inside ' + shelf + '.');
+    }
+
+    function triggerRelease() {
+      const input = document.getElementById('releaseInput');
+      const stage = document.getElementById('releaseStage');
+      if (!input.value.trim()) {
+        showToast('Write a thought to let it go.');
+        input.focus();
+        return;
+      }
+
+      input.classList.add('releasing');
+
+      for (let i = 0; i < 24; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'dust-particle';
+        dot.style.left = (15 + Math.random() * 70) + '%';
+        dot.style.top = (25 + Math.random() * 55) + '%';
+        dot.style.setProperty('--dx', ((Math.random() - 0.5) * 140) + 'px');
+        dot.style.setProperty('--dy', (-50 - Math.random() * 110) + 'px');
+        dot.style.animationDelay = (Math.random() * 0.3) + 's';
+        stage.appendChild(dot);
+      }
+
+      setTimeout(() => {
+        input.value = '';
+        input.classList.remove('releasing');
+        stage.querySelectorAll('.dust-particle').forEach(p => p.remove());
+        document.getElementById('releaseFormWrap').style.display = 'none';
+        document.getElementById('releasedMessage').classList.add('show');
+      }, 1450);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    // Initialize App
+    let savedTheme = 'white';
+    try { savedTheme = localStorage.getItem(STORAGE_KEY_THEME) || 'white'; } catch (e) {}
+    setTheme(savedTheme);
+    renderAlmirah();
+    if (window.location.hash) {
+      openReader(window.location.hash.slice(1));
+    }
+  </script>
+</body>
+</html>

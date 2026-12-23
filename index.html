@@ -1450,7 +1450,7 @@
       <form onsubmit="submitNewNote(event)">
         <div class="form-group">
           <label class="form-label" for="noteShelf">Choose a drawer</label>
-          <select id="noteShelf" class="form-select"></select>
+          <select id="noteShelf" class="form-select" onchange="updateHangPromptForShelf(this.value)"></select>
         </div>
         <div class="form-group">
           <label class="form-label" for="noteTitle">Title (optional)</label>
@@ -1734,27 +1734,63 @@
       "What is a feeling you're finally ready to set down?"
     ];
 
-    const CUTE_NAMES = [
-      "Soft Cardigan",
-      "Warm Mitten",
-      "Quiet Button",
-      "Folded Scarf",
-      "Loose Thread",
-      "Pocket Lint",
-      "Velvet Hanger",
-      "Cozy Sock",
-      "Faded Ribbon",
-      "Knitted Sleeve",
-      "Woolen Hat",
-      "Gentle Collar",
-      "Paper Tag",
-      "Tiny Stitch",
-      "Sunday Sweater",
-      "Linen Pocket"
-    ];
+    const SHELF_PROMPTS = {
+      'What Fits Right Now': [
+        "What's a small thought or moment from today?",
+        "What's taking up the most space in your head right now?",
+        "Leave a little win, observation, or everyday feeling.",
+        "What's something simple that crossed your mind today?"
+      ],
+      'Worn Soft': [
+        "Leave a piece of advice you needed a year ago.",
+        "What's a gentle reminder you want to keep close?",
+        "Write something comforting you'd tell a close friend.",
+        "What words always help you feel a little lighter?"
+      ],
+      'Heavy Coats': [
+        "What are you quietly carrying that nobody notices?",
+        "What's weighing heavy on you lately?",
+        "Leave something you've been tired of holding alone.",
+        "Write about a hard day or a feeling that's hard to carry."
+      ],
+      'Things I Never Wore': [
+        "What is something you wish you could tell someone right now?",
+        "Write the message or words you never ended up sending.",
+        "What did you keep folded away instead of saying out loud?",
+        "Leave an unspoken thought meant for someone else."
+      ],
+      "Things I've outgrown": [
+        "What is a feeling, habit, or expectation you're ready to set down?",
+        "What past version of yourself are you finally outgrowing?",
+        "What no longer fits who you are becoming?",
+        "Leave something you're gently letting go of."
+      ],
+      'Messy & Unsorted': [
+        "What's a tangled thought that doesn't quite make sense yet?",
+        "Write out a quiet doubt, confusion, or late-night question.",
+        "Leave a messy feeling here without needing to fix it.",
+        "What's been swirling in your head lately?"
+      ]
+    };
 
-    function getRandomCuteName() {
-      return CUTE_NAMES[Math.floor(Math.random() * CUTE_NAMES.length)];
+    function getPromptForShelf(shelfId) {
+      const list = SHELF_PROMPTS[shelfId] || PROMPTS;
+      try {
+        const key = 'wordrobe_prompt_idx_' + shelfId;
+        let idx = sessionStorage.getItem(key);
+        if (idx === null) {
+          idx = String(Math.floor(Math.random() * list.length));
+          sessionStorage.setItem(key, idx);
+        }
+        return list[Number(idx) % list.length];
+      } catch (e) {
+        return list[Math.floor(Math.random() * list.length)];
+      }
+    }
+
+    function updateHangPromptForShelf(shelfId) {
+      const el = document.getElementById('hangPrompt');
+      if (el) el.textContent = getPromptForShelf(shelfId);
     }
 
     const SEED_POSTS = [
@@ -2653,7 +2689,7 @@ It's never about how you are, it's about how they make you feel you are. You can
       const targetShelf = preselectShelf && preselectShelf !== 'All' ? preselectShelf : (activeShelf || SHELVES[0].id);
       select.value = targetShelf;
 
-      document.getElementById('hangPrompt').textContent = PROMPTS[Math.floor(Math.random() * PROMPTS.length)];
+      updateHangPromptForShelf(targetShelf);
       document.getElementById('noteTitle').value = '';
       document.getElementById('noteContent').value = '';
       document.getElementById('hangModal').classList.add('open');

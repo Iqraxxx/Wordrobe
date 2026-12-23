@@ -1887,6 +1887,17 @@ It's never about how you are, it's about how they make you feel you are. You can
     let activeShelf = null;
     let currentPostId = null;
 
+    const CUTE_NAMES = [
+      'Soft Cardigan', 'Warm Mitten', 'Velvet Ribbon', 'Cotton Pocket',
+      'Cozy Scarf', 'Linen Shirt', 'Wool Sweater', 'Silk Collar',
+      'Buttoned Cuff', 'Paper Tag', 'Flannel Sleeve', 'Knitted Sock',
+      'Cashmere Fold', 'Denim Patch', 'Lace Hem', 'Felt Hat'
+    ];
+
+    function getRandomCuteName() {
+      return CUTE_NAMES[Math.floor(Math.random() * CUTE_NAMES.length)];
+    }
+
     function getMyNoteIds() {
       try {
         return JSON.parse(localStorage.getItem(STORAGE_KEY_MY_NOTES) || '[]');

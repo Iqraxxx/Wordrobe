@@ -1183,10 +1183,7 @@
     <!-- Footer -->
     <footer>
       <span style="font-family: 'Lora', Georgia, serif;">wordrobe</span>
-      <div style="display:flex; gap:16px; align-items:center;">
-        <a href="#admin" onclick="openAdminDashboard(); return false;" style="font-size:0.78rem; color:var(--muted);">admin</a>
-        <a href="https://www.instagram.com/wordrobe" target="_blank" rel="noopener">wordrobe on Instagram &rarr;</a>
-      </div>
+      <a href="https://www.instagram.com/wordrobe" target="_blank" rel="noopener">wordrobe on Instagram &rarr;</a>
     </footer>
   </div>
 
@@ -1350,7 +1347,20 @@
     const VISITORS_COLLECTION = collection(db, 'artifacts', 'wordrobe-699b5', 'public', 'data', 'visitors');
 
     window.__firebaseReady = false;
-    window.__analytics = { totalVisits: 0, lastVisitorAt: 0, shelfTime: {}, postTime: {}, postReads: {} };
+    window.__analytics = {
+      uniqueVisitors: 0,
+      totalVisits: 0,
+      lastVisitorAt: 0,
+      shelfTime: {},
+      postTime: {},
+      postReads: {},
+      postUniqueReaders: {}
+    };
+
+    function isAdminDevice() {
+      try { return localStorage.getItem('wordrobe_is_admin') === 'true'; } catch (e) { return false; }
+    }
+
     window.__wordrobeDB = {
       async addNote(note) {
         if (!auth.currentUser) return false;
@@ -1378,18 +1388,39 @@
         await updateDoc(ref, { pocketNotes: arrayUnion(pocketNote) }).catch(() => {});
       },
       async recordVisit() {
-        if (!auth.currentUser) return;
+        if (!auth.currentUser || isAdminDevice()) return;
         const uid = auth.currentUser.uid;
         const now = Date.now();
+        let isNewVisitor = false;
+        try {
+          if (!localStorage.getItem('wordrobe_counted_visitor')) {
+            isNewVisitor = true;
+            localStorage.setItem('wordrobe_counted_visitor', 'true');
+          }
+        } catch (e) {}
         await setDoc(doc(VISITORS_COLLECTION, uid), { lastSeen: now }, { merge: true }).catch(() => {});
-        await setDoc(ANALYTICS_DOC, { totalVisits: increment(1), lastVisitorAt: now }, { merge: true }).catch(() => {});
+        const payload = { totalVisits: increment(1), lastVisitorAt: now };
+        if (isNewVisitor) payload.uniqueVisitors = increment(1);
+        await setDoc(ANALYTICS_DOC, payload, { merge: true }).catch(() => {});
       },
       async recordPostRead(postId) {
-        if (!auth.currentUser || !postId) return;
-        await setDoc(ANALYTICS_DOC, { [`postReads.${postId}`]: increment(1) }, { merge: true }).catch(() => {});
+        if (!auth.currentUser || !postId || isAdminDevice()) return;
+        let isFirstReadForUser = false;
+        try {
+          const readKey = 'wordrobe_read_posts_v1';
+          const readList = JSON.parse(localStorage.getItem(readKey) || '[]');
+          if (!readList.includes(postId)) {
+            isFirstReadForUser = true;
+            readList.push(postId);
+            localStorage.setItem(readKey, JSON.stringify(readList));
+          }
+        } catch (e) {}
+        const payload = { [`postReads.${postId}`]: increment(1) };
+        if (isFirstReadForUser) payload[`postUniqueReaders.${postId}`] = increment(1);
+        await setDoc(ANALYTICS_DOC, payload, { merge: true }).catch(() => {});
       },
       async recordScreenTime(shelfId, postId, seconds) {
-        if (!auth.currentUser || seconds <= 0) return;
+        if (!auth.currentUser || seconds <= 0 || isAdminDevice()) return;
         const payload = { lastVisitorAt: Date.now() };
         if (shelfId) payload[`shelfTime.${shelfId}`] = increment(seconds);
         if (postId) payload[`postTime.${postId}`] = increment(seconds);
@@ -1405,11 +1436,13 @@
       onSnapshot(ANALYTICS_DOC, (snap) => {
         if (snap.exists()) {
           window.__analytics = {
+            uniqueVisitors: 0,
             totalVisits: 0,
             lastVisitorAt: 0,
             shelfTime: {},
             postTime: {},
             postReads: {},
+            postUniqueReaders: {},
             ...snap.data()
           };
           if (typeof window.__renderAdminIfOpen === 'function') window.__renderAdminIfOpen();
@@ -2052,31 +2085,12 @@ It's never about how you are, it's about how they make you feel you are. You can
       toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
-    // Track screen time for active shelf & active note every 5 seconds
-    let lastTick = Date.now();
-    setInterval(() => {
-      const now = Date.now();
-      const elapsedSec = Math.round((now - lastTick) / 1000);
-      lastTick = now;
-      if (document.hidden || elapsedSec <= 0 || elapsedSec > 30) return;
-      if (document.getElementById('adminOverlay').classList.contains('open')) return;
-      if (window.__wordrobeDB && window.__firebaseReady && (activeShelf || currentPostId)) {
-        window.__wordrobeDB.recordScreenTime(activeShelf, currentPostId, elapsedSec);
-      }
-    }, 5000);
-
-    // Record a read when opening a note
-    const __origOpenReader = openReader;
-    openReader = function(id, focusPocket = false) {
-      __origOpenReader(id, focusPocket);
-      if (id && window.__wordrobeDB && window.__firebaseReady) {
-        window.__wordrobeDB.recordPostRead(id);
-      }
-    };
-
-    // Admin Dashboard (access via #admin or footer "admin" link)
+    // Admin Dashboard (access privately via #admin)
     const ADMIN_PASSCODE = 'wordrobe-admin'; // Change this to your own secret passcode
     let adminUnlocked = false;
+    try {
+      if (localStorage.getItem('wordrobe_is_admin') === 'true') adminUnlocked = true;
+    } catch (e) {}
 
     function formatTimeAgo(ts) {
       if (!ts) return 'No visitors yet';
@@ -2125,10 +2139,12 @@ It's never about how you are, it's about how they make you feel you are. You can
         return;
       }
       adminUnlocked = true;
+      try { localStorage.setItem('wordrobe_is_admin', 'true'); } catch (e) {}
       document.getElementById('adminPassInput').value = '';
       document.getElementById('adminGate').style.display = 'none';
       document.getElementById('adminContent').style.display = 'block';
       renderAdminDashboard();
+      showToast('Admin mode active — your visits are now ignored.');
     }
 
     window.__renderAdminIfOpen = function() {
@@ -2138,9 +2154,13 @@ It's never about how you are, it's about how they make you feel you are. You can
     };
 
     function renderAdminDashboard() {
-      const a = window.__analytics || { totalVisits: 0, lastVisitorAt: 0, shelfTime: {}, postTime: {}, postReads: {} };
+      const a = window.__analytics || {
+        uniqueVisitors: 0, totalVisits: 0, lastVisitorAt: 0,
+        shelfTime: {}, postTime: {}, postReads: {}, postUniqueReaders: {}
+      };
       const totalPocket = posts.reduce((acc, p) => acc + ((p.pocketNotes || []).length), 0);
       const totalReads = Object.values(a.postReads || {}).reduce((acc, v) => acc + v, 0);
+      const totalUniqueReaders = Object.values(a.postUniqueReaders || {}).reduce((acc, v) => acc + v, 0);
 
       // Find top shelf by screen time
       let topShelf = '—';
@@ -2162,9 +2182,9 @@ It's never about how you are, it's about how they make you feel you are. You can
 
       document.getElementById('adminStatsGrid').innerHTML = `
         <div class="stat-card">
-          <div class="stat-label">Total visits</div>
-          <div class="stat-value">${a.totalVisits || 0}</div>
-          <div class="stat-sub">Last visit: ${formatTimeAgo(a.lastVisitorAt)}</div>
+          <div class="stat-label">Unique visitors</div>
+          <div class="stat-value">${a.uniqueVisitors || 0}</div>
+          <div class="stat-sub">${a.totalVisits || 0} total visits · Last: ${formatTimeAgo(a.lastVisitorAt)}</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Total notes</div>
@@ -2172,9 +2192,9 @@ It's never about how you are, it's about how they make you feel you are. You can
           <div class="stat-sub">${totalPocket} pocket notes</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Total post reads</div>
-          <div class="stat-value">${totalReads}</div>
-          <div class="stat-sub">Across all shelves</div>
+          <div class="stat-label">Post readers</div>
+          <div class="stat-value">${totalUniqueReaders}</div>
+          <div class="stat-sub">${totalReads} total opens</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Top shelf (time)</div>
@@ -2201,23 +2221,38 @@ It's never about how you are, it's about how they make you feel you are. You can
         `;
       }).join('');
 
-      document.getElementById('adminNotesList').innerHTML = posts.map(p => {
-        const reads = (a.postReads && a.postReads[p.id]) || 0;
-        const sec = (a.postTime && a.postTime[p.id]) || 0;
-        const pNotes = p.pocketNotes || [];
+      document.getElementById('adminNotesList').innerHTML = SHELVES.map(s => {
+        const shelfPosts = posts.filter(p => p.shelf === s.id);
+        if (shelfPosts.length === 0) return '';
         return `
-          <div class="admin-row">
-            <div class="admin-row-main">
-              <div class="admin-row-title">${escapeHTML(p.title || 'Untitled note')}</div>
-              <div class="admin-row-meta">${escapeHTML(p.shelf)} · by ${escapeHTML(p.signature || 'anonymous')} · ${reads} reads · ${formatDuration(sec)}</div>
-              ${pNotes.map((pn, idx) => `
-                <div class="admin-pocket-item">
-                  <span><strong>${escapeHTML(pn.author || 'anonymous')}:</strong> ${escapeHTML(pn.text)}</span>
-                  <button class="danger-btn" onclick="adminDeletePocketNote('${p.id}', ${idx})">Delete</button>
-                </div>
-              `).join('')}
+          <div style="margin-bottom:20px;">
+            <div style="font-family:'Lora',serif; font-size:1.05rem; color:var(--accent); margin-bottom:8px;">${escapeHTML(s.name)}</div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              ${shelfPosts.map(p => {
+                const opens = (a.postReads && a.postReads[p.id]) || 0;
+                const unique = (a.postUniqueReaders && a.postUniqueReaders[p.id]) || 0;
+                const sec = (a.postTime && a.postTime[p.id]) || 0;
+                const pNotes = p.pocketNotes || [];
+                return `
+                  <div class="admin-row" style="border-left:4px solid ${s.accent};">
+                    <div class="admin-row-main">
+                      <div class="admin-row-title">${escapeHTML(p.title || 'Untitled note')}</div>
+                      <div style="font-size:0.86rem; color:var(--muted); margin:4px 0 8px;">${escapeHTML(p.excerpt)}</div>
+                      <div class="admin-row-meta">
+                        <strong>${unique} unique ${unique === 1 ? 'reader' : 'readers'}</strong> · ${opens} total ${opens === 1 ? 'open' : 'opens'} · ${formatDuration(sec)} reading time · by ${escapeHTML(p.signature || 'anonymous')}
+                      </div>
+                      ${pNotes.map((pn, idx) => `
+                        <div class="admin-pocket-item">
+                          <span><strong>${escapeHTML(pn.author || 'anonymous')}:</strong> ${escapeHTML(pn.text)}</span>
+                          <button class="danger-btn" onclick="adminDeletePocketNote('${p.id}', ${idx})">Delete</button>
+                        </div>
+                      `).join('')}
+                    </div>
+                    <button class="danger-btn" onclick="adminDeleteNote('${p.id}')">Delete note</button>
+                  </div>
+                `;
+              }).join('')}
             </div>
-            <button class="danger-btn" onclick="adminDeleteNote('${p.id}')">Delete note</button>
           </div>
         `;
       }).join('');

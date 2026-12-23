@@ -1095,6 +1095,46 @@
       margin-bottom: 18px;
     }
 
+    /* Inline Admin Mode Banner & Card Controls */
+    .admin-banner {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin: 0 0 22px;
+      font-size: 0.84rem;
+      color: var(--text);
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .admin-banner.show {
+      display: flex;
+    }
+
+    .admin-inline-stats {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .admin-drawer-stat {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
     /* Footer */
     footer {
       margin-top: 64px;
@@ -1159,6 +1199,14 @@
         </button>
       </div>
     </section>
+
+    <!-- Inline Admin Mode Bar (only visible when unlocked as admin) -->
+    <div class="admin-banner" id="adminBanner">
+      <div id="adminBannerText">Admin mode active · Your visits are ignored</div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" style="padding:6px 12px; font-size:0.78rem;" onclick="exitAdminMode()">Exit admin</button>
+      </div>
+    </div>
 
     <!-- Minimalist Almirah View -->
     <section class="almirah-wrapper" id="almirahView" aria-label="wordrobe almirah drawers">
@@ -1738,12 +1786,20 @@ It's never about how you are, it's about how they make you feel you are. You can
     // Render Minimalist Almirah Drawers (only drawer name + centered round knob)
     function renderAlmirah() {
       const container = document.getElementById('almirahShelves');
-      container.innerHTML = SHELVES.map(shelf => `
-        <button class="almirah-shelf" onclick="pullDrawerOpen(this, '${shelf.id.replace(/'/g, "\\'")}')">
-          <span class="shelf-label-text">${shelf.name}</span>
-          <span class="drawer-knob" aria-hidden="true"></span>
-        </button>
-      `).join('');
+      const a = window.__analytics || { shelfTime: {} };
+      const showAdmin = isAdminModeActive();
+      container.innerHTML = SHELVES.map(shelf => {
+        const count = posts.filter(p => p.shelf === shelf.id).length;
+        const sec = (a.shelfTime && a.shelfTime[shelf.id]) || 0;
+        return `
+          <button class="almirah-shelf" onclick="pullDrawerOpen(this, '${shelf.id.replace(/'/g, "\\'")}')">
+            <span class="shelf-label-text">${shelf.name}</span>
+            ${showAdmin ? `<span class="admin-drawer-stat">${count} notes · ${formatDuration(sec)} screen time</span>` : ''}
+            <span class="drawer-knob" aria-hidden="true"></span>
+          </button>
+        `;
+      }).join('');
+      updateAdminBanner();
     }
 
     function pullDrawerOpen(btn, shelfId) {
@@ -1815,6 +1871,8 @@ It's never about how you are, it's about how they make you feel you are. You can
       const filtered = activeShelf === 'All'
         ? posts
         : posts.filter(p => p.shelf === activeShelf);
+      const a = window.__analytics || { postReads: {}, postUniqueReaders: {}, postTime: {} };
+      const showAdmin = isAdminModeActive();
 
       if (filtered.length === 0) {
         container.innerHTML = `
@@ -1829,6 +1887,9 @@ It's never about how you are, it's about how they make you feel you are. You can
       container.innerHTML = filtered.map(post => {
         const rx = getReactionState(post.id);
         const noteCount = (post.pocketNotes || []).length;
+        const opens = (a.postReads && a.postReads[post.id]) || 0;
+        const unique = (a.postUniqueReaders && a.postUniqueReaders[post.id]) || 0;
+        const sec = (a.postTime && a.postTime[post.id]) || 0;
         return `
           <article class="card" onclick="openReader('${post.id}')">
             <div class="card-accent-bar" style="background:${post.accent || '#69555E'}"></div>
@@ -1838,6 +1899,12 @@ It's never about how you are, it's about how they make you feel you are. You can
             </div>
             ${post.title ? `<h2>${escapeHTML(post.title)}</h2>` : ''}
             <p>${escapeHTML(post.excerpt)}</p>
+            ${showAdmin ? `
+              <div class="admin-inline-stats" onclick="event.stopPropagation()">
+                <span><strong>${unique}</strong> unique ${unique === 1 ? 'reader' : 'readers'} · <strong>${opens}</strong> ${opens === 1 ? 'open' : 'opens'} · <strong>${formatDuration(sec)}</strong> reading time</span>
+                <button class="danger-btn" onclick="adminDeleteNote('${post.id}')">Delete note</button>
+              </div>
+            ` : ''}
             <div class="card-footer">
               <div class="reactions-row">
                 <button class="react-btn ${rx.fits ? 'active' : ''}" onclick="toggleReaction(event, '${post.id}', 'fits')">
@@ -1859,6 +1926,9 @@ It's never about how you are, it's about how they make you feel you are. You can
       const post = posts.find(p => p.id === id);
       if (!post) return;
       currentPostId = id;
+      if (window.__wordrobeDB && window.__firebaseReady) {
+        window.__wordrobeDB.recordPostRead(id);
+      }
 
       document.getElementById('readerMeta').textContent = `${post.shelf} · ${post.date}`;
       document.getElementById('readerTitle').textContent = post.title || 'An untitled note';
@@ -1906,12 +1976,16 @@ It's never about how you are, it's about how they make you feel you are. You can
         list.innerHTML = `<p style="font-size:0.9rem; color:var(--muted); font-style:italic;">No pocket notes tucked in yet. Leave the first gentle word below.</p>`;
         return;
       }
+      const showAdmin = isAdminModeActive();
       list.innerHTML = notes.map((n, idx) => {
         const authorName = n.author || CUTE_NAMES[idx % CUTE_NAMES.length];
         return `
-        <div class="pocket-note">
-          <div>${escapeHTML(n.text)}</div>
-          <div class="pocket-note-meta"><strong>${escapeHTML(authorName)}</strong> · ${escapeHTML(n.date || 'Just now')}</div>
+        <div class="pocket-note" style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+          <div>
+            <div>${escapeHTML(n.text)}</div>
+            <div class="pocket-note-meta"><strong>${escapeHTML(authorName)}</strong> · ${escapeHTML(n.date || 'Just now')}</div>
+          </div>
+          ${showAdmin ? `<button class="danger-btn" onclick="adminDeletePocketNote('${post.id}', ${idx})">Delete</button>` : ''}
         </div>
       `;
       }).join('');
@@ -2092,15 +2166,44 @@ It's never about how you are, it's about how they make you feel you are. You can
       if (localStorage.getItem('wordrobe_is_admin') === 'true') adminUnlocked = true;
     } catch (e) {}
 
-    function formatTimeAgo(ts) {
-      if (!ts) return 'No visitors yet';
-      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-      if (diffSec < 60) return `${diffSec}s ago`;
-      const diffMin = Math.floor(diffSec / 60);
-      if (diffMin < 60) return `${diffMin}m ago`;
-      const diffHr = Math.floor(diffMin / 60);
-      if (diffHr < 24) return `${diffHr}h ago`;
-      return `${Math.floor(diffHr / 24)}d ago`;
+    function isAdminModeActive() {
+      return adminUnlocked && sessionStorage.getItem('wordrobe_admin_view') !== 'off';
+    }
+
+    function updateAdminBanner() {
+      const banner = document.getElementById('adminBanner');
+      const textEl = document.getElementById('adminBannerText');
+      if (!banner || !textEl) return;
+      if (isAdminModeActive()) {
+        const a = window.__analytics || { uniqueVisitors: 0, totalVisits: 0, lastVisitorAt: 0 };
+        textEl.innerHTML = `<strong>Admin mode</strong> · <strong>${a.uniqueVisitors || 0}</strong> unique visitors (${a.totalVisits || 0} visits) · Last: ${formatTimeAgo(a.lastVisitorAt)} · <em>Your visits are ignored</em>`;
+        banner.classList.add('show');
+      } else {
+        banner.classList.remove('show');
+      }
+    }
+
+    function exitAdminMode() {
+      sessionStorage.setItem('wordrobe_admin_view', 'off');
+      renderAlmirah();
+      if (activeShelf) renderPosts();
+      showToast('Viewing as a regular visitor.');
+    }
+
+    function openAdminDashboard() {
+      sessionStorage.setItem('wordrobe_admin_view', 'on');
+      if (adminUnlocked) {
+        document.getElementById('adminOverlay').classList.remove('open');
+        document.body.style.overflow = '';
+        renderAlmirah();
+        if (activeShelf) renderPosts();
+        showToast('Admin mode active on the main wordrobe.');
+        return;
+      }
+      document.getElementById('adminOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('adminGate').style.display = 'block';
+      document.getElementById('adminContent').style.display = 'none';
     }
 
     function formatDuration(sec) {
@@ -2139,17 +2242,22 @@ It's never about how you are, it's about how they make you feel you are. You can
         return;
       }
       adminUnlocked = true;
+      sessionStorage.setItem('wordrobe_admin_view', 'on');
       try { localStorage.setItem('wordrobe_is_admin', 'true'); } catch (e) {}
       document.getElementById('adminPassInput').value = '';
-      document.getElementById('adminGate').style.display = 'none';
-      document.getElementById('adminContent').style.display = 'block';
-      renderAdminDashboard();
-      showToast('Admin mode active — your visits are now ignored.');
+      document.getElementById('adminOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+      try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
+      renderAlmirah();
+      if (activeShelf) renderPosts();
+      showToast('Admin mode active — stats & delete buttons are now visible.');
     }
 
     window.__renderAdminIfOpen = function() {
-      if (adminUnlocked && document.getElementById('adminOverlay').classList.contains('open')) {
-        renderAdminDashboard();
+      updateAdminBanner();
+      if (isAdminModeActive()) {
+        renderAlmirah();
+        if (activeShelf) renderPosts();
       }
     };
 
@@ -2264,7 +2372,7 @@ It's never about how you are, it's about how they make you feel you are. You can
       if (window.__wordrobeDB && window.__firebaseReady) {
         window.__wordrobeDB.deleteNote(postId);
       }
-      renderAdminDashboard();
+      renderAlmirah();
       if (activeShelf) renderPosts();
       showToast('Note deleted.');
     }
@@ -2277,10 +2385,18 @@ It's never about how you are, it's about how they make you feel you are. You can
       if (window.__wordrobeDB && window.__firebaseReady) {
         window.__wordrobeDB.deletePocketNote(postId, post.pocketNotes);
       }
-      renderAdminDashboard();
+      if (currentPostId === postId) renderPocketNotes(post);
       if (activeShelf) renderPosts();
       showToast('Pocket note deleted.');
     }
+
+    // Track screen time every 5 seconds when tab is visible (ignores admin device)
+    setInterval(() => {
+      if (document.hidden || !window.__wordrobeDB || !window.__firebaseReady) return;
+      if (activeShelf || currentPostId) {
+        window.__wordrobeDB.recordScreenTime(activeShelf, currentPostId, 5);
+      }
+    }, 5000);
 
     // Initialize App
     let savedTheme = 'white';

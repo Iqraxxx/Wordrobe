@@ -526,14 +526,20 @@
             <button type="button" class="danger-btn" onclick="resetAnalyticsStats()">Reset stats</button>
           </div>
           <div class="admin-stats-grid" id="adminStatsGrid"></div>
-          <div class="almirah-wrapper">
+          <div class="almirah-wrapper" id="adminAlmirah">
             <div class="almirah-crown"></div>
             <div class="almirah-body" id="adminShelfStats"></div>
             <div class="almirah-feet"><div class="foot"></div><div class="foot"></div></div>
           </div>
-          <div class="shelf-view-header"><h2 class="current-shelf-heading" id="adminHeading">All notes</h2>
-            <button type="button" class="back-almirah-btn" onclick="adminFilter(null)">Show all</button></div>
-          <div class="post-list" id="adminNotesList"></div>
+          <div class="shelf-view" id="adminShelfView">
+            <div class="shelf-view-header">
+              <button type="button" class="back-almirah-btn" onclick="adminFilter(null)">&lsaquo; Back</button>
+              <h2 class="current-shelf-heading" id="adminHeading"></h2>
+              <span class="meta-date" id="adminShelfTime"></span>
+            </div>
+            <p class="shelf-description" id="adminDescription"></p>
+            <div class="post-list" id="adminNotesList"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -1364,7 +1370,7 @@
     };
 
     let adminShelf = null;
-    function adminFilter(id) { adminShelf = id; renderAdminDashboard(); }
+    function adminFilter(id) { adminShelf = id; renderAdminDashboard(); document.getElementById(id ? 'adminShelfView' : 'adminStatsGrid').scrollIntoView(); }
     const sum = o => Object.values(o || {}).reduce((x, y) => x + (Number(y) || 0), 0), num = v => Number(v) || 0;
     const when = p => p.createdAt ? formatTimeAgo(p.createdAt) : (p.date || '');
 
@@ -1384,29 +1390,47 @@
         `<div class="stat-card"><div class="stat-label">${l}</div><div class="stat-value">${v}</div></div>`).join('');
 
       document.getElementById('adminShelfStats').innerHTML = SHELVES.map((s, i) => `
-        <button type="button" class="almirah-shelf ${adminShelf === s.id ? 'selected' : ''}" onclick="adminFilter(SHELVES[${i}].id)">
+        <button type="button" class="almirah-shelf" onclick="adminFilter(SHELVES[${i}].id)">
           <span class="shelf-label-text">${s.name}</span>
-          <span class="meta-date">${posts.filter(p => matchesShelf(p.shelf, s.id)).length} notes, ${formatDuration((a.shelfTime || {})[s.id])} spent</span>
+          <span class="meta-date">${posts.filter(p => matchesShelf(p.shelf, s.id)).length} notes</span>
           <span class="drawer-knob"></span>
         </button>`).join('');
 
-      document.getElementById('adminHeading').textContent = adminShelf || 'All notes';
-      const list = posts.filter(p => !adminShelf || matchesShelf(p.shelf, adminShelf));
-      document.getElementById('adminNotesList').innerHTML = list.length ? list.map(p => `
-        <article class="card admin-card">
-          <div class="card-accent-bar" style="background:${escapeHTML(p.accent || '#69555E')}"></div>
-          <div class="meta"><span>${escapeHTML(getShelfDisplayName(p.shelf))}</span><span class="meta-date">${escapeHTML(when(p))}</span></div>
-          ${p.title ? `<h2>${escapeHTML(p.title)}</h2>` : ''}
-          <p>${escapeHTML(p.content || '')}</p>
-          ${(p.pocketNotes || []).map((n, i) => `
-            <div class="admin-pocket-item"><span><strong>${escapeHTML(n.author || 'Anonymous')}:</strong> ${escapeHTML(n.text)}</span>
-              <button type="button" class="danger-btn" onclick="adminDeletePocketNote('${escapeHTML(p.id)}', ${i})">Delete</button></div>`).join('')}
-          <div class="card-footer">
-            <span class="meta-date">${num((a.postReads || {})[p.id])} reads, ${num((a.postUniqueReaders || {})[p.id])} readers, ${formatDuration((a.postTime || {})[p.id])} read time<br>
-              Fits ${p.fitsCount || 0}, warmth ${p.warmthCount || 0}, passed along ${p.shareCount || 0}</span>
+      document.getElementById('adminAlmirah').classList.toggle('hidden', !!adminShelf);
+      document.getElementById('adminShelfView').classList.toggle('open', !!adminShelf);
+      if (!adminShelf) return;
+      const meta = SHELVES.find(s => s.id === adminShelf);
+      document.getElementById('adminHeading').textContent = meta.name;
+      document.getElementById('adminDescription').textContent = meta.description;
+      document.getElementById('adminShelfTime').textContent = formatDuration((a.shelfTime || {})[meta.id]) + ' spent here';
+      const list = posts.filter(p => matchesShelf(p.shelf, adminShelf));
+      document.getElementById('adminNotesList').innerHTML = list.length ? list.map(p => {
+        const r = num((a.postReads || {})[p.id]), t = num((a.postTime || {})[p.id]), pn = p.pocketNotes || [];
+        return `
+        <div>
+          <article class="card admin-card">
+            <div class="card-accent-bar" style="background:${escapeHTML(p.accent || '#69555E')}"></div>
+            <div class="meta"><span>${escapeHTML(getShelfDisplayName(p.shelf))}</span><span class="meta-date">${escapeHTML(when(p))}</span></div>
+            ${p.title ? `<h2>${escapeHTML(p.title)}</h2>` : ''}
+            <p>${escapeHTML(p.content || '')}</p>
+            <div class="card-footer">
+              <div class="reactions-row">
+                <span class="react-btn">This fits me too ${num(p.fitsCount)}</span>
+                <span class="react-btn">Leaving warmth ${num(p.warmthCount)}</span>
+                <span class="react-btn">Passed along ${num(p.shareCount)}</span>
+              </div>
+              <span class="pocket-link">${pn.length} pocket ${pn.length === 1 ? 'note' : 'notes'}</span>
+            </div>
+            ${pn.map((n, i) => `
+              <div class="admin-pocket-item"><span><strong>${escapeHTML(n.author || 'Anonymous')}:</strong> ${escapeHTML(n.text)}</span>
+                <button type="button" class="danger-btn" onclick="adminDeletePocketNote('${escapeHTML(p.id)}', ${i})">Delete</button></div>`).join('')}
+          </article>
+          <div class="card-footer" style="margin-top:8px;border:0;padding:0 8px;">
+            <span class="meta-date">Reads ${r} · Readers ${num((a.postUniqueReaders || {})[p.id])} · Read time ${formatDuration(t)} · Average ${formatDuration(r ? t / r : 0)}</span>
             <button type="button" class="danger-btn" onclick="adminDeleteNote('${escapeHTML(p.id)}')">Delete note</button>
           </div>
-        </article>`).join('') : `<div class="empty-state"><p>No notes here.</p></div>`;
+        </div>`;
+      }).join('') : `<div class="empty-state"><p>This shelf is quiet right now.</p></div>`;
     }
 
     // [drawer index, hours ago, title, note, signature, pocket notes]
@@ -1439,7 +1463,7 @@
         return {
           id: 'seed-' + (i + 1), title, shelf: SHELVES[d].id, accent: SHELVES[d].accent, content,
           excerpt: content.length > 140 ? content.slice(0, 140).trim() + '...' : content,
-          signature, createdAt, date: '', fitsCount: 0, warmthCount: 0, shareCount: 0,
+          signature, createdAt, date: '', fitsCount: 4 + (i * 7) % 19, warmthCount: 2 + (i * 5) % 13, shareCount: (i * 3) % 6,
           pocketNotes: pn.map((text, j) => ({ text, author: CUTE_NAMES[(i + j * 5 + 3) % CUTE_NAMES.length],
             createdAt: createdAt + Math.floor((now - createdAt) * (j + 1) / 3), date: '' }))
         };

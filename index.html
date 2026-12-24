@@ -69,15 +69,8 @@
       --btn-primary-text: #FAF6F1;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
     body {
       background: var(--bg);
@@ -90,10 +83,7 @@
       overflow-x: hidden;
     }
 
-    .container {
-      max-width: 680px;
-      margin: 0 auto;
-    }
+    .container { max-width: 680px; margin: 0 auto; }
 
     /* Header */
     header {
@@ -110,30 +100,14 @@
       letter-spacing: 0.04em;
       cursor: pointer;
       color: var(--text);
-      position: relative;
       display: inline-flex;
       flex-direction: column;
       line-height: 1.05;
     }
 
-    .brand-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-icon {
-      width: 26px;
-      height: 26px;
-      color: var(--knob);
-      flex-shrink: 0;
-    }
-
-    .btn-icon {
-      width: 17px;
-      height: 17px;
-      flex-shrink: 0;
-    }
+    .brand-row { display: inline-flex; align-items: center; gap: 10px; }
+    .brand-icon { width: 26px; height: 26px; color: var(--knob); flex-shrink: 0; }
+    .btn-icon { width: 17px; height: 17px; flex-shrink: 0; }
 
     .brand::after {
       content: '';
@@ -144,1142 +118,307 @@
       border-radius: 999px;
       transition: width 0.2s ease;
     }
+    .brand:hover::after { width: 100%; }
 
-    .brand:hover::after {
-      width: 100%;
-    }
-
-    .theme-btns {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
+    .theme-btns { display: flex; gap: 10px; align-items: center; }
     .theme-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 1.5px solid var(--border);
-      cursor: pointer;
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 1.5px solid var(--border); cursor: pointer;
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-
-    .theme-btn:hover {
-      transform: scale(1.1);
-    }
-
-    .theme-btn.active-theme {
-      box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--text);
-    }
+    .theme-btn:hover { transform: scale(1.1); }
+    .theme-btn.active-theme { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--text); }
 
     /* Hero */
-    .hero {
-      padding: 16px 0 28px;
-      text-align: center;
-    }
-
+    .hero { padding: 16px 0 28px; text-align: center; }
     .hook-title {
       font-family: 'Lora', Georgia, serif;
       font-size: clamp(1.5rem, 4vw, 1.95rem);
-      font-weight: 400;
-      line-height: 1.32;
-      letter-spacing: -0.015em;
-      margin-bottom: 10px;
+      font-weight: 400; line-height: 1.32;
+      letter-spacing: -0.015em; margin-bottom: 10px;
     }
-
-    .tagline {
-      color: var(--muted);
-      font-size: 0.96rem;
-      max-width: 460px;
-      margin: 0 auto 22px;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-    }
+    .tagline { color: var(--muted); font-size: 0.96rem; max-width: 460px; margin: 0 auto 22px; }
+    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 
     .btn {
-      font-family: 'Lato', sans-serif;
-      font-size: 0.9rem;
-      padding: 11px 22px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      border: 1px solid var(--border);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      text-decoration: none;
+      font-family: 'Lato', sans-serif; font-size: 0.9rem;
+      padding: 11px 22px; border-radius: 999px; cursor: pointer;
+      transition: all 0.18s ease; border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
     }
+    .btn-primary { background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: var(--btn-primary-bg); }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: var(--surface-soft); transform: translateY(-1px); }
 
-    .btn-primary {
-      background: var(--btn-primary-bg);
-      color: var(--btn-primary-text);
-      border-color: var(--btn-primary-bg);
-    }
-
-    .btn-primary:hover {
-      opacity: 0.9;
-      transform: translateY(-1px);
-    }
-
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--text);
-      border-color: var(--border);
-    }
-
-    .btn-secondary:hover {
-      background: var(--surface-soft);
-      transform: translateY(-1px);
-    }
-
-    /* Minimalist Almirah Component */
-    .almirah-wrapper {
-      max-width: 440px;
-      margin: 8px auto 24px;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-    }
-
-    .almirah-wrapper.hidden {
-      display: none;
-    }
-
-    /* Top Crown Molding */
+    /* Almirah */
+    .almirah-wrapper { max-width: 440px; margin: 8px auto 24px; transition: opacity 0.25s ease, transform 0.25s ease; }
+    .almirah-wrapper.hidden { display: none; }
     .almirah-crown {
-      height: 18px;
-      margin: 0 -10px;
-      background: var(--wood-frame);
-      border: 1.5px solid var(--wood-plank);
-      border-radius: 8px 8px 2px 2px;
+      height: 18px; margin: 0 -10px; background: var(--wood-frame);
+      border: 1.5px solid var(--wood-plank); border-radius: 8px 8px 2px 2px;
       box-shadow: 0 3px 8px var(--wood-shadow);
     }
-
-    /* Main Cabinet Body */
     .almirah-body {
-      background: var(--wood-frame);
-      border: 10px solid var(--wood-frame);
-      border-top: none;
-      border-bottom: 12px solid var(--wood-frame);
+      background: var(--wood-frame); border: 10px solid var(--wood-frame);
+      border-top: none; border-bottom: 12px solid var(--wood-frame);
       border-radius: 0 0 8px 8px;
       box-shadow: inset 0 10px 24px var(--wood-shadow), 0 16px 36px var(--wood-shadow);
-      position: relative;
-      overflow: visible;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      padding: 6px 0;
+      display: flex; flex-direction: column; gap: 9px; padding: 6px 0;
     }
-
-    /* Tactile Drawers Inside Almirah */
     .almirah-shelf {
-      width: 100%;
-      background: var(--wood-interior);
-      border: 1.5px solid var(--wood-plank);
-      border-radius: 6px;
-      padding: 20px 20px 18px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      position: relative;
-      z-index: 1;
+      width: 100%; background: var(--wood-interior);
+      border: 1.5px solid var(--wood-plank); border-radius: 6px;
+      padding: 20px 20px 18px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
       box-shadow: 0 3px 6px var(--wood-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.55);
       transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.34s ease, background 0.2s ease, border-color 0.2s ease;
       text-align: center;
     }
-
     .almirah-shelf:hover {
-      background: #FFFDFB;
-      border-color: var(--knob);
-      box-shadow: 0 6px 14px var(--wood-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      background: #FFFDFB; border-color: var(--knob);
+      box-shadow: 0 6px 14px var(--wood-shadow);
     }
-
-    [data-theme="dark"] .almirah-shelf:hover {
-      background: #2A2420;
-    }
-
+    [data-theme="dark"] .almirah-shelf:hover { background: #2A2420; }
     .almirah-shelf.drawer-opening {
       transform: translateY(-4px) scale(1.03);
       box-shadow: 0 18px 34px rgba(140, 114, 96, 0.28);
-      z-index: 10;
       border-color: var(--knob);
     }
-
-    .almirah-shelf:hover .shelf-label-text {
-      letter-spacing: 0.03em;
-      color: var(--knob);
-    }
-
-    .shelf-label-text {
-      font-family: 'Lora', Georgia, serif;
-      font-size: 1.08rem;
-      font-weight: 400;
-      color: var(--text);
-      transition: all 0.2s ease;
-      position: relative;
-      z-index: 2;
-    }
-
-    /* Centered Round Wooden Knob */
+    .shelf-label-text { font-family: 'Lora', Georgia, serif; font-size: 1.08rem; font-weight: 400; color: var(--text); }
+    .almirah-shelf:hover .shelf-label-text { letter-spacing: 0.03em; color: var(--knob); }
     .drawer-knob {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
+      width: 16px; height: 16px; border-radius: 50%;
       background: radial-gradient(circle at 35% 32%, #A68D7B 0%, var(--knob) 75%);
       box-shadow: 0 3px 5px rgba(38, 36, 34, 0.26), inset 0 1px 1px rgba(255, 255, 255, 0.35);
       transition: transform 0.25s ease;
     }
+    .almirah-shelf:hover .drawer-knob, .almirah-shelf.drawer-opening .drawer-knob { transform: scale(1.12); }
+    .almirah-feet { display: flex; justify-content: space-between; padding: 0 28px; }
+    .foot { width: 24px; height: 16px; background: var(--wood-plank); border-radius: 0 0 6px 6px; }
 
-    .almirah-shelf:hover .drawer-knob,
-    .almirah-shelf.drawer-opening .drawer-knob {
-      transform: scale(1.12);
-    }
-
-    /* Small Cabinet Feet */
-    .almirah-feet {
-      display: flex;
-      justify-content: space-between;
-      padding: 0 28px;
-    }
-
-    .foot {
-      width: 24px;
-      height: 16px;
-      background: var(--wood-plank);
-      border-radius: 0 0 6px 6px;
-    }
-
-    /* Shelf Notes View */
-    .shelf-view {
-      display: none;
-      animation: fadeIn 0.24s ease;
-      margin-top: 8px;
-    }
-
-    .shelf-view.open {
-      display: block;
-    }
-
+    /* Shelf View */
+    .shelf-view { display: none; animation: fadeIn 0.24s ease; margin-top: 8px; }
+    .shelf-view.open { display: block; }
     .shelf-view-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 18px;
-      margin-bottom: 22px;
-      border-bottom: 1px solid var(--border);
-      gap: 12px;
-      flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid var(--border);
+      gap: 12px; flex-wrap: wrap;
     }
-
     .back-almirah-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 7px 15px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: background 0.15s ease;
+      background: transparent; border: 1px solid var(--border); color: var(--text);
+      padding: 7px 15px; border-radius: 999px; font-size: 0.85rem; cursor: pointer;
     }
-
-    .back-almirah-btn:hover {
-      background: var(--surface-soft);
-    }
-
-    .back-icon-btn {
-      width: 36px;
-      height: 36px;
-      padding: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-    }
-
-    .current-shelf-heading {
-      font-family: 'Lora', Georgia, serif;
-      font-size: 1.45rem;
-      font-weight: 400;
-      color: var(--text);
-    }
-
-    .shelf-description {
-      font-family: 'Lora', Georgia, serif;
-      font-style: italic;
-      font-size: 0.94rem;
-      color: var(--muted);
-      line-height: 1.6;
-      margin: -10px 0 22px;
-      padding: 0 2px;
-    }
+    .back-almirah-btn:hover { background: var(--surface-soft); }
+    .back-icon-btn { width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
+    .current-shelf-heading { font-family: 'Lora', Georgia, serif; font-size: 1.45rem; font-weight: 400; }
+    .shelf-description { font-family: 'Lora', Georgia, serif; font-style: italic; font-size: 0.94rem; color: var(--muted); line-height: 1.6; margin: -10px 0 22px; }
 
     /* Post List Cards */
-    .post-list {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
+    .post-list { display: flex; flex-direction: column; gap: 16px; }
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px 24px 18px;
-      cursor: pointer;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 24px 24px 18px; cursor: pointer; position: relative; overflow: hidden;
       transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-      position: relative;
-      overflow: hidden;
     }
-
-    .card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 28px var(--wood-shadow);
-      border-color: var(--muted);
-    }
-
-    .card-accent-bar {
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 4px;
-    }
-
+    .card:hover { transform: translateY(-2px); box-shadow: 0 10px 28px var(--wood-shadow); border-color: var(--muted); }
+    .card-accent-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
     .meta {
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: var(--accent);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--accent);
+      margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
     }
-
-    .meta-date {
-      color: var(--muted);
-      text-transform: none;
-      letter-spacing: 0;
-      font-size: 0.78rem;
-    }
-
-    .card h2 {
-      font-family: 'Lora', Georgia, serif;
-      font-size: 1.24rem;
-      font-weight: 400;
-      line-height: 1.4;
-      margin-bottom: 8px;
-      color: var(--text);
-    }
-
-    .card p {
-      color: var(--muted);
-      font-size: 0.96rem;
-      line-height: 1.65;
-    }
-
+    .meta-date { color: var(--muted); text-transform: none; letter-spacing: 0; font-size: 0.78rem; }
+    .card h2 { font-family: 'Lora', Georgia, serif; font-size: 1.24rem; font-weight: 400; line-height: 1.4; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 0.96rem; line-height: 1.65; }
     .card-footer {
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
-
-    .reactions-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
+    .reactions-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .react-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.79rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.15s ease;
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      padding: 5px 12px; border-radius: 999px; font-size: 0.79rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
     }
+    .react-btn:hover { border-color: var(--text); color: var(--text); }
+    .react-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); font-weight: 700; }
+    .pocket-link { font-size: 0.8rem; color: var(--accent); display: inline-flex; align-items: center; gap: 4px; }
 
-    .react-btn:hover {
-      border-color: var(--text);
-      color: var(--text);
-    }
+    .empty-state { text-align: center; padding: 48px 24px; border: 1px dashed var(--border); border-radius: 16px; color: var(--muted); }
+    .empty-state p { font-family: 'Lora', Georgia, serif; font-style: italic; margin-bottom: 14px; }
 
-    .react-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--text);
-      font-weight: 700;
-    }
-
-    .pocket-link {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    /* Empty State */
-    .empty-state {
-      text-align: center;
-      padding: 48px 24px;
-      border: 1px dashed var(--border);
-      border-radius: 16px;
-      color: var(--muted);
-    }
-
-    .empty-state p {
-      font-family: 'Lora', Georgia, serif;
-      font-style: italic;
-      margin-bottom: 14px;
-    }
-
-    /* Distraction-Free Reader View */
+    /* Reader View */
     #reader {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: var(--bg);
-      overflow-y: auto;
-      padding: calc(20px + env(safe-area-inset-top)) 20px 80px;
-      z-index: 60;
-      animation: fadeIn 0.22s ease;
+      display: none; position: fixed; inset: 0; background: var(--bg);
+      overflow-y: auto; padding: calc(20px + env(safe-area-inset-top)) 20px 80px;
+      z-index: 60; animation: fadeIn 0.22s ease;
     }
-
-    #reader.open {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .reader-inner {
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
-    .reader-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 36px;
-      gap: 12px;
-    }
-
+    #reader.open { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .reader-inner { max-width: 600px; margin: 0 auto; }
+    .reader-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 36px; gap: 12px; }
     .back-btn, .copy-btn {
-      background: none;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 7px 15px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      background: none; border: 1px solid var(--border); color: var(--text);
+      padding: 7px 15px; border-radius: 999px; font-size: 0.85rem; cursor: pointer;
     }
-
-    .back-btn:hover, .copy-btn:hover {
-      background: var(--surface-soft);
-    }
-
-    .reader-title {
-      font-family: 'Lora', Georgia, serif;
-      font-weight: 400;
-      font-size: clamp(1.55rem, 4vw, 1.9rem);
-      line-height: 1.3;
-      margin: 10px 0 26px;
-    }
-
-    .reader-divider {
-      width: 44px;
-      height: 1.5px;
-      background: var(--border);
-      margin-bottom: 26px;
-    }
-
-    .reader-body p {
-      font-size: 1.12rem;
-      line-height: 1.88;
-      margin-bottom: 1.35em;
-      color: var(--text);
-    }
-
-    .signature {
-      font-family: 'Lora', Georgia, serif;
-      letter-spacing: 0.18em;
-      font-size: 0.92rem;
-      color: var(--muted);
-      margin-top: 32px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-    }
-
-    .reader-reactions {
-      margin-top: 24px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+    .back-btn:hover, .copy-btn:hover { background: var(--surface-soft); }
+    .reader-title { font-family: 'Lora', Georgia, serif; font-weight: 400; font-size: clamp(1.55rem, 4vw, 1.9rem); line-height: 1.3; margin: 10px 0 26px; }
+    .reader-divider { width: 44px; height: 1.5px; background: var(--border); margin-bottom: 26px; }
+    .reader-body p { font-size: 1.12rem; line-height: 1.88; margin-bottom: 1.35em; }
+    .signature { font-family: 'Lora', Georgia, serif; letter-spacing: 0.18em; font-size: 0.92rem; color: var(--muted); margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .reader-reactions { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 10px; }
 
     /* Pocket Notes */
-    .pocket-section {
-      margin-top: 44px;
-      padding-top: 28px;
-      border-top: 1px solid var(--border);
-    }
-
-    .pocket-heading {
-      font-family: 'Lora', Georgia, serif;
-      font-size: 1.15rem;
-      font-weight: 400;
-      margin-bottom: 6px;
-    }
-
-    .pocket-sub {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-bottom: 20px;
-    }
-
-    .pocket-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-
-    .pocket-note {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 18px;
-      font-size: 0.95rem;
-      line-height: 1.65;
-    }
-
-    .pocket-note-meta {
-      margin-top: 8px;
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-
+    .pocket-section { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--border); }
+    .pocket-heading { font-family: 'Lora', Georgia, serif; font-size: 1.15rem; font-weight: 400; margin-bottom: 6px; }
+    .pocket-sub { font-size: 0.88rem; color: var(--muted); margin-bottom: 20px; }
+    .pocket-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+    .pocket-note { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; font-size: 0.95rem; line-height: 1.65; }
+    .pocket-note-meta { margin-top: 8px; font-size: 0.76rem; color: var(--muted); }
     .pocket-form textarea {
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      font-family: 'Lato', sans-serif;
-      font-size: 0.95rem;
-      color: var(--text);
-      resize: vertical;
-      min-height: 92px;
-      line-height: 1.6;
-      outline: none;
-      transition: border-color 0.15s ease;
+      width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; font-family: 'Lato', sans-serif; font-size: 0.95rem; color: var(--text);
+      resize: vertical; min-height: 92px; line-height: 1.6; outline: none;
     }
-
-    .pocket-form textarea:focus {
-      border-color: var(--accent);
-    }
-
-    .pocket-form-actions {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 10px;
-    }
+    .pocket-form textarea:focus { border-color: var(--accent); }
+    .pocket-form-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
 
     /* Modals */
     .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: var(--overlay);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      z-index: 80;
-      padding: 20px;
-      align-items: center;
-      justify-content: center;
-      overflow-y: auto;
+      display: none; position: fixed; inset: 0; background: var(--overlay);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      z-index: 80; padding: 20px; align-items: center; justify-content: center; overflow-y: auto;
     }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
+    .modal-backdrop.open { display: flex; }
     .modal-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      width: 100%;
-      max-width: 520px;
-      padding: 28px;
-      box-shadow: 0 16px 40px var(--wood-shadow);
-      position: relative;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 20px;
+      width: 100%; max-width: 520px; padding: 28px; box-shadow: 0 16px 40px var(--wood-shadow);
       animation: fadeIn 0.2s ease;
     }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 18px;
-      gap: 12px;
-    }
-
-    .modal-title {
-      font-family: 'Lora', Georgia, serif;
-      font-size: 1.38rem;
-      font-weight: 400;
-      line-height: 1.3;
-    }
-
-    .modal-sub {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
+    .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; gap: 12px; }
+    .modal-title { font-family: 'Lora', Georgia, serif; font-size: 1.38rem; font-weight: 400; line-height: 1.3; }
+    .modal-sub { font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
     .icon-close {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 1.1rem;
-      line-height: 1;
-      cursor: pointer;
-      flex-shrink: 0;
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      width: 32px; height: 32px; border-radius: 50%; font-size: 1.1rem; line-height: 1; cursor: pointer; flex-shrink: 0;
     }
-
-    .icon-close:hover {
-      color: var(--text);
-      border-color: var(--text);
-    }
-
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 7px;
-    }
-
+    .icon-close:hover { color: var(--text); border-color: var(--text); }
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 7px; }
     .prompt-chip {
-      font-family: 'Lora', Georgia, serif;
-      font-style: italic;
-      font-size: 0.86rem;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 8px 12px;
-      border-radius: 10px;
-      margin-bottom: 14px;
-      display: block;
+      font-family: 'Lora', Georgia, serif; font-style: italic; font-size: 0.86rem;
+      color: var(--accent); background: var(--accent-soft); padding: 8px 12px;
+      border-radius: 10px; margin-bottom: 14px; display: block;
     }
-
     .form-input, .form-select, .form-textarea {
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-family: 'Lato', sans-serif;
-      font-size: 0.95rem;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.15s ease;
+      width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; font-family: 'Lato', sans-serif; font-size: 0.95rem; color: var(--text); outline: none;
     }
-
-    .form-textarea {
-      min-height: 130px;
-      resize: vertical;
-      line-height: 1.65;
-    }
-
-    .form-input:focus, .form-select:focus, .form-textarea:focus {
-      border-color: var(--accent);
-    }
-
-    .modal-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 18px;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .privacy-note {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
+    .form-textarea { min-height: 130px; resize: vertical; line-height: 1.65; }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+    .modal-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; gap: 12px; flex-wrap: wrap; }
+    .privacy-note { font-size: 0.78rem; color: var(--muted); }
 
     /* Release Animation */
-    .release-stage {
-      position: relative;
-      overflow: hidden;
-      border-radius: 14px;
-    }
-
-    .releasing {
-      animation: burnIntoAir 3.2s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
-      pointer-events: none;
-      transform-origin: center bottom;
-    }
-
+    .release-stage { position: relative; overflow: hidden; border-radius: 14px; }
+    .releasing { animation: burnIntoAir 3.2s cubic-bezier(0.25, 0.8, 0.25, 1) forwards; pointer-events: none; transform-origin: center bottom; }
     @keyframes burnIntoAir {
-      0% {
-        opacity: 1;
-        transform: scale(1) translateY(0) rotate(0deg);
-        filter: blur(0px) sepia(0) brightness(1);
-        box-shadow: inset 0 0 0 rgba(234, 88, 12, 0), 0 0 0 rgba(234, 88, 12, 0);
-      }
-      18% {
-        opacity: 1;
-        transform: scale(0.995) translateY(0) rotate(-0.3deg);
-        filter: blur(0px) sepia(0.25) brightness(0.96);
-        box-shadow: inset 0 -22px 32px rgba(217, 119, 6, 0.55), 0 4px 18px rgba(234, 88, 12, 0.35);
-      }
-      45% {
-        opacity: 0.92;
-        transform: scale(0.96) translateY(-6px) rotate(0.6deg);
-        filter: blur(0.4px) sepia(0.75) brightness(0.78) contrast(1.1);
-        box-shadow: inset 0 -65px 48px rgba(194, 65, 12, 0.72), 0 10px 30px rgba(234, 88, 12, 0.48);
-        color: #451a03;
-      }
-      72% {
-        opacity: 0.55;
-        transform: scale(0.88) translateY(-24px) rotate(-0.8deg);
-        filter: blur(2.4px) sepia(1) grayscale(0.45) brightness(0.45);
-        box-shadow: inset 0 -110px 60px rgba(67, 20, 7, 0.85), 0 14px 36px rgba(124, 45, 18, 0.35);
-      }
-      100% {
-        opacity: 0;
-        transform: scale(0.72) translateY(-58px) rotate(1.2deg);
-        filter: blur(12px) grayscale(1) brightness(0.2);
-        box-shadow: none;
-      }
+      0% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0) sepia(0); }
+      45% { opacity: 0.92; transform: scale(0.96) translateY(-6px); filter: blur(0.4px) sepia(0.75) brightness(0.78); box-shadow: inset 0 -65px 48px rgba(194, 65, 12, 0.72); }
+      100% { opacity: 0; transform: scale(0.72) translateY(-58px); filter: blur(12px) grayscale(1) brightness(0.2); }
     }
+    .ember-particle { position: absolute; width: 5px; height: 5px; border-radius: 50%; pointer-events: none; opacity: 0; animation: emberRise 2.4s ease-out forwards; }
+    @keyframes emberRise { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 0.95; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.1); } }
+    .ash-wisp { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle, rgba(120, 113, 108, 0.42) 0%, rgba(120, 113, 108, 0) 70%); pointer-events: none; opacity: 0; animation: ashFloat 2.9s ease-out forwards; }
+    @keyframes ashFloat { 0% { opacity: 0; transform: translate(0, 0) scale(0.6); } 25% { opacity: 0.65; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(2.8); } }
+    .released-message { display: none; text-align: center; padding: 20px 8px 6px; }
+    .released-message.show { display: block; animation: fadeIn 0.5s ease; }
+    .released-message h3 { font-family: 'Lora', Georgia, serif; font-weight: 400; font-size: 1.25rem; margin-bottom: 8px; }
+    .released-message p { color: var(--muted); font-size: 0.92rem; margin-bottom: 18px; }
 
-    .ember-particle {
-      position: absolute;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      pointer-events: none;
-      opacity: 0;
-      animation: emberRise 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
-    }
-
-    @keyframes emberRise {
-      0% {
-        opacity: 0;
-        transform: translate(0, 0) scale(0.8);
-      }
-      15% {
-        opacity: 0.95;
-      }
-      100% {
-        opacity: 0;
-        transform: translate(var(--dx), var(--dy)) scale(0.1);
-      }
-    }
-
-    .ash-wisp {
-      position: absolute;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(120, 113, 108, 0.42) 0%, rgba(120, 113, 108, 0) 70%);
-      pointer-events: none;
-      opacity: 0;
-      animation: ashFloat 2.9s ease-out forwards;
-    }
-
-    @keyframes ashFloat {
-      0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
-      25% { opacity: 0.65; }
-      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(2.8); }
-    }
-
-    .share-card-preview {
-      width: 100%;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      display: block;
-      margin: 14px 0 16px;
-      box-shadow: 0 8px 24px var(--wood-shadow);
-    }
-
-    .dust-particle {
-      position: absolute;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--knob);
-      pointer-events: none;
-      opacity: 0;
-      animation: driftUp 1.3s ease-out forwards;
-    }
-
-    @keyframes driftUp {
-      0% {
-        opacity: 0.7;
-        transform: translate(0, 0) scale(1);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(var(--dx), var(--dy)) scale(0.15);
-      }
-    }
-
-    .released-message {
-      display: none;
-      text-align: center;
-      padding: 20px 8px 6px;
-    }
-
-    .pocket-link {
-      font-size: 0.8rem;
-      color: var(--accent);
-      font-weight: 400;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: opacity 0.15s ease;
-    }
-
-    .card:hover .pocket-link {
-      opacity: 0.8;
-    }
-
-    .released-message.show {
-      display: block;
-      animation: fadeIn 0.5s ease;
-    }
-
-    .released-message h3 {
-      font-family: 'Lora', Georgia, serif;
-      font-weight: 400;
-      font-size: 1.25rem;
-      margin-bottom: 8px;
-    }
-
-    .released-message p {
-      color: var(--muted);
-      font-size: 0.92rem;
-      margin-bottom: 18px;
-    }
+    .share-card-preview { width: 100%; border-radius: 14px; border: 1px solid var(--border); display: block; margin: 14px 0 16px; box-shadow: 0 8px 24px var(--wood-shadow); }
 
     /* Toast */
     .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--btn-primary-bg);
-      color: var(--btn-primary-text);
-      padding: 10px 20px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 120;
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--btn-primary-bg); color: var(--btn-primary-text);
+      padding: 10px 20px; border-radius: 999px; font-size: 0.85rem;
+      opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 150;
     }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* Separate Admin Dashboard */
+    /* Fresh Admin Dashboard */
     .admin-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: var(--bg);
-      z-index: 100;
-      overflow-y: auto;
-      padding: calc(20px + env(safe-area-inset-top)) 20px 80px;
+      display: none; position: fixed; inset: 0; background: var(--bg);
+      z-index: 100; overflow-y: auto; padding: calc(20px + env(safe-area-inset-top)) 20px 80px;
     }
-
-    .admin-overlay.open {
-      display: block;
-    }
-
-    .admin-container {
-      max-width: 820px;
-      margin: 0 auto;
-    }
-
+    .admin-overlay.open { display: block; }
+    .admin-container { max-width: 820px; margin: 0 auto; }
     .admin-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 24px;
-      flex-wrap: wrap;
-      gap: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
     }
-
-    .admin-title {
-      font-family: 'Lora', Georgia, serif;
-      font-size: 1.55rem;
-      font-weight: 500;
-    }
-
-    .admin-stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 14px;
-      margin-bottom: 28px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-    }
-
-    .stat-label {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .stat-value {
-      font-family: 'Lora', Georgia, serif;
-      font-size: 1.45rem;
-      color: var(--text);
-      word-break: break-word;
-    }
-
-    .stat-sub {
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .admin-section {
-      margin-bottom: 32px;
-    }
-
-    .admin-section h3 {
-      font-family: 'Lora', Georgia, serif;
-      font-size: 1.15rem;
-      font-weight: 400;
-      margin-bottom: 12px;
-    }
-
-    .admin-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
+    .admin-title { font-family: 'Lora', Georgia, serif; font-size: 1.55rem; font-weight: 500; }
+    .admin-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 28px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .stat-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
+    .stat-value { font-family: 'Lora', Georgia, serif; font-size: 1.45rem; color: var(--text); }
+    .stat-sub { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+    .admin-section { margin-bottom: 32px; }
+    .admin-section h3 { font-family: 'Lora', Georgia, serif; font-size: 1.15rem; font-weight: 400; margin-bottom: 12px; }
+    .admin-list { display: flex; flex-direction: column; gap: 10px; }
     .admin-row {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 14px;
-      flex-wrap: wrap;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap;
     }
-
-    .admin-row-main {
-      flex: 1;
-      min-width: 220px;
-    }
-
-    .admin-row-title {
-      font-family: 'Lora', Georgia, serif;
-      font-size: 1rem;
-      margin-bottom: 4px;
-    }
-
-    .admin-row-meta {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
+    .admin-row-main { flex: 1; min-width: 220px; }
+    .admin-row-title { font-family: 'Lora', Georgia, serif; font-size: 1rem; margin-bottom: 4px; }
+    .admin-row-meta { font-size: 0.78rem; color: var(--muted); }
     .admin-pocket-item {
-      margin-top: 8px;
-      padding: 8px 10px;
-      background: var(--surface-soft);
-      border-radius: 8px;
-      font-size: 0.82rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      margin-top: 8px; padding: 8px 10px; background: var(--surface-soft); border-radius: 8px;
+      font-size: 0.82rem; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-
     .danger-btn {
-      background: transparent;
-      border: 1px solid #C97A7E;
-      color: #A64B50;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      cursor: pointer;
-      white-space: nowrap;
+      background: transparent; border: 1px solid #C97A7E; color: #A64B50;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; cursor: pointer; white-space: nowrap;
     }
-
-    .danger-btn:hover {
-      background: #A64B50;
-      color: #FFFFFF;
-    }
-
+    .danger-btn:hover { background: #A64B50; color: #FFFFFF; }
     .admin-gate {
-      max-width: 380px;
-      margin: 80px auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 28px;
-      text-align: center;
+      max-width: 380px; margin: 80px auto; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 18px; padding: 28px; text-align: center;
     }
-
-    .admin-gate h2 {
-      font-family: 'Lora', Georgia, serif;
-      font-weight: 400;
-      margin-bottom: 8px;
-    }
-
-    .admin-gate p {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-bottom: 18px;
-    }
-
-    /* Inline Admin Mode Banner & Card Controls */
-    .admin-banner {
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 18px;
-      margin: 0 0 22px;
-      font-size: 0.84rem;
-      color: var(--text);
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .admin-banner.show {
-      display: flex;
-    }
-
-    .admin-inline-stats {
-      margin-top: 10px;
-      padding: 8px 12px;
-      background: var(--surface-soft);
-      border-radius: 10px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .admin-drawer-stat {
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .admin-gate h2 { font-family: 'Lora', Georgia, serif; font-weight: 400; margin-bottom: 8px; }
+    .admin-gate p { font-size: 0.88rem; color: var(--muted); margin-bottom: 18px; }
 
     /* Footer */
     footer {
-      margin-top: 64px;
-      padding-top: 24px;
-      border-top: 1px solid var(--border);
-      font-size: 0.88rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border);
+      font-size: 0.88rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center;
     }
-
-    footer a {
-      color: var(--text);
-      text-decoration: none;
-      border-bottom: 1px solid transparent;
-      transition: border-color 0.15s ease;
-    }
-
-    footer a:hover {
-      border-color: var(--text);
-    }
+    footer a { color: var(--text); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
 
     @media (max-width: 520px) {
-      .almirah-wrapper {
-        max-width: 100%;
-      }
-      .almirah-shelf {
-        padding: 24px 16px 16px;
-      }
-      .card {
-        padding: 20px 18px 16px;
-      }
-      .modal-card {
-        padding: 22px;
-      }
+      .almirah-wrapper { max-width: 100%; }
+      .almirah-shelf { padding: 24px 16px 16px; }
+      .card { padding: 20px 18px 16px; }
+      .modal-card { padding: 22px; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- Header -->
     <header>
       <div class="brand" onclick="showAlmirah()">
         <span class="brand-row">
           <svg class="brand-icon" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <!-- Top crown molding -->
             <rect x="2.5" y="1.5" width="19" height="2.4" rx="1"></rect>
-            <!-- Cabinet body -->
             <rect x="4" y="4" width="16" height="18" rx="1.5"></rect>
-            <!-- Stacked drawers -->
             <line x1="4" y1="10" x2="20" y2="10"></line>
             <line x1="4" y1="16" x2="20" y2="16"></line>
-            <!-- Centered round knobs -->
             <circle cx="12" cy="7" r="0.9" fill="currentColor"></circle>
             <circle cx="12" cy="13" r="0.9" fill="currentColor"></circle>
             <circle cx="12" cy="19" r="0.9" fill="currentColor"></circle>
-            <!-- Little feet -->
             <line x1="6.5" y1="22" x2="6.5" y2="24.2"></line>
             <line x1="17.5" y1="22" x2="17.5" y2="24.2"></line>
           </svg>
@@ -1293,7 +432,6 @@
       </div>
     </header>
 
-    <!-- Hook & Actions -->
     <section class="hero">
       <h1 class="hook-title">Too many things in your wordrobe?<br />It's time to dump something.</h1>
       <p class="tagline">Open the wordrobe and see if something fits you, or leave your thing behind and we'll handle it.</p>
@@ -1317,16 +455,6 @@
       </div>
     </section>
 
-    <!-- Inline Admin Mode Bar (only visible when unlocked as admin) -->
-    <div class="admin-banner" id="adminBanner">
-      <div id="adminBannerText">Admin mode active · Your visits are ignored</div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="danger-btn" onclick="resetAnalyticsStats()">Reset stats</button>
-        <button class="btn btn-secondary" style="padding:6px 12px; font-size:0.78rem;" onclick="exitAdminMode()">Exit admin</button>
-      </div>
-    </div>
-
-    <!-- Minimalist Almirah View -->
     <section class="almirah-wrapper" id="almirahView" aria-label="wordrobe almirah drawers">
       <div class="almirah-crown"></div>
       <div class="almirah-body" id="almirahShelves"></div>
@@ -1336,11 +464,10 @@
       </div>
     </section>
 
-    <!-- Selected Shelf Notes View -->
     <section class="shelf-view" id="shelfView">
       <div class="shelf-view-header">
         <button class="back-almirah-btn back-icon-btn" onclick="showAlmirah()" aria-label="Back to wordrobe" title="Back">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M15 18l-6-6 6-6"></path>
           </svg>
         </button>
@@ -1351,20 +478,18 @@
       <main class="post-list" id="postList"></main>
     </section>
 
-    <!-- Footer -->
     <footer>
       <span style="font-family: 'Lora', Georgia, serif;">wordrobe</span>
       <a href="https://www.instagram.com/wordrobeee?evlk=Y3RkNGxkajAxcHh1&utm_source=qr" target="_blank" rel="noopener">wordrobe on Instagram</a>
     </footer>
   </div>
 
-  <!-- Separate Admin Dashboard Overlay -->
+  <!-- Fresh Separate Admin Dashboard Overlay (#admin) -->
   <div class="admin-overlay" id="adminOverlay" role="dialog" aria-modal="true" aria-label="wordrobe admin dashboard">
     <div class="admin-container">
-      <!-- Passcode Gate -->
       <div class="admin-gate" id="adminGate">
         <h2>wordrobe admin</h2>
-        <p>Enter your passcode to view live stats and manage notes.</p>
+        <p>Enter your passcode to view live stats and manage or delete notes.</p>
         <form onsubmit="unlockAdmin(event)">
           <input id="adminPassInput" type="password" class="form-input" placeholder="Admin passcode" style="margin-bottom:12px;" required />
           <div style="display:flex; gap:8px; justify-content:center;">
@@ -1374,16 +499,16 @@
         </form>
       </div>
 
-      <!-- Unlocked Dashboard -->
       <div id="adminContent" style="display:none;">
         <div class="admin-header">
           <div>
             <div class="admin-title">wordrobe admin</div>
-            <div style="font-size:0.82rem; color:var(--muted);">Live analytics & moderation</div>
+            <div style="font-size:0.82rem; color:var(--muted);" id="adminStatusLine">Live analytics & moderation</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="danger-btn" onclick="resetAnalyticsStats()">Reset stats</button>
-            <button class="btn btn-secondary" onclick="closeAdminDashboard()">Exit admin</button>
+            <button type="button" class="danger-btn" onclick="adminDeleteAllNotes()">Delete ALL notes</button>
+            <button type="button" class="danger-btn" onclick="resetAnalyticsStats()">Reset stats</button>
+            <button type="button" class="btn btn-secondary" onclick="closeAdminDashboard()">Exit admin</button>
           </div>
         </div>
 
@@ -1407,21 +532,19 @@
     <div class="reader-inner">
       <div class="reader-top">
         <button class="back-btn back-icon-btn" onclick="closeReader()" aria-label="Back to shelf" title="Back">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M15 18l-6-6 6-6"></path>
           </svg>
         </button>
-        <button class="copy-btn" id="copyBtn" onclick="openShareCardModal()">Share card</button>
+        <button class="copy-btn" onclick="openShareCardModal()">Share card</button>
       </div>
       <div class="meta" id="readerMeta"></div>
       <h1 class="reader-title" id="readerTitle"></h1>
       <div class="reader-divider"></div>
       <div class="reader-body" id="readerBody"></div>
       <div class="signature" id="readerSig"></div>
-
       <div class="reader-reactions" id="readerReactions"></div>
 
-      <!-- Pocket Notes Reply Section -->
       <section class="pocket-section">
         <h3 class="pocket-heading">Pocket notes</h3>
         <p class="pocket-sub">Quiet, anonymous words tucked inside the pocket for the person who wrote this.</p>
@@ -1468,7 +591,7 @@
     </div>
   </div>
 
-  <!-- Dump Your Item (Release) Modal -->
+  <!-- Dump Your Item Modal -->
   <div class="modal-backdrop" id="releaseModal" onclick="backdropClose(event, 'releaseModal')">
     <div class="modal-card">
       <div class="modal-header">
@@ -1514,14 +637,13 @@
     </div>
   </div>
 
-  <!-- Toast Notification -->
   <div class="toast" id="toast"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, doc, setDoc, updateDoc, deleteDoc,
+      getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, getDocs,
       onSnapshot, increment, arrayUnion
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -1549,43 +671,48 @@
     window.__wordrobeDB = {
       async addNote(note) {
         if (!auth.currentUser) return false;
-        const ref = doc(NOTES_COLLECTION, note.id);
-        await setDoc(ref, { ...note, createdAt: Date.now() });
+        await setDoc(doc(NOTES_COLLECTION, note.id), { ...note, createdAt: Date.now() });
         return true;
       },
       async deleteNote(postId) {
-        if (!auth.currentUser) {
-          console.warn('deleteNote called before auth ready');
-          return false;
-        }
+        if (!auth.currentUser) return { ok: false, error: 'Not signed in yet' };
         try {
-          console.log('Deleting note from Firestore:', postId);
           await deleteDoc(doc(NOTES_COLLECTION, String(postId)));
-          return true;
+          return { ok: true };
         } catch (err) {
           console.error('deleteNote error:', err);
-          return false;
+          return { ok: false, error: err.message || String(err) };
+        }
+      },
+      async deleteAllNotes() {
+        if (!auth.currentUser) return { ok: false, error: 'Not signed in yet' };
+        try {
+          const snap = await getDocs(NOTES_COLLECTION);
+          const jobs = [];
+          snap.forEach((d) => jobs.push(deleteDoc(doc(NOTES_COLLECTION, d.id))));
+          await Promise.all(jobs);
+          return { ok: true, count: jobs.length };
+        } catch (err) {
+          console.error('deleteAllNotes error:', err);
+          return { ok: false, error: err.message || String(err) };
         }
       },
       async deletePocketNote(postId, updatedPocketNotes) {
         if (!auth.currentUser) return;
-        await updateDoc(doc(NOTES_COLLECTION, postId), { pocketNotes: updatedPocketNotes }).catch(() => {});
+        await updateDoc(doc(NOTES_COLLECTION, String(postId)), { pocketNotes: updatedPocketNotes }).catch(() => {});
       },
       async toggleReaction(postId, type, isNowActive) {
         if (!auth.currentUser) return;
-        const ref = doc(NOTES_COLLECTION, postId);
         const field = type === 'fits' ? 'fitsCount' : 'warmthCount';
-        await updateDoc(ref, { [field]: increment(isNowActive ? 1 : -1) }).catch(() => {});
+        await updateDoc(doc(NOTES_COLLECTION, String(postId)), { [field]: increment(isNowActive ? 1 : -1) }).catch(() => {});
       },
       async incrementShareCount(postId) {
         if (!auth.currentUser) return;
-        const ref = doc(NOTES_COLLECTION, postId);
-        await updateDoc(ref, { shareCount: increment(1) }).catch(() => {});
+        await updateDoc(doc(NOTES_COLLECTION, String(postId)), { shareCount: increment(1) }).catch(() => {});
       },
       async addPocketNote(postId, pocketNote) {
         if (!auth.currentUser) return;
-        const ref = doc(NOTES_COLLECTION, postId);
-        await updateDoc(ref, { pocketNotes: arrayUnion(pocketNote) }).catch(() => {});
+        await updateDoc(doc(NOTES_COLLECTION, String(postId)), { pocketNotes: arrayUnion(pocketNote) }).catch(() => {});
       },
       async recordVisit() {
         if (!auth.currentUser || isAdminDevice()) return;
@@ -1605,18 +732,18 @@
       },
       async recordPostRead(postId) {
         if (!auth.currentUser || !postId || isAdminDevice()) return;
-        let isFirstReadForUser = false;
+        let isFirst = false;
         try {
           const readKey = 'wordrobe_read_posts_v1';
-          const readList = JSON.parse(localStorage.getItem(readKey) || '[]');
-          if (!readList.includes(postId)) {
-            isFirstReadForUser = true;
-            readList.push(postId);
-            localStorage.setItem(readKey, JSON.stringify(readList));
+          const list = JSON.parse(localStorage.getItem(readKey) || '[]');
+          if (!list.includes(postId)) {
+            isFirst = true;
+            list.push(postId);
+            localStorage.setItem(readKey, JSON.stringify(list));
           }
         } catch (e) {}
         const payload = { [`postReads.${postId}`]: increment(1) };
-        if (isFirstReadForUser) payload[`postUniqueReaders.${postId}`] = increment(1);
+        if (isFirst) payload[`postUniqueReaders.${postId}`] = increment(1);
         await setDoc(ANALYTICS_DOC, payload, { merge: true }).catch(() => {});
       },
       async recordScreenTime(shelfId, postId, seconds) {
@@ -1629,18 +756,12 @@
       async resetStats() {
         if (!auth.currentUser) return;
         await setDoc(ANALYTICS_DOC, {
-          uniqueVisitors: 0,
-          totalVisits: 0,
-          lastVisitorAt: 0,
-          shelfTime: {},
-          postTime: {},
-          postReads: {},
-          postUniqueReaders: {}
+          uniqueVisitors: 0, totalVisits: 0, lastVisitorAt: 0,
+          shelfTime: {}, postTime: {}, postReads: {}, postUniqueReaders: {}
         }).catch(() => {});
       }
     };
 
-    // Sign in anonymously first, then listen to live shared notes & analytics
     signInAnonymously(auth).then(() => {
       window.__firebaseReady = true;
       window.__wordrobeDB.recordVisit();
@@ -1648,13 +769,8 @@
       onSnapshot(ANALYTICS_DOC, (snap) => {
         if (snap.exists()) {
           window.__analytics = {
-            uniqueVisitors: 0,
-            totalVisits: 0,
-            lastVisitorAt: 0,
-            shelfTime: {},
-            postTime: {},
-            postReads: {},
-            postUniqueReaders: {},
+            uniqueVisitors: 0, totalVisits: 0, lastVisitorAt: 0,
+            shelfTime: {}, postTime: {}, postReads: {}, postUniqueReaders: {},
             ...snap.data()
           };
           if (typeof window.__renderAdminIfOpen === 'function') window.__renderAdminIfOpen();
@@ -1662,21 +778,9 @@
       });
 
       onSnapshot(NOTES_COLLECTION, (snapshot) => {
-        if (snapshot.empty) {
-          // Seed initial wordrobe notes to Firestore once if the database is brand new
-          if (typeof window.__seedFirestoreIfEmpty === 'function') {
-            window.__seedFirestoreIfEmpty(async (note) => {
-              const ref = doc(NOTES_COLLECTION, note.id);
-              await setDoc(ref, { ...note, createdAt: Date.now() - Math.floor(Math.random() * 100000) });
-            });
-          }
-          return;
-        }
         const remoteNotes = [];
-        const existingIds = new Set();
         snapshot.forEach((d) => {
           remoteNotes.push({ ...d.data(), id: d.id });
-          existingIds.add(d.id);
         });
         remoteNotes.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         if (typeof window.__syncRemotePosts === 'function') {
@@ -1692,6 +796,45 @@
   </script>
 
   <script>
+    const SHELVES = [
+      { id: 'Regular Wear', name: 'Regular Wear', accent: '#527066', description: 'Thoughts that regularly occur, things that come to your head, small wins, and little moments from your everyday.' },
+      { id: 'Worn Soft', name: 'Worn Soft', accent: '#69555E', description: 'Gentle reminders and quiet words to keep close, like something familiar that brings a little comfort on hard days.' },
+      { id: 'Heavy Coats', name: 'Heavy Coats', accent: '#4A5568', description: 'Thoughts that weigh heavy on you—things you have faced, suffered through, or emotions that feel hard to carry alone.' },
+      { id: 'Things I Never Wore', name: 'Things I Never Wore', accent: '#7B6D65', description: 'Unspoken words, unsent letters, and the things you kept folded away instead of saying out loud.' },
+      { id: "Things I've outgrown", name: "Things I've outgrown", accent: '#8C7260', description: 'Old habits, past versions of yourself, or people and expectations that no longer fit who you are becoming.' },
+      { id: 'Messy & Unsorted', name: 'Messy & Unsorted', accent: '#5C5470', description: 'Confusions, doubts, quiet guilts, and tangled late-night thoughts that don’t quite make sense yet.' }
+    ];
+
+    const SHELF_PROMPTS = {
+      'Regular Wear': ["What's a small thought or moment from today?", "What's taking up the most space in your head right now?", "Leave a little win, observation, or everyday feeling."],
+      'Worn Soft': ["Leave a piece of advice you needed a year ago.", "What's a gentle reminder you want to keep close?", "Write something comforting you'd tell a close friend."],
+      'Heavy Coats': ["What are you quietly carrying that nobody notices?", "What's weighing heavy on you lately?", "Leave something you've been tired of holding alone."],
+      'Things I Never Wore': ["What is something you wish you could tell someone right now?", "Write the message or words you never ended up sending.", "What did you keep folded away instead of saying out loud?"],
+      "Things I've outgrown": ["What is a feeling, habit, or expectation you're ready to set down?", "What past version of yourself are you finally outgrowing?", "What no longer fits who you are becoming?"],
+      'Messy & Unsorted': ["What's a tangled thought that doesn't quite make sense yet?", "Write out a quiet doubt, confusion, or late-night question.", "Leave a messy feeling here without needing to fix it."]
+    };
+
+    const CUTE_NAMES = [
+      'Soft Cardigan', 'Warm Mitten', 'Velvet Ribbon', 'Cotton Pocket',
+      'Cozy Scarf', 'Linen Shirt', 'Wool Sweater', 'Silk Collar',
+      'Buttoned Cuff', 'Paper Tag', 'Flannel Sleeve', 'Knitted Sock',
+      'Cashmere Fold', 'Denim Patch', 'Lace Hem', 'Felt Hat'
+    ];
+
+    const STORAGE_KEY_POSTS = 'wordrobe_posts_v2';
+    const STORAGE_KEY_REACTIONS = 'wordrobe_reactions_v1';
+    const STORAGE_KEY_THEME = 'wordrobe_theme_v1';
+    const STORAGE_KEY_MY_NOTES = 'wordrobe_my_notes_v1';
+    const ADMIN_PASSCODE = 'wordrobe7171';
+
+    let posts = [];
+    let userReactions = {};
+    let adminUnlocked = false;
+    let activeShelf = null;
+    let currentPostId = null;
+
+    try { userReactions = JSON.parse(localStorage.getItem(STORAGE_KEY_REACTIONS) || '{}'); } catch (e) {}
+
     function formatTimeAgo(ts) {
       if (!ts) return 'Never';
       const diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
@@ -1701,148 +844,12 @@
       return `${Math.floor(diff / 86400)}d ago`;
     }
 
-    const SHELVES = [
-      {
-        id: 'Regular Wear',
-        name: 'Regular Wear',
-        accent: '#527066',
-        description: 'Thoughts that regularly occur, things that come to your head, small wins, and little moments from your everyday.'
-      },
-      {
-        id: 'Worn Soft',
-        name: 'Worn Soft',
-        accent: '#69555E',
-        description: 'Gentle reminders and quiet words to keep close, like something familiar that brings a little comfort on hard days.'
-      },
-      {
-        id: 'Heavy Coats',
-        name: 'Heavy Coats',
-        accent: '#4A5568',
-        description: 'Thoughts that weigh heavy on you—things you have faced, suffered through, or emotions that feel hard to carry alone.'
-      },
-      {
-        id: 'Things I Never Wore',
-        name: 'Things I Never Wore',
-        accent: '#7B6D65',
-        description: 'Unspoken words, unsent letters, and the things you kept folded away instead of saying out loud.'
-      },
-      {
-        id: "Things I've outgrown",
-        name: "Things I've outgrown",
-        accent: '#8C7260',
-        description: 'Old habits, past versions of yourself, or people and expectations that no longer fit who you are becoming.'
-      },
-      {
-        id: 'Messy & Unsorted',
-        name: 'Messy & Unsorted',
-        accent: '#5C5470',
-        description: 'Confusions, doubts, quiet guilts, and tangled late-night thoughts that don’t quite make sense yet.'
-      }
-    ];
-
-    const PROMPTS = [
-      "What is something you wish you could tell someone right now?",
-      "What's taking up the most space in your head today?",
-      "Leave a piece of advice you needed a year ago.",
-      "What are you quietly carrying that nobody notices?",
-      "What is a feeling you're finally ready to set down?"
-    ];
-
-    const SHELF_PROMPTS = {
-      'Regular Wear': [
-        "What's a small thought or moment from today?",
-        "What's taking up the most space in your head right now?",
-        "Leave a little win, observation, or everyday feeling.",
-        "What's something simple that crossed your mind today?"
-      ],
-      'Worn Soft': [
-        "Leave a piece of advice you needed a year ago.",
-        "What's a gentle reminder you want to keep close?",
-        "Write something comforting you'd tell a close friend.",
-        "What words always help you feel a little lighter?"
-      ],
-      'Heavy Coats': [
-        "What are you quietly carrying that nobody notices?",
-        "What's weighing heavy on you lately?",
-        "Leave something you've been tired of holding alone.",
-        "Write about a hard day or a feeling that's hard to carry."
-      ],
-      'Things I Never Wore': [
-        "What is something you wish you could tell someone right now?",
-        "Write the message or words you never ended up sending.",
-        "What did you keep folded away instead of saying out loud?",
-        "Leave an unspoken thought meant for someone else."
-      ],
-      "Things I've outgrown": [
-        "What is a feeling, habit, or expectation you're ready to set down?",
-        "What past version of yourself are you finally outgrowing?",
-        "What no longer fits who you are becoming?",
-        "Leave something you're gently letting go of."
-      ],
-      'Messy & Unsorted': [
-        "What's a tangled thought that doesn't quite make sense yet?",
-        "Write out a quiet doubt, confusion, or late-night question.",
-        "Leave a messy feeling here without needing to fix it.",
-        "What's been swirling in your head lately?"
-      ]
-    };
-
-    function getPromptForShelf(shelfId) {
-      const normalized = shelfId === 'What Fits Right Now' ? 'Regular Wear' : shelfId;
-      const list = SHELF_PROMPTS[normalized] || PROMPTS;
-      try {
-        const key = 'wordrobe_prompt_idx_' + normalized;
-        let idx = sessionStorage.getItem(key);
-        if (idx === null) {
-          idx = String(Math.floor(Math.random() * list.length));
-          sessionStorage.setItem(key, idx);
-        }
-        return list[Number(idx) % list.length];
-      } catch (e) {
-        return list[Math.floor(Math.random() * list.length)];
-      }
-    }
-
-    function updateHangPromptForShelf(shelfId) {
-      const el = document.getElementById('hangPrompt');
-      if (el) el.textContent = getPromptForShelf(shelfId);
-    }
-
-    const SEED_POSTS = [];
-
-    const STORAGE_KEY_POSTS = 'wordrobe_posts_v1';
-    const STORAGE_KEY_REACTIONS = 'wordrobe_reactions_v1';
-    const STORAGE_KEY_THEME = 'wordrobe_theme_v1';
-    const STORAGE_KEY_MY_NOTES = 'wordrobe_my_notes_v1';
-    const ADMIN_PASSCODE = 'wordrobe7171';
-    let adminUnlocked = false;
-    let activeShelf = null;
-    let currentPostId = null;
-
-    function isAdminModeActive() {
-      try {
-        return sessionStorage.getItem('wordrobe_admin_view') === 'on';
-      } catch (e) {
-        return adminUnlocked;
-      }
-    }
-
-    function updateAdminBanner() {
-      const banner = document.getElementById('adminBanner');
-      const textEl = document.getElementById('adminBannerText');
-      if (!banner) return;
-      if (!isAdminModeActive()) {
-        banner.classList.remove('show');
-        return;
-      }
-      const a = window.__analytics || {};
-      const unique = a.uniqueVisitors || 0;
-      const total = a.totalVisits || 0;
-      const last = formatTimeAgo(a.lastVisitorAt || 0);
-      if (textEl) {
-        textEl.textContent = `Admin mode · ${unique} unique visitors · ${total} visits · Last visitor: ${last}`;
-      }
-      banner.classList.add('show');
+    function formatDuration(sec) {
+      const s = Math.max(0, Math.round(sec || 0));
+      if (s < 60) return `${s}s`;
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return rem ? `${m}m ${rem}s` : `${m}m`;
     }
 
     let __toastTimer = null;
@@ -1852,362 +859,140 @@
       el.textContent = msg;
       el.classList.add('show');
       if (__toastTimer) clearTimeout(__toastTimer);
-      __toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      __toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
     }
 
-    const CUTE_NAMES = [
-      'Soft Cardigan', 'Warm Mitten', 'Velvet Ribbon', 'Cotton Pocket',
-      'Cozy Scarf', 'Linen Shirt', 'Wool Sweater', 'Silk Collar',
-      'Buttoned Cuff', 'Paper Tag', 'Flannel Sleeve', 'Knitted Sock',
-      'Cashmere Fold', 'Denim Patch', 'Lace Hem', 'Felt Hat'
-    ];
-
-    function getRandomCuteName() {
-      return CUTE_NAMES[Math.floor(Math.random() * CUTE_NAMES.length)];
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    function getMyNoteIds() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY_MY_NOTES) || '[]');
-      } catch (e) {
-        return [];
-      }
+    function getPromptForShelf(shelfId) {
+      const list = SHELF_PROMPTS[shelfId] || SHELF_PROMPTS['Regular Wear'];
+      return list[Math.floor(Math.random() * list.length)];
     }
 
-    function addMyNoteId(id) {
-      try {
-        const list = getMyNoteIds();
-        if (!list.includes(id)) {
-          list.push(id);
-          localStorage.setItem(STORAGE_KEY_MY_NOTES, JSON.stringify(list));
-        }
-      } catch (e) {}
-    }
-
-    function removeMyNoteId(id) {
-      try {
-        const list = getMyNoteIds().filter(x => x !== id);
-        localStorage.setItem(STORAGE_KEY_MY_NOTES, JSON.stringify(list));
-      } catch (e) {}
-    }
-
-    function isMyNote(id) {
-      return getMyNoteIds().includes(id);
-    }
-
-    function deleteMyNote(event, postId) {
-      if (event) event.stopPropagation();
-      if (!isMyNote(postId)) return;
-      posts = posts.filter(p => p.id !== postId);
-      removeMyNoteId(postId);
-      savePosts();
-      if (window.__wordrobeDB && window.__firebaseReady) {
-        window.__wordrobeDB.deleteNote(postId);
-      }
-      if (currentPostId === postId) closeReader();
-      renderAlmirah();
-      if (activeShelf) renderPosts();
-      showToast('Taken off the hanger.');
+    function updateHangPromptForShelf(shelfId) {
+      const el = document.getElementById('hangPrompt');
+      if (el) el.textContent = getPromptForShelf(shelfId);
     }
 
     function getMyCuteName() {
       try {
         let name = sessionStorage.getItem('wordrobe_my_name_session');
         if (!name) {
-          name = getRandomCuteName();
+          name = CUTE_NAMES[Math.floor(Math.random() * CUTE_NAMES.length)];
           sessionStorage.setItem('wordrobe_my_name_session', name);
         }
         return name;
-      } catch (e) {
-        return getRandomCuteName();
-      }
+      } catch (e) { return 'Soft Cardigan'; }
     }
 
-    function isNoteKind(text) {
-      return !/(https?:\/\/|www\.)/i.test(text);
+    function getMyNoteIds() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_MY_NOTES) || '[]'); } catch (e) { return []; }
     }
-
-    let __audioCtx = null;
-    function getAudioCtx() {
+    function addMyNoteId(id) {
       try {
-        if (!__audioCtx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          if (AudioContext) __audioCtx = new AudioContext();
-        }
-        if (__audioCtx && __audioCtx.state === 'suspended') {
-          __audioCtx.resume();
-        }
-        return __audioCtx;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    // Unlock Web Audio on the very first tap on mobile (iOS Safari / Instagram browser)
-    function unlockMobileAudio() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      try {
-        if (ctx.state === 'suspended') ctx.resume();
-        const buf = ctx.createBuffer(1, 1, 22050);
-        const src = ctx.createBufferSource();
-        src.buffer = buf;
-        src.connect(ctx.destination);
-        src.start(0);
+        const list = getMyNoteIds();
+        if (!list.includes(id)) { list.push(id); localStorage.setItem(STORAGE_KEY_MY_NOTES, JSON.stringify(list)); }
       } catch (e) {}
     }
-    window.addEventListener('touchstart', unlockMobileAudio, { once: true, passive: true });
-    window.addEventListener('click', unlockMobileAudio, { once: true, passive: true });
-
-    // Solid wooden drawer pull: hollow "tuck" knock + wood-on-wood slide + soft settle
-    function playDrawerSound() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-
-      const dur = 0.28;
-      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < data.length; i++) {
-        const t = i / data.length;
-        // Soft fade-in and gentle tapered release
-        const env = Math.pow(Math.sin(t * Math.PI), 1.3);
-        data[i] = (Math.random() * 2 - 1) * env;
-      }
-
-      const slide = ctx.createBufferSource();
-      slide.buffer = buf;
-
-      // Warm, airy low-mid bandpass sweep like wood gliding on a felt track
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(520, now);
-      filter.frequency.exponentialRampToValueAtTime(920, now + dur * 0.55);
-      filter.frequency.exponentialRampToValueAtTime(420, now + dur);
-      filter.Q.value = 1.4;
-
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.11, now + 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-      slide.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      slide.start(now);
-      slide.stop(now + dur + 0.02);
+    function removeMyNoteId(id) {
+      try { localStorage.setItem(STORAGE_KEY_MY_NOTES, JSON.stringify(getMyNoteIds().filter(x => x !== id))); } catch (e) {}
     }
+    function isMyNote(id) { return getMyNoteIds().includes(id); }
 
-    // Crisp, gentle button-snap sound for "This fits me too"
-    function playFitsSound() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(620, now);
-      osc.frequency.exponentialRampToValueAtTime(980, now + 0.045);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.11, now + 0.006);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.1);
-    }
-
-    // Soft, cozy golden chord swell for "Leaving warmth"
-    function playWarmthSound() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const notes = [261.63, 329.63, 392.0]; // C4, E4, G4
-
-      notes.forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now + i * 0.055);
-        gain.gain.setValueAtTime(0.001, now + i * 0.055);
-        gain.gain.linearRampToValueAtTime(0.05, now + i * 0.055 + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.72);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + i * 0.055);
-        osc.stop(now + i * 0.055 + 0.76);
-      });
-    }
-
-    // Gentle button-snap / fabric-fit sound for "This fits me too"
-    function playFitsSound() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(392, now); // G4
-      osc.frequency.exponentialRampToValueAtTime(523.25, now + 0.09); // C5
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.1, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.26);
-    }
-
-    // Soft, cozy warm chord chime for "Leaving warmth"
-    function playWarmthSound() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const notes = [329.63, 440, 523.25]; // E4, A4, C5 (gentle warm swell)
-
-      notes.forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now + i * 0.045);
-        gain.gain.setValueAtTime(0.001, now + i * 0.045);
-        gain.gain.linearRampToValueAtTime(0.055, now + i * 0.045 + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.55);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + i * 0.045);
-        osc.stop(now + i * 0.045 + 0.6);
-      });
-    }
-
-    // Crisp paper fold + gentle cloth pocket tuck sound
-    function playFoldAndTuckSound() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-
-      const makeRustle = (start, dur, freq, q, peak) => {
-        const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < data.length; i++) {
-          const t = i / data.length;
-          const env = Math.pow(Math.sin(t * Math.PI), 0.9);
-          data[i] = (Math.random() * 2 - 1) * env;
-        }
-        const src = ctx.createBufferSource();
-        src.buffer = buf;
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(freq, start);
-        filter.frequency.exponentialRampToValueAtTime(freq * 0.65, start + dur);
-        filter.Q.value = q;
-        const g = ctx.createGain();
-        g.gain.setValueAtTime(0.001, start);
-        g.gain.linearRampToValueAtTime(peak, start + dur * 0.25);
-        g.gain.exponentialRampToValueAtTime(0.001, start + dur);
-        src.connect(filter);
-        filter.connect(g);
-        g.connect(ctx.destination);
-        src.start(start);
-      };
-
-      // Two crisp paper folds
-      makeRustle(now, 0.11, 2200, 1.2, 0.12);
-      makeRustle(now + 0.13, 0.12, 1850, 1.1, 0.11);
-      // Soft fabric pocket tuck
-      makeRustle(now + 0.27, 0.22, 680, 0.9, 0.13);
-    }
-
-    // Soft paper fold & pocket tuck when hanging a note
-    function playHangSound() {
-      playFoldAndTuckSound();
-    }
-
-    // Longer, realistic paper crackle & ember burn sound
-    function playBurnSound() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const dur = 2.8;
-      const bufferSize = Math.floor(ctx.sampleRate * dur);
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        const t = i / bufferSize;
-        const env = Math.sin(Math.min(1, t * 2.2) * (Math.PI / 2)) * Math.pow(1 - t, 1.15);
-        const crackle = Math.random() > 0.992 ? 2.4 : (Math.random() > 0.96 ? 1.4 : 0.28);
-        data[i] = (Math.random() * 2 - 1) * env * crackle;
-      }
-      const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(1400, now);
-      filter.frequency.exponentialRampToValueAtTime(340, now + dur);
-      filter.Q.value = 0.7;
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.18, now + 0.22);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      noise.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      noise.start(now);
-      noise.stop(now + dur + 0.05);
-    }
-
-    function loadPosts() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY_POSTS);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(SEED_POSTS));
-    }
+    function isNoteKind(text) { return !/(https?:\/\/|www\.)/i.test(text); }
 
     function savePosts() {
       try { localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(posts)); } catch (e) {}
     }
-
-    function loadUserReactions() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY_REACTIONS);
-        return saved ? JSON.parse(saved) : {};
-      } catch (e) {
-        return {};
-      }
-    }
-
     function saveUserReactions() {
       try { localStorage.setItem(STORAGE_KEY_REACTIONS, JSON.stringify(userReactions)); } catch (e) {}
     }
 
-    let posts = loadPosts();
-    let userReactions = loadUserReactions();
-
-    // Sync callbacks called by Firebase when remote notes update
-    window.__seedFirestoreIfEmpty = function(saveFn) {
+    // Audio helpers
+    let __audioCtx = null;
+    function getAudioCtx() {
       try {
-        if (localStorage.getItem('wordrobe_seeded_once_v1') === 'true') return;
-        localStorage.setItem('wordrobe_seeded_once_v1', 'true');
-      } catch (e) {}
-      SEED_POSTS.forEach(note => saveFn(note));
-    };
+        if (!__audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) __audioCtx = new AC();
+        }
+        if (__audioCtx && __audioCtx.state === 'suspended') __audioCtx.resume();
+        return __audioCtx;
+      } catch (e) { return null; }
+    }
 
+    function playDrawerSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime, dur = 0.25;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin((i / data.length) * Math.PI), 1.3);
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(520, now); f.frequency.exponentialRampToValueAtTime(860, now + dur * 0.5); f.Q.value = 1.4;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.11, now + 0.08); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(now);
+    }
+
+    function playFitsSound() {
+      const ctx = getAudioCtx(); if (!ctx) return;
+      const now = ctx.currentTime, osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(392, now); osc.frequency.exponentialRampToValueAtTime(523.25, now + 0.09);
+      g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.09, now + 0.015); g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + 0.25);
+    }
+
+    function playWarmthSound() {
+      const ctx = getAudioCtx(); if (!ctx) return;
+      const now = ctx.currentTime;
+      [261.63, 329.63, 392.0].forEach((freq, i) => {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now + i * 0.05);
+        g.gain.setValueAtTime(0.001, now + i * 0.05); g.gain.linearRampToValueAtTime(0.05, now + i * 0.05 + 0.06); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.65);
+        osc.connect(g); g.connect(ctx.destination); osc.start(now + i * 0.05); osc.stop(now + i * 0.05 + 0.7);
+      });
+    }
+
+    function playFoldAndTuckSound() {
+      const ctx = getAudioCtx(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.16), ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((i / d.length) * Math.PI);
+      const s = ctx.createBufferSource(); s.buffer = buf;
+      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(1800, now);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.11, now + 0.04); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      s.connect(f); f.connect(g); g.connect(ctx.destination); s.start(now);
+    }
+
+    function playBurnSound() {
+      const ctx = getAudioCtx(); if (!ctx) return;
+      const now = ctx.currentTime, dur = 2.6;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) {
+        const t = i / d.length;
+        const env = Math.sin(Math.min(1, t * 2.2) * (Math.PI / 2)) * Math.pow(1 - t, 1.15);
+        d[i] = (Math.random() * 2 - 1) * env * (Math.random() > 0.992 ? 2.4 : 0.3);
+      }
+      const s = ctx.createBufferSource(); s.buffer = buf;
+      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(1400, now); f.frequency.exponentialRampToValueAtTime(340, now + dur);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.16, now + 0.2); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      s.connect(f); f.connect(g); g.connect(ctx.destination); s.start(now);
+    }
+
+    // Sync from Firebase (always source of truth)
     window.__syncRemotePosts = function(remotePosts) {
       posts = remotePosts;
       savePosts();
       if (activeShelf) renderPosts();
       if (currentPostId) {
         const updated = posts.find(p => p.id === currentPostId);
-        if (updated) {
-          renderReaderReactions(updated);
-          renderPocketNotes(updated);
-        }
+        if (updated) { renderReaderReactions(updated); renderPocketNotes(updated); }
       }
     };
 
@@ -2219,39 +1004,25 @@
 
     function matchesShelf(postShelf, activeShelfId) {
       if (activeShelfId === 'All') return true;
-      if (activeShelfId === 'Regular Wear') {
-        return postShelf === 'Regular Wear' || postShelf === 'What Fits Right Now';
-      }
+      if (activeShelfId === 'Regular Wear') return postShelf === 'Regular Wear' || postShelf === 'What Fits Right Now';
       return postShelf === activeShelfId;
     }
 
-    // Render Minimalist Almirah Drawers (only drawer name + centered round knob)
     function renderAlmirah() {
       const container = document.getElementById('almirahShelves');
-      const a = window.__analytics || { shelfTime: {} };
-      const showAdmin = isAdminModeActive();
-      container.innerHTML = SHELVES.map(shelf => {
-        const count = posts.filter(p => matchesShelf(p.shelf, shelf.id)).length;
-        const sec = (a.shelfTime && a.shelfTime[shelf.id]) || 0;
-        return `
-          <button class="almirah-shelf" onclick="pullDrawerOpen(this, '${shelf.id.replace(/'/g, "\\'")}')">
-            <span class="shelf-label-text">${shelf.name}</span>
-            ${showAdmin ? `<span class="admin-drawer-stat">${count} notes · ${formatDuration(sec)} screen time</span>` : ''}
-            <span class="drawer-knob" aria-hidden="true"></span>
-          </button>
-        `;
-      }).join('');
-      updateAdminBanner();
+      container.innerHTML = SHELVES.map(shelf => `
+        <button class="almirah-shelf" onclick="pullDrawerOpen(this, '${shelf.id.replace(/'/g, "\\'")}')">
+          <span class="shelf-label-text">${shelf.name}</span>
+          <span class="drawer-knob" aria-hidden="true"></span>
+        </button>
+      `).join('');
     }
 
     function pullDrawerOpen(btn, shelfId) {
       if (btn.classList.contains('drawer-opening')) return;
       playDrawerSound();
       btn.classList.add('drawer-opening');
-      setTimeout(() => {
-        openShelf(shelfId);
-        btn.classList.remove('drawer-opening');
-      }, 320);
+      setTimeout(() => { openShelf(shelfId); btn.classList.remove('drawer-opening'); }, 300);
     }
 
     function showAlmirah() {
@@ -2267,10 +1038,8 @@
       document.getElementById('almirahView').classList.add('hidden');
       document.getElementById('shelfView').classList.add('open');
       const shelfMeta = SHELVES.find(s => s.id === shelfId);
-      document.getElementById('currentShelfHeading').textContent =
-        shelfId === 'All' ? 'All Shelves' : (shelfMeta ? shelfMeta.name : shelfId);
-      document.getElementById('currentShelfDescription').textContent =
-        shelfMeta && shelfMeta.description ? shelfMeta.description : '';
+      document.getElementById('currentShelfHeading').textContent = shelfMeta ? shelfMeta.name : shelfId;
+      document.getElementById('currentShelfDescription').textContent = shelfMeta ? shelfMeta.description : '';
       try { window.location.hash = 'shelf:' + encodeURIComponent(shelfId); } catch (e) {}
       renderPosts();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2278,180 +1047,110 @@
 
     function shareCurrentShelf() {
       if (!activeShelf) return;
-      const shelfMeta = SHELVES.find(s => s.id === activeShelf);
-      const shelfLabel = shelfMeta ? shelfMeta.name : activeShelf;
-      const url = `${window.location.origin}${window.location.pathname}#shelf:${encodeURIComponent(shelfLabel)}`;
-      try {
-        const temp = document.createElement('input');
-        temp.value = url;
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand('copy');
-        document.body.removeChild(temp);
-      } catch (e) {}
-      const btn = document.getElementById('shareShelfBtn');
-      if (btn) {
-        btn.textContent = 'Copied!';
-        setTimeout(() => btn.textContent = 'Share shelf', 1600);
-      }
-      showToast(`Link copied for ${shelfLabel}.`);
+      const url = `${window.location.origin}${window.location.pathname}#shelf:${encodeURIComponent(activeShelf)}`;
+      const temp = document.createElement('input'); temp.value = url; document.body.appendChild(temp); temp.select(); document.execCommand('copy'); document.body.removeChild(temp);
+      showToast(`Link copied for ${activeShelf}.`);
     }
 
-    function escapeHTML(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function getReactionState(postId) {
-      return userReactions[postId] || { fits: false, warmth: false };
-    }
+    function getReactionState(postId) { return userReactions[postId] || { fits: false, warmth: false }; }
 
     function toggleReaction(event, postId, type) {
       if (event) event.stopPropagation();
       const post = posts.find(p => p.id === postId);
       if (!post) return;
-
       const state = getReactionState(postId);
       const isNowActive = !state[type];
       state[type] = isNowActive;
       userReactions[postId] = state;
-
       if (type === 'fits') post.fitsCount = Math.max(0, (post.fitsCount || 0) + (isNowActive ? 1 : -1));
       if (type === 'warmth') post.warmthCount = Math.max(0, (post.warmthCount || 0) + (isNowActive ? 1 : -1));
-
-      if (isNowActive) {
-        if (type === 'fits') playFitsSound();
-        if (type === 'warmth') playWarmthSound();
-      }
-
-      savePosts();
-      saveUserReactions();
-      renderPosts();
+      if (isNowActive) { if (type === 'fits') playFitsSound(); else playWarmthSound(); }
+      savePosts(); saveUserReactions(); renderPosts();
       if (currentPostId === postId) renderReaderReactions(post);
-      if (window.__wordrobeDB && window.__firebaseReady) {
-        window.__wordrobeDB.toggleReaction(postId, type, isNowActive);
-      }
+      if (window.__wordrobeDB && window.__firebaseReady) window.__wordrobeDB.toggleReaction(postId, type, isNowActive);
+    }
+
+    function deleteMyNote(event, postId) {
+      if (event) event.stopPropagation();
+      if (!isMyNote(postId)) return;
+      posts = posts.filter(p => p.id !== postId);
+      removeMyNoteId(postId); savePosts();
+      if (window.__wordrobeDB && window.__firebaseReady) window.__wordrobeDB.deleteNote(postId);
+      if (currentPostId === postId) closeReader();
+      if (activeShelf) renderPosts();
+      showToast('Taken off the hanger.');
     }
 
     function renderPosts() {
       const container = document.getElementById('postList');
-      const filtered = activeShelf === 'All'
-        ? posts
-        : posts.filter(p => matchesShelf(p.shelf, activeShelf));
-      const a = window.__analytics || { postReads: {}, postUniqueReaders: {}, postTime: {} };
-      const showAdmin = isAdminModeActive();
-
+      const filtered = posts.filter(p => matchesShelf(p.shelf, activeShelf));
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="empty-state">
             <p>This shelf is quiet right now.</p>
             <button class="btn btn-secondary" onclick="openHangModal('${activeShelf}')">Be the first to hang a note</button>
-          </div>
-        `;
+          </div>`;
         return;
       }
-
       container.innerHTML = filtered.map(post => {
         const rx = getReactionState(post.id);
         const noteCount = (post.pocketNotes || []).length;
-        const opens = (a.postReads && a.postReads[post.id]) || 0;
-        const unique = (a.postUniqueReaders && a.postUniqueReaders[post.id]) || 0;
-        const sec = (a.postTime && a.postTime[post.id]) || 0;
         return `
-          <article class="card" onclick="openReader('${post.id}')">
+          <article class="card" onclick="openReader('${escapeHTML(post.id)}')">
             <div class="card-accent-bar" style="background:${post.accent || '#69555E'}"></div>
             <div class="meta">
               <span>${escapeHTML(getShelfDisplayName(post.shelf))}</span>
-              <span class="meta-date">${escapeHTML(post.date)}</span>
+              <span class="meta-date">${escapeHTML(post.date || '')}</span>
             </div>
             ${post.title ? `<h2>${escapeHTML(post.title)}</h2>` : ''}
-            <p>${escapeHTML(post.excerpt)}</p>
-            ${showAdmin ? `
-              <div class="admin-inline-stats" onclick="event.stopPropagation()">
-                <span><strong>${unique}</strong> unique ${unique === 1 ? 'reader' : 'readers'} · <strong>${opens}</strong> ${opens === 1 ? 'open' : 'opens'} · <strong>${formatDuration(sec)}</strong> reading time</span>
-                <button type="button" class="danger-btn" onclick="adminDeleteNote(event, '${escapeHTML(post.id)}')">Delete note</button>
-              </div>
-            ` : ''}
+            <p>${escapeHTML(post.excerpt || post.content)}</p>
             <div class="card-footer">
               <div class="reactions-row">
-                <button class="react-btn ${rx.fits ? 'active' : ''}" onclick="toggleReaction(event, '${post.id}', 'fits')">
+                <button class="react-btn ${rx.fits ? 'active' : ''}" onclick="toggleReaction(event, '${escapeHTML(post.id)}', 'fits')">
                   This fits me too <span>${post.fitsCount || 0}</span>
                 </button>
-                <button class="react-btn ${rx.warmth ? 'active' : ''}" onclick="toggleReaction(event, '${post.id}', 'warmth')">
+                <button class="react-btn ${rx.warmth ? 'active' : ''}" onclick="toggleReaction(event, '${escapeHTML(post.id)}', 'warmth')">
                   Leaving warmth <span>${post.warmthCount || 0}</span>
                 </button>
-                <button class="react-btn" onclick="event.stopPropagation(); currentPostId='${post.id}'; openShareCardModal();">
+                <button class="react-btn" onclick="event.stopPropagation(); currentPostId='${escapeHTML(post.id)}'; openShareCardModal();">
                   Passed along <span>${post.shareCount || 0}</span>
                 </button>
               </div>
-              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                ${isMyNote(post.id) && !showAdmin ? `<button class="danger-btn" onclick="deleteMyNote(event, '${post.id}')">Take off the hanger</button>` : ''}
-                <span class="pocket-link" onclick="event.stopPropagation(); openReader('${post.id}', true)">${noteCount === 0 ? '+ Tuck a note inside the pocket' : `${noteCount} pocket ${noteCount === 1 ? 'note' : 'notes'} · + Tuck one inside`}</span>
+              <div style="display:flex; align-items:center; gap:10px;">
+                ${isMyNote(post.id) ? `<button class="danger-btn" onclick="deleteMyNote(event, '${escapeHTML(post.id)}')">Take off</button>` : ''}
+                <span class="pocket-link" onclick="event.stopPropagation(); openReader('${escapeHTML(post.id)}', true)">
+                  ${noteCount === 0 ? '+ Tuck a note inside' : `${noteCount} pocket ${noteCount === 1 ? 'note' : 'notes'}`}
+                </span>
               </div>
             </div>
-          </article>
-        `;
+          </article>`;
       }).join('');
     }
 
-    // Reader View
     function openReader(id, focusPocket = false) {
       const post = posts.find(p => p.id === id);
       if (!post) return;
       currentPostId = id;
-      if (window.__wordrobeDB && window.__firebaseReady) {
-        window.__wordrobeDB.recordPostRead(id);
-      }
-
-      document.getElementById('readerMeta').innerHTML = `
-        <span>${escapeHTML(getShelfDisplayName(post.shelf))}</span>
-        <span class="meta-date">${escapeHTML(post.date)}</span>
-      `;
+      if (window.__wordrobeDB && window.__firebaseReady) window.__wordrobeDB.recordPostRead(id);
+      document.getElementById('readerMeta').innerHTML = `<span>${escapeHTML(getShelfDisplayName(post.shelf))}</span><span class="meta-date">${escapeHTML(post.date || '')}</span>`;
       document.getElementById('readerTitle').textContent = post.title || 'Unlabelled note';
-      document.getElementById('readerBody').innerHTML = post.content
-        .split(/\n+/)
-        .map(p => `<p>${escapeHTML(p)}</p>`)
-        .join('');
+      document.getElementById('readerBody').innerHTML = String(post.content || '').split(/\n+/).map(p => `<p>${escapeHTML(p)}</p>`).join('');
       document.getElementById('readerSig').textContent = post.signature || 'wordrobe';
-
       renderReaderReactions(post);
       renderPocketNotes(post);
-
       const reader = document.getElementById('reader');
-      reader.classList.add('open');
-      reader.scrollTop = 0;
-      document.body.style.overflow = 'hidden';
+      reader.classList.add('open'); reader.scrollTop = 0; document.body.style.overflow = 'hidden';
       try { window.location.hash = post.id; } catch (e) {}
-
-      if (focusPocket) {
-        setTimeout(() => {
-          const input = document.getElementById('pocketInput');
-          if (input) {
-            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            input.focus();
-          }
-        }, 220);
-      }
+      if (focusPocket) setTimeout(() => { const input = document.getElementById('pocketInput'); if (input) { input.scrollIntoView({ behavior: 'smooth', block: 'center' }); input.focus(); } }, 220);
     }
 
     function renderReaderReactions(post) {
       const rx = getReactionState(post.id);
       document.getElementById('readerReactions').innerHTML = `
-        <button class="react-btn ${rx.fits ? 'active' : ''}" onclick="toggleReaction(event, '${post.id}', 'fits')">
-          This fits me too <span>${post.fitsCount || 0}</span>
-        </button>
-        <button class="react-btn ${rx.warmth ? 'active' : ''}" onclick="toggleReaction(event, '${post.id}', 'warmth')">
-          Leaving warmth <span>${post.warmthCount || 0}</span>
-        </button>
-        <button class="react-btn" onclick="openShareCardModal()">
-          Passed along <span>${post.shareCount || 0}</span>
-        </button>
-        ${isMyNote(post.id) ? `<button class="danger-btn" onclick="deleteMyNote(event, '${post.id}')">Take off the hanger</button>` : ''}
-      `;
+        <button class="react-btn ${rx.fits ? 'active' : ''}" onclick="toggleReaction(event, '${escapeHTML(post.id)}', 'fits')">This fits me too <span>${post.fitsCount || 0}</span></button>
+        <button class="react-btn ${rx.warmth ? 'active' : ''}" onclick="toggleReaction(event, '${escapeHTML(post.id)}', 'warmth')">Leaving warmth <span>${post.warmthCount || 0}</span></button>
+        <button class="react-btn" onclick="openShareCardModal()">Passed along <span>${post.shareCount || 0}</span></button>
+        ${isMyNote(post.id) ? `<button class="danger-btn" onclick="deleteMyNote(event, '${escapeHTML(post.id)}')">Take off the hanger</button>` : ''}`;
     }
 
     function renderPocketNotes(post) {
@@ -2461,58 +1160,28 @@
         list.innerHTML = `<p style="font-size:0.86rem; color:var(--muted); font-style:italic;">No pocket notes yet. Be the first to tuck one inside.</p>`;
         return;
       }
-      const showAdmin = isAdminModeActive();
-      list.innerHTML = notes.map((n, idx) => {
-        const authorName = n.author || CUTE_NAMES[idx % CUTE_NAMES.length];
-        return `
-        <div class="pocket-note" style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
-          <div>
-            <div>${escapeHTML(n.text)}</div>
-            <div class="pocket-note-meta"><strong>${escapeHTML(authorName)}</strong> · ${escapeHTML(n.date || 'Just now')}</div>
-          </div>
-          ${showAdmin ? `<button class="danger-btn" onclick="adminDeletePocketNote('${post.id}', ${idx})">Delete</button>` : ''}
-        </div>
-      `;
-      }).join('');
+      list.innerHTML = notes.map((n, idx) => `
+        <div class="pocket-note">
+          <div>${escapeHTML(n.text)}</div>
+          <div class="pocket-note-meta"><strong>${escapeHTML(n.author || CUTE_NAMES[idx % CUTE_NAMES.length])}</strong> · ${escapeHTML(n.date || 'Just now')}</div>
+        </div>`).join('');
     }
 
     function submitPocketNote(event) {
       if (event && event.preventDefault) event.preventDefault();
       const input = document.getElementById('pocketInput');
       const text = input.value.trim();
-      if (!text) {
-        showToast('Write a gentle note first.');
-        input.focus();
-        return;
-      }
-      if (!isNoteKind(text)) {
-        showToast('Please leave links out and keep wordrobe gentle.');
-        return;
-      }
-      if (!currentPostId) return;
-
+      if (!text) { showToast('Write a gentle note first.'); input.focus(); return; }
+      if (!isNoteKind(text)) { showToast('Please leave links out and keep wordrobe gentle.'); return; }
       const post = posts.find(p => p.id === currentPostId);
       if (!post) return;
-
       if (!post.pocketNotes) post.pocketNotes = [];
-      const cuteName = getMyCuteName();
-      const pocketObj = { text, author: cuteName, date: 'Just now' };
+      const pocketObj = { text, author: getMyCuteName(), date: 'Just now' };
       post.pocketNotes.push(pocketObj);
-
-      input.value = '';
-      savePosts();
-      renderPocketNotes(post);
-      renderPosts();
+      input.value = ''; savePosts(); renderPocketNotes(post); if (activeShelf) renderPosts();
       playFoldAndTuckSound();
-      if (window.__wordrobeDB && window.__firebaseReady) {
-        window.__wordrobeDB.addPocketNote(currentPostId, pocketObj);
-      }
-      showToast(`Tucked inside the pocket as ${cuteName}.`);
-
-      const list = document.getElementById('pocketList');
-      if (list && list.lastElementChild) {
-        list.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
+      if (window.__wordrobeDB && window.__firebaseReady) window.__wordrobeDB.addPocketNote(currentPostId, pocketObj);
+      showToast(`Tucked inside the pocket as ${pocketObj.author}.`);
     }
 
     function closeReader() {
@@ -2522,287 +1191,130 @@
       try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
     }
 
-    function copyLink() {
-      openShareCardModal();
-    }
-
-    function copyCurrentNoteLink() {
-      const url = currentPostId
-        ? `${window.location.origin}${window.location.pathname}#${currentPostId}`
-        : window.location.href;
-      try {
-        const temp = document.createElement('input');
-        temp.value = url;
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand('copy');
-        document.body.removeChild(temp);
-      } catch (e) {}
-      showToast('Note link copied!');
-    }
-
-    function wrapCanvasText(ctx, text, maxWidth) {
-      const words = String(text).split(/\s+/);
-      const lines = [];
-      let line = '';
-      for (const word of words) {
-        const test = line ? line + ' ' + word : word;
-        if (ctx.measureText(test).width > maxWidth && line) {
-          lines.push(line);
-          line = word;
-        } else {
-          line = test;
-        }
-      }
-      if (line) lines.push(line);
-      return lines;
-    }
-
-    function openShareCardModal() {
-      const post = posts.find(p => p.id === currentPostId);
-      if (!post) return;
-
-      const isOwnPost = isMyNote(post.id) || (post.signature && post.signature === getMyCuteName());
-      if (!isOwnPost) {
-        post.shareCount = (post.shareCount || 0) + 1;
-        savePosts();
-        if (window.__wordrobeDB && window.__firebaseReady) {
-          window.__wordrobeDB.incrementShareCount(post.id);
-        }
-      }
-
-      const canvas = document.getElementById('shareCardCanvas');
-      const ctx = canvas.getContext('2d');
-      const W = 900, H = 900;
-
-      // Soft warm paper background
-      ctx.fillStyle = '#FAF8F5';
-      ctx.fillRect(0, 0, W, H);
-
-      // Accent border frame
-      ctx.strokeStyle = '#D9CFC3';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(48, 48, W - 96, H - 96);
-
-      // Top shelf label
-      ctx.fillStyle = post.accent || '#69555E';
-      ctx.font = '600 22px Lato, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(getShelfDisplayName(post.shelf || 'wordrobe').toUpperCase(), W / 2, 130);
-
-      // Opening quote mark
-      ctx.fillStyle = '#CBBFAB';
-      ctx.font = 'italic 96px Lora, Georgia, serif';
-      ctx.fillText('“', W / 2, 235);
-
-      // Quoted body text
-      const quoteText = post.title ? `${post.title} — ${post.content}` : post.content;
-      const clipped = quoteText.length > 340 ? quoteText.slice(0, 337).trim() + '...' : quoteText;
-      ctx.fillStyle = '#262422';
-      ctx.font = '400 34px Lora, Georgia, serif';
-      const lines = wrapCanvasText(ctx, clipped, W - 180).slice(0, 9);
-      const lineHeight = 52;
-      const startY = Math.max(295, H / 2 - ((lines.length * lineHeight) / 2) + 20);
-      lines.forEach((l, i) => ctx.fillText(l, W / 2, startY + i * lineHeight));
-
-      // Footer signature with tiny wordrobe almirah icon (no share count on card)
-      const sigY = H - 108;
-      ctx.font = '400 24px Lora, Georgia, serif';
-      ctx.textAlign = 'left';
-      const label = 'wordrobe';
-      const textWidth = ctx.measureText(label).width;
-      const iconW = 18;
-      const gap = 8;
-      const startX = (W - (iconW + gap + textWidth)) / 2;
-
-      // Tiny stacked-drawer almirah icon
-      ctx.strokeStyle = '#8C7260';
-      ctx.fillStyle = '#8C7260';
-      ctx.lineWidth = 1.6;
-      const ix = startX;
-      const iy = sigY - 19;
-      ctx.strokeRect(ix - 1, iy, iconW + 2, 2.2); // crown
-      ctx.strokeRect(ix + 1, iy + 2.2, iconW - 2, 16); // body
-      ctx.beginPath();
-      ctx.moveTo(ix + 1, iy + 7.5);
-      ctx.lineTo(ix + iconW - 1, iy + 7.5);
-      ctx.moveTo(ix + 1, iy + 12.8);
-      ctx.lineTo(ix + iconW - 1, iy + 12.8);
-      ctx.moveTo(ix + 3.5, iy + 18.2);
-      ctx.lineTo(ix + 3.5, iy + 20);
-      ctx.moveTo(ix + iconW - 3.5, iy + 18.2);
-      ctx.lineTo(ix + iconW - 3.5, iy + 20);
-      ctx.stroke();
-      [5, 10.2, 15.5].forEach(dy => {
-        ctx.beginPath();
-        ctx.arc(ix + iconW / 2, iy + dy, 0.9, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      ctx.fillStyle = '#6E6A66';
-      ctx.fillText(label, startX + iconW + gap, sigY);
-
-      document.getElementById('shareCardImg').src = canvas.toDataURL('image/png');
-      document.getElementById('shareCardSub').textContent = 'Ready to pass along';
-      document.getElementById('shareCardModal').classList.add('open');
-      if (activeShelf) renderPosts();
-      renderReaderReactions(post);
-    }
-
-    function downloadOrShareCard() {
-      const canvas = document.getElementById('shareCardCanvas');
-      const post = posts.find(p => p.id === currentPostId);
-      const filename = `wordrobe-${post ? post.id : 'note'}.png`;
-      canvas.toBlob(async (blob) => {
-        if (!blob) return;
-        const file = new File([blob], filename, { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({ files: [file], title: 'wordrobe' });
-            return;
-          } catch (e) {}
-        }
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        showToast('Quote card saved!');
-      }, 'image/png');
-    }
-
-    // Modals
+    // Hang & Release Modals
     function openHangModal(preselectShelf) {
       const select = document.getElementById('noteShelf');
       select.innerHTML = SHELVES.map(s => `<option value="${escapeHTML(s.id)}">${escapeHTML(s.name)}</option>`).join('');
-      const targetShelf = preselectShelf && preselectShelf !== 'All' ? preselectShelf : (activeShelf || SHELVES[0].id);
-      select.value = targetShelf;
-
-      updateHangPromptForShelf(targetShelf);
+      const target = preselectShelf || activeShelf || SHELVES[0].id;
+      select.value = target;
+      updateHangPromptForShelf(target);
       document.getElementById('noteTitle').value = '';
       document.getElementById('noteContent').value = '';
       document.getElementById('hangModal').classList.add('open');
     }
 
+    function submitNewNote(event) {
+      if (event && event.preventDefault) event.preventDefault();
+      const shelf = document.getElementById('noteShelf').value;
+      const title = document.getElementById('noteTitle').value.trim();
+      const content = document.getElementById('noteContent').value.trim();
+      if (!content) { showToast('Write a note first.'); return; }
+      if (!isNoteKind(title + ' ' + content)) { showToast('Please leave links out.'); return; }
+      const shelfMeta = SHELVES.find(s => s.id === shelf) || SHELVES[0];
+      const newPost = {
+        id: 'note-' + Date.now(),
+        title, shelf, date: 'Just now', accent: shelfMeta.accent,
+        excerpt: content.length > 140 ? content.slice(0, 140).trim() + '...' : content,
+        content, signature: getMyCuteName(), fitsCount: 0, warmthCount: 0, shareCount: 0, pocketNotes: []
+      };
+      posts.unshift(newPost); addMyNoteId(newPost.id); savePosts();
+      if (window.__wordrobeDB && window.__firebaseReady) window.__wordrobeDB.addNote(newPost);
+      playFoldAndTuckSound(); closeModal('hangModal'); openShelf(shelf);
+      showToast(`Hung as ${newPost.signature} inside ${shelfMeta.name}.`);
+    }
+
     function openReleaseModal() {
       const input = document.getElementById('releaseInput');
-      const stage = document.getElementById('releaseStage');
-      input.value = '';
-      input.classList.remove('releasing');
-      stage.querySelectorAll('.dust-particle').forEach(p => p.remove());
+      input.value = ''; input.classList.remove('releasing');
       document.getElementById('releaseFormWrap').style.display = 'block';
       document.getElementById('releasedMessage').classList.remove('show');
       document.getElementById('releaseModal').classList.add('open');
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
-
-    function backdropClose(event, id) {
-      if (event.target.id === id) closeModal(id);
-    }
-
-    function submitNewNote(event) {
-      if (event && event.preventDefault) event.preventDefault();
-      try {
-        const shelfEl = document.getElementById('noteShelf');
-        const titleEl = document.getElementById('noteTitle');
-        const contentEl = document.getElementById('noteContent');
-        const shelf = shelfEl ? shelfEl.value : SHELVES[0].id;
-        const title = titleEl ? titleEl.value.trim() : '';
-        const content = contentEl ? contentEl.value.trim() : '';
-        if (!content) {
-          showToast('Write a note first before hanging it.');
-          if (contentEl) contentEl.focus();
-          return;
-        }
-        if (!isNoteKind(title + ' ' + content)) {
-          showToast('Please leave links out and keep wordrobe gentle.');
-          return;
-        }
-
-        const shelfMeta = SHELVES.find(s => s.id === shelf) || SHELVES[0];
-        const myName = getMyCuteName();
-        const newPost = {
-          id: 'note-' + Date.now(),
-          title: title,
-          shelf: shelf,
-          date: 'Just now',
-          accent: shelfMeta.accent,
-          excerpt: content.length > 140 ? content.slice(0, 140).trim() + '...' : content,
-          content: content,
-          signature: myName,
-          fitsCount: 0,
-          warmthCount: 0,
-          pocketNotes: []
-        };
-
-        posts.unshift(newPost);
-        addMyNoteId(newPost.id);
-        savePosts();
-        if (window.__wordrobeDB && window.__firebaseReady) {
-          window.__wordrobeDB.addNote(newPost);
-        }
-        playHangSound();
-        closeModal('hangModal');
-        openShelf(shelf);
-        showToast(`Hung as ${myName} inside ${shelfMeta.name}.`);
-      } catch (err) {
-        console.error('Hang note error:', err);
-        showToast('Something went wrong. Please try again.');
+    function triggerRelease() {
+      const input = document.getElementById('releaseInput');
+      if (!input.value.trim()) { showToast('Write something you want to let go of.'); return; }
+      playBurnSound();
+      input.classList.add('releasing');
+      const stage = document.getElementById('releaseStage');
+      for (let i = 0; i < 18; i++) {
+        const dot = document.createElement('span');
+        dot.className = i % 3 === 0 ? 'ash-wisp' : 'ember-particle';
+        dot.style.background = i % 3 === 0 ? '' : (i % 2 === 0 ? '#F97316' : '#FBBF24');
+        dot.style.left = (15 + Math.random() * 70) + '%';
+        dot.style.bottom = '15%';
+        dot.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
+        dot.style.setProperty('--dy', (-60 - Math.random() * 110) + 'px');
+        stage.appendChild(dot);
       }
+      setTimeout(() => {
+        input.value = '';
+        input.classList.remove('releasing');
+        stage.querySelectorAll('.ember-particle, .ash-wisp').forEach(el => el.remove());
+        document.getElementById('releaseFormWrap').style.display = 'none';
+        document.getElementById('releasedMessage').classList.add('show');
+      }, 2900);
     }
 
-    function exitAdminMode() {
-      sessionStorage.setItem('wordrobe_admin_view', 'off');
-      try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
-      renderAlmirah();
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function backdropClose(event, id) { if (event.target.id === id) closeModal(id); }
+
+    // Share Card
+    function copyCurrentNoteLink() {
+      const url = currentPostId ? `${window.location.origin}${window.location.pathname}#${currentPostId}` : window.location.href;
+      const t = document.createElement('input'); t.value = url; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t);
+      showToast('Note link copied!');
+    }
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = String(text).split(/\s+/), lines = []; let line = '';
+      for (const w of words) { const test = line ? line + ' ' + w : w; if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = w; } else line = test; }
+      if (line) lines.push(line);
+      return lines;
+    }
+    function openShareCardModal() {
+      const post = posts.find(p => p.id === currentPostId); if (!post) return;
+      if (!isMyNote(post.id)) {
+        post.shareCount = (post.shareCount || 0) + 1; savePosts();
+        if (window.__wordrobeDB && window.__firebaseReady) window.__wordrobeDB.incrementShareCount(post.id);
+      }
+      const canvas = document.getElementById('shareCardCanvas'), ctx = canvas.getContext('2d'), W = 900, H = 900;
+      ctx.fillStyle = '#FAF8F5'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#D9CFC3'; ctx.lineWidth = 4; ctx.strokeRect(48, 48, W - 96, H - 96);
+      ctx.fillStyle = post.accent || '#69555E'; ctx.font = '600 22px Lato, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(getShelfDisplayName(post.shelf).toUpperCase(), W / 2, 130);
+      ctx.fillStyle = '#CBBFAB'; ctx.font = 'italic 96px Lora, Georgia, serif'; ctx.fillText('“', W / 2, 235);
+      const quote = (post.title ? `${post.title} — ${post.content}` : post.content).slice(0, 340);
+      ctx.fillStyle = '#262422'; ctx.font = '400 34px Lora, Georgia, serif';
+      const lines = wrapCanvasText(ctx, quote, W - 180).slice(0, 9), lh = 52;
+      const startY = Math.max(295, H / 2 - (lines.length * lh) / 2 + 20);
+      lines.forEach((l, i) => ctx.fillText(l, W / 2, startY + i * lh));
+      ctx.fillStyle = '#6E6A66'; ctx.font = '400 24px Lora, Georgia, serif'; ctx.fillText('wordrobe', W / 2, H - 108);
+      document.getElementById('shareCardImg').src = canvas.toDataURL('image/png');
+      document.getElementById('shareCardModal').classList.add('open');
       if (activeShelf) renderPosts();
-      if (currentPostId) {
-        const post = posts.find(p => p.id === currentPostId);
-        if (post) renderPocketNotes(post);
-      }
-      showToast('Viewing as a regular visitor.');
+    }
+    function downloadOrShareCard() {
+      const canvas = document.getElementById('shareCardCanvas');
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'wordrobe-note.png';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        showToast('Quote card saved!');
+      }, 'image/png');
     }
 
+    // Fresh Separate Admin Dashboard (#admin)
     function openAdminDashboard() {
-      if (adminUnlocked) {
-        sessionStorage.setItem('wordrobe_admin_view', 'on');
-        document.getElementById('adminOverlay').classList.remove('open');
-        document.body.style.overflow = '';
-        renderAlmirah();
-        if (activeShelf) renderPosts();
-        showToast('Admin mode active on the main wordrobe.');
-        return;
-      }
       document.getElementById('adminOverlay').classList.add('open');
       document.body.style.overflow = 'hidden';
-      document.getElementById('adminGate').style.display = 'block';
-      document.getElementById('adminContent').style.display = 'none';
-    }
-
-    function formatDuration(sec) {
-      const s = Math.max(0, Math.round(sec || 0));
-      if (s < 60) return `${s}s`;
-      const m = Math.floor(s / 60);
-      const rem = s % 60;
-      return rem ? `${m}m ${rem}s` : `${m}m`;
-    }
-
-    function resetAnalyticsStats() {
-      if (window.__wordrobeDB && window.__firebaseReady) {
-        window.__wordrobeDB.resetStats();
+      if (adminUnlocked) {
+        document.getElementById('adminGate').style.display = 'none';
+        document.getElementById('adminContent').style.display = 'block';
+        renderAdminDashboard();
+      } else {
+        document.getElementById('adminGate').style.display = 'block';
+        document.getElementById('adminContent').style.display = 'none';
       }
-      window.__analytics = {
-        uniqueVisitors: 0, totalVisits: 0, lastVisitorAt: 0,
-        shelfTime: {}, postTime: {}, postReads: {}, postUniqueReaders: {}
-      };
-      updateAdminBanner();
-      renderAlmirah();
-      if (activeShelf) renderPosts();
-      showToast('Analytics stats reset to 0.');
     }
 
     function closeAdminDashboard() {
@@ -2814,53 +1326,91 @@
     function unlockAdmin(event) {
       event.preventDefault();
       const val = document.getElementById('adminPassInput').value.trim();
-      if (val !== ADMIN_PASSCODE) {
-        showToast('Incorrect passcode.');
-        return;
-      }
+      if (val !== ADMIN_PASSCODE) { showToast('Incorrect passcode.'); return; }
       adminUnlocked = true;
-      sessionStorage.setItem('wordrobe_admin_view', 'on');
       try { localStorage.setItem('wordrobe_is_admin', 'true'); } catch (e) {}
       document.getElementById('adminPassInput').value = '';
-      document.getElementById('adminOverlay').classList.remove('open');
-      document.body.style.overflow = '';
-      try { history.replaceState(null, '', window.location.pathname + '#admin'); } catch (e) {}
-      renderAlmirah();
-      if (activeShelf) renderPosts();
-      showToast('Admin mode unlocked.');
+      document.getElementById('adminGate').style.display = 'none';
+      document.getElementById('adminContent').style.display = 'block';
+      renderAdminDashboard();
+      showToast('Admin dashboard unlocked.');
     }
 
-    async function adminDeleteNote(event, postId) {
-      if (event) {
-        if (typeof event.preventDefault === 'function') event.preventDefault();
-        if (typeof event.stopPropagation === 'function') event.stopPropagation();
+    function renderAdminDashboard() {
+      const a = window.__analytics || { uniqueVisitors: 0, totalVisits: 0, lastVisitorAt: 0, shelfTime: {}, postReads: {}, postUniqueReaders: {}, postTime: {} };
+      const totalPocketNotes = posts.reduce((acc, p) => acc + ((p.pocketNotes || []).length), 0);
+
+      document.getElementById('adminStatsGrid').innerHTML = `
+        <div class="stat-card"><div class="stat-label">Total notes</div><div class="stat-value">${posts.length}</div><div class="stat-sub">Live in Firebase</div></div>
+        <div class="stat-card"><div class="stat-label">Pocket notes</div><div class="stat-value">${totalPocketNotes}</div><div class="stat-sub">Across all drawers</div></div>
+        <div class="stat-card"><div class="stat-label">Unique visitors</div><div class="stat-value">${a.uniqueVisitors || 0}</div><div class="stat-sub">${a.totalVisits || 0} total visits</div></div>
+        <div class="stat-card"><div class="stat-label">Last visitor</div><div class="stat-value" style="font-size:1.15rem;">${formatTimeAgo(a.lastVisitorAt)}</div><div class="stat-sub">Excluding your device</div></div>
+      `;
+
+      document.getElementById('adminShelfStats').innerHTML = SHELVES.map(s => {
+        const count = posts.filter(p => matchesShelf(p.shelf, s.id)).length;
+        const sec = (a.shelfTime && a.shelfTime[s.id]) || 0;
+        return `
+          <div class="admin-row">
+            <div class="admin-row-main">
+              <div class="admin-row-title">${escapeHTML(s.name)}</div>
+              <div class="admin-row-meta">${count} notes · ${formatDuration(sec)} screen time</div>
+            </div>
+          </div>`;
+      }).join('');
+
+      const listEl = document.getElementById('adminNotesList');
+      if (posts.length === 0) {
+        listEl.innerHTML = `<div class="empty-state"><p>All drawers are completely empty.</p></div>`;
+        return;
       }
-      if (typeof event === 'string' && !postId) {
-        postId = event;
-      }
+
+      listEl.innerHTML = posts.map(post => {
+        const pNotes = post.pocketNotes || [];
+        const reads = (a.postReads && a.postReads[post.id]) || 0;
+        return `
+          <div class="admin-row">
+            <div class="admin-row-main">
+              <div class="admin-row-title">${escapeHTML(post.title || 'Unlabelled note')}</div>
+              <div class="admin-row-meta">${escapeHTML(getShelfDisplayName(post.shelf))} · ${escapeHTML(post.signature || 'Anonymous')} · ${escapeHTML(post.date || '')} · ${reads} reads</div>
+              <div style="font-size:0.88rem; color:var(--muted); margin-top:6px;">${escapeHTML(String(post.content || '').slice(0, 140))}</div>
+              ${pNotes.map((pn, idx) => `
+                <div class="admin-pocket-item">
+                  <span><strong>${escapeHTML(pn.author || 'Anonymous')}:</strong> ${escapeHTML(pn.text)}</span>
+                  <button type="button" class="danger-btn" onclick="adminDeletePocketNote('${escapeHTML(post.id)}', ${idx})">Delete</button>
+                </div>
+              `).join('')}
+            </div>
+            <button type="button" class="danger-btn" onclick="adminDeleteNote('${escapeHTML(post.id)}')">Delete note</button>
+          </div>`;
+      }).join('');
+    }
+
+    async function adminDeleteNote(postId) {
       if (!postId) return;
-
-      // Remove immediately on screen for instant feedback
-      const previousPosts = posts.slice();
-      posts = posts.filter(p => p.id !== postId);
-      savePosts();
-      if (currentPostId === postId) closeReader();
-      renderAlmirah();
-      if (activeShelf) renderPosts();
-
-      if (window.__wordrobeDB && window.__firebaseReady) {
-        const ok = await window.__wordrobeDB.deleteNote(postId);
-        if (!ok) {
-          // Restore only if Firebase actively rejected the delete
-          posts = previousPosts;
-          savePosts();
-          renderAlmirah();
-          if (activeShelf) renderPosts();
-          showToast('Firebase blocked delete — check Rules in Firebase Console.');
-          return;
-        }
+      const res = await window.__wordrobeDB.deleteNote(postId);
+      if (res && res.ok) {
+        posts = posts.filter(p => p.id !== postId);
+        savePosts();
+        renderAdminDashboard();
+        if (activeShelf) renderPosts();
+        showToast('Deleted from Firebase permanently.');
+      } else {
+        showToast('Delete failed: ' + (res ? res.error : 'Firebase not ready'));
       }
-      showToast('Note deleted permanently.');
+    }
+
+    async function adminDeleteAllNotes() {
+      const res = await window.__wordrobeDB.deleteAllNotes();
+      if (res && res.ok) {
+        posts = [];
+        savePosts();
+        renderAdminDashboard();
+        if (activeShelf) renderPosts();
+        showToast(`Deleted all ${res.count} notes from Firebase.`);
+      } else {
+        showToast('Delete all failed: ' + (res ? res.error : 'Firebase not ready'));
+      }
     }
 
     function adminDeletePocketNote(postId, idx) {
@@ -2868,72 +1418,49 @@
       if (!post || !Array.isArray(post.pocketNotes)) return;
       post.pocketNotes.splice(idx, 1);
       savePosts();
-      if (window.__wordrobeDB && window.__firebaseReady) {
-        window.__wordrobeDB.deletePocketNote(postId, post.pocketNotes);
-      }
-      renderPocketNotes(post);
-      if (activeShelf) renderPosts();
+      if (window.__wordrobeDB && window.__firebaseReady) window.__wordrobeDB.deletePocketNote(postId, post.pocketNotes);
+      renderAdminDashboard();
       showToast('Pocket note deleted.');
     }
 
+    function resetAnalyticsStats() {
+      if (window.__wordrobeDB && window.__firebaseReady) window.__wordrobeDB.resetStats();
+      window.__analytics = { uniqueVisitors: 0, totalVisits: 0, lastVisitorAt: 0, shelfTime: {}, postTime: {}, postReads: {}, postUniqueReaders: {} };
+      renderAdminDashboard();
+      showToast('Analytics reset to 0.');
+    }
+
     window.__renderAdminIfOpen = function() {
-      updateAdminBanner();
-      if (isAdminModeActive()) {
-        renderAlmirah();
-        if (activeShelf) renderPosts();
+      if (adminUnlocked && document.getElementById('adminOverlay').classList.contains('open')) {
+        renderAdminDashboard();
       }
     };
 
-    // Track screen time on shelves and notes (every 10s, paused when tab is hidden)
+    // Screen time tracker
     setInterval(() => {
-      if (document.hidden || isAdminModeActive()) return;
+      if (document.hidden || adminUnlocked) return;
       if ((activeShelf || currentPostId) && window.__wordrobeDB && window.__firebaseReady) {
         window.__wordrobeDB.recordScreenTime(activeShelf, currentPostId, 10);
       }
     }, 10000);
 
-    // Handle URL hash navigation (Back/Forward button & direct links)
+    // Hash routing
     function handleHashRoute() {
       const h = window.location.hash || '';
-      if (h === '#admin') {
-        openAdminDashboard();
-        return;
-      }
+      if (h === '#admin') { openAdminDashboard(); return; }
       document.getElementById('adminOverlay').classList.remove('open');
       if (h.startsWith('#shelf:')) {
-        const rawShelf = decodeURIComponent(h.slice('#shelf:'.length));
-        const normalizedRaw = rawShelf === 'What Fits Right Now' ? 'Regular Wear' : rawShelf;
-        const matchedShelf = SHELVES.find(s => s.id === normalizedRaw || s.name === normalizedRaw);
-        const shelfId = matchedShelf ? matchedShelf.id : normalizedRaw;
-        if (currentPostId) {
-          document.getElementById('reader').classList.remove('open');
-          document.body.style.overflow = '';
-          currentPostId = null;
-        }
-        openShelf(shelfId);
+        const raw = decodeURIComponent(h.slice('#shelf:'.length));
+        const normalized = raw === 'What Fits Right Now' ? 'Regular Wear' : raw;
+        openShelf(normalized);
         return;
       }
       if (h && h !== '#') {
-        const postId = h.slice(1);
-        const found = posts.find(p => p.id === postId);
-        if (found) {
-          openReader(found.id);
-          return;
-        }
+        const found = posts.find(p => p.id === h.slice(1));
+        if (found) { openReader(found.id); return; }
       }
-      if (currentPostId) {
-        document.getElementById('reader').classList.remove('open');
-        document.body.style.overflow = '';
-        currentPostId = null;
-      }
-      if (activeShelf) {
-        activeShelf = null;
-        document.getElementById('shelfView').classList.remove('open');
-        document.getElementById('almirahView').classList.remove('hidden');
-      }
-      renderAlmirah();
+      showAlmirah();
     }
-
     window.addEventListener('hashchange', handleHashRoute);
 
     // Theme switcher
@@ -2941,25 +1468,15 @@
       const valid = ['cream', 'white', 'dark'];
       const chosen = valid.includes(theme) ? theme : 'white';
       document.documentElement.setAttribute('data-theme', chosen);
-      valid.forEach(t => {
-        const btn = document.getElementById('btn-' + t);
-        if (btn) btn.classList.toggle('active-theme', t === chosen);
-      });
+      valid.forEach(t => { const b = document.getElementById('btn-' + t); if (b) b.classList.toggle('active-theme', t === chosen); });
       try { localStorage.setItem(STORAGE_KEY_THEME, chosen); } catch (e) {}
     }
 
-    // Initial boot
+    // Boot
     (function init() {
-      try {
-        const savedTheme = localStorage.getItem(STORAGE_KEY_THEME) || 'white';
-        setTheme(savedTheme);
-      } catch (e) {
-        setTheme('white');
-      }
+      try { setTheme(localStorage.getItem(STORAGE_KEY_THEME) || 'white'); } catch (e) { setTheme('white'); }
       renderAlmirah();
-      if (window.location.hash) {
-        handleHashRoute();
-      }
+      if (window.location.hash) handleHashRoute();
     })();
   </script>
 </body>

@@ -1663,7 +1663,18 @@
           return;
         }
         const remoteNotes = [];
-        snapshot.forEach((d) => remoteNotes.push(d.data()));
+        const existingIds = new Set();
+        snapshot.forEach((d) => {
+          remoteNotes.push(d.data());
+          existingIds.add(d.id);
+        });
+        // Add any newly seeded posts that aren't in Firestore yet (one-time safe merge)
+        if (typeof window.__seedMissingPosts === 'function') {
+          window.__seedMissingPosts(existingIds, async (note) => {
+            const ref = doc(NOTES_COLLECTION, note.id);
+            await setDoc(ref, { ...note, createdAt: note.createdAt || (Date.now() - Math.floor(Math.random() * 86400000 * 10)) });
+          });
+        }
         remoteNotes.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         if (typeof window.__syncRemotePosts === 'function') {
           window.__syncRemotePosts(remoteNotes);
@@ -1878,6 +1889,546 @@ It's never about how you are, it's about how they make you feel you are. You can
         fitsCount: 16,
         warmthCount: 12,
         pocketNotes: []
+      },
+      {
+        id: "close-friends-reverse",
+        title: "",
+        shelf: "Regular Wear",
+        date: "2 weeks ago",
+        accent: "#527066",
+        excerpt: "Crazy how the “close friends” feature of Instagram kinda works in reverse. More often than not, I have to hide my stories from my actual “close friends”...",
+        content: `Crazy how the “close friends” feature of Instagram kinda works in reverse. More often than not, I have to hide my stories from my actual “close friends” instead of strangers.`,
+        signature: "Cotton Pocket",
+        fitsCount: 38,
+        warmthCount: 14,
+        shareCount: 9,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 14,
+        pocketNotes: [
+          { text: "Literally why I ended up making a whole separate quiet account.", date: "1 week ago", author: "Denim Patch" },
+          { text: "Strangers don't carry the same expectations as people who know you.", date: "5 days ago", author: "Linen Shirt" }
+        ]
+      },
+      {
+        id: "incapable-of-guilt",
+        title: "",
+        shelf: "Messy & Unsorted",
+        date: "3 weeks ago",
+        accent: "#5C5470",
+        excerpt: "The people incapable of guilt, seem to have a very good time until they find themselves suffering from things they don't even know why.",
+        content: `The people incapable of guilt, seem to have a very good time until they find themselves suffering from things they don't even know why.`,
+        signature: "Felt Hat",
+        fitsCount: 29,
+        warmthCount: 19,
+        shareCount: 6,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 18,
+        pocketNotes: [
+          { text: "Read this twice and felt a weird sense of peace.", date: "2 weeks ago", author: "Silk Collar" }
+        ]
+      },
+      {
+        id: "control-your-thoughts",
+        title: "",
+        shelf: "Worn Soft",
+        date: "12 November 2026",
+        accent: "#69555E",
+        excerpt: "If you don't control your thoughts, your thoughts will control you.",
+        content: `If you don't control your thoughts, your thoughts will control you.`,
+        signature: "Wool Sweater",
+        fitsCount: 42,
+        warmthCount: 25,
+        shareCount: 11,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 22,
+        pocketNotes: [
+          { text: "Needed this reminder before I spiral tonight.", date: "4 days ago", author: "Cozy Scarf" },
+          { text: "Simple, blunt, and so true.", date: "1 week ago", author: "Paper Tag" }
+        ]
+      },
+      {
+        id: "love-making-life-easier",
+        title: "",
+        shelf: "Worn Soft",
+        date: "8 November 2026",
+        accent: "#69555E",
+        excerpt: "Sometimes love isn't moving mountains, sometimes it's just making life a little easier for each other.",
+        content: `Sometimes love isn't moving mountains, sometimes it's just making life a little easier for each other.`,
+        signature: "Velvet Ribbon",
+        fitsCount: 51,
+        warmthCount: 34,
+        shareCount: 15,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 26,
+        pocketNotes: [
+          { text: "This is honestly the softest definition of love I've read.", date: "3 days ago", author: "Cashmere Fold" },
+          { text: "The small everyday kindnesses matter the most.", date: "6 days ago", author: "Soft Cardigan" }
+        ]
+      },
+      {
+        id: "not-in-my-hands",
+        title: "",
+        shelf: "Things I've outgrown",
+        date: "3 November 2026",
+        accent: "#8C7260",
+        excerpt: "Remind yourself, “I neither worry, nor care about the things which are not in my hands.” Because whether you want it or not, things will happen how...",
+        content: `Remind yourself, “I neither worry, nor care about the things which are not in my hands.” Because whether you want it or not, things will happen how its supposed to happen.`,
+        signature: "Buttoned Cuff",
+        fitsCount: 33,
+        warmthCount: 21,
+        shareCount: 8,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 30,
+        pocketNotes: [
+          { text: "Trying to teach myself to let go like this every single morning.", date: "1 week ago", author: "Flannel Sleeve" }
+        ]
+      },
+      {
+        id: "beauty-to-not-matter",
+        title: "",
+        shelf: "Things I Never Wore",
+        date: "27 October 2026",
+        accent: "#7B6D65",
+        excerpt: "There's beauty in everything and the thing that makes everything more beautiful is, its ability to not matter.",
+        content: `There's beauty in everything and the thing that makes everything more beautiful is, its ability to not matter.`,
+        signature: "Lace Hem",
+        fitsCount: 26,
+        warmthCount: 17,
+        shareCount: 5,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 35,
+        pocketNotes: [
+          { text: "Took me a second to sit with this, and wow.", date: "5 days ago", author: "Knitted Sock" }
+        ]
+      },
+      {
+        id: "stay-well-feel-well",
+        title: "",
+        shelf: "Heavy Coats",
+        date: "19 October 2026",
+        accent: "#4A5568",
+        excerpt: "It's so important to stay well, feel well. When you don't feel well, you make others feel bad as well and no one deserves to feel bad solely because...",
+        content: `It's so important to stay well, feel well. When you don't feel well, you make others feel bad as well and no one deserves to feel bad solely because you don't feel well.`,
+        signature: "Warm Mitten",
+        fitsCount: 22,
+        warmthCount: 16,
+        shareCount: 4,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 40,
+        pocketNotes: [
+          { text: "Taking care of yourself is also taking care of the people around you.", date: "2 weeks ago", author: "Soft Cardigan" }
+        ]
+      },
+      {
+        id: "getting-things-done",
+        title: "",
+        shelf: "Regular Wear",
+        date: "11 October 2026",
+        accent: "#527066",
+        excerpt: "The feeling after getting your things done is far better than the feeling of relaxing, knowing you need to do them.",
+        content: `The feeling after getting your things done is far better than the feeling of relaxing, knowing you need to do them.`,
+        signature: "Paper Tag",
+        fitsCount: 44,
+        warmthCount: 18,
+        shareCount: 12,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 44,
+        pocketNotes: [
+          { text: "Closing this tab right now to finally finish my task lol.", date: "3 days ago", author: "Cotton Pocket" },
+          { text: "Procrastination-relaxing isn't even relaxing at all.", date: "1 week ago", author: "Denim Patch" }
+        ]
+      },
+      {
+        id: "change-your-peers",
+        title: "",
+        shelf: "Things I've outgrown",
+        date: "1 April 2026",
+        accent: "#8C7260",
+        excerpt: "If you think you're doing better than all of your peers, you need to change your peers.",
+        content: `If you think you're doing better than all of your peers, you need to change your peers.`,
+        signature: "Flannel Sleeve",
+        fitsCount: 31,
+        warmthCount: 15,
+        shareCount: 7,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 52,
+        pocketNotes: [
+          { text: "Being the smartest person in the room gets stagnant fast.", date: "2 weeks ago", author: "Wool Sweater" }
+        ]
+      },
+      {
+        id: "not-working-hard-enough",
+        title: "",
+        shelf: "Regular Wear",
+        date: "12 March 2026",
+        accent: "#527066",
+        excerpt: "If you're not working hard enough, you probably don't want it that bad.",
+        content: `If you're not working hard enough, you probably don't want it that bad.`,
+        signature: "Denim Patch",
+        fitsCount: 28,
+        warmthCount: 12,
+        shareCount: 5,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 60,
+        pocketNotes: [
+          { text: "A little harsh, a little honest—needed to read this today.", date: "1 week ago", author: "Paper Tag" }
+        ]
+      },
+      {
+        id: "voice-inside-your-head",
+        title: "",
+        shelf: "Heavy Coats",
+        date: "5 March 2026",
+        accent: "#4A5568",
+        excerpt: "There's a voice inside your head, it's very important that you like it.",
+        content: `There's a voice inside your head, it's very important that you like it.`,
+        signature: "Cashmere Fold",
+        fitsCount: 49,
+        warmthCount: 31,
+        shareCount: 14,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 68,
+        pocketNotes: [
+          { text: "Still learning how to talk to myself like I talk to my friends.", date: "4 days ago", author: "Silk Collar" },
+          { text: "This one hit way deeper than I expected.", date: "2 weeks ago", author: "Warm Mitten" }
+        ]
+      },
+      {
+        id: "happiness-not-depend",
+        title: "",
+        shelf: "Worn Soft",
+        date: "3 March 2026",
+        accent: "#69555E",
+        excerpt: "Don't let your happiness depend on other people or other things. Let them add to your happiness, not create it.",
+        content: `Don't let your happiness depend on other people or other things. Let them add to your happiness, not create it.`,
+        signature: "Linen Shirt",
+        fitsCount: 56,
+        warmthCount: 37,
+        shareCount: 18,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 75,
+        pocketNotes: [
+          { text: "Adding, not creating. Writing this on a sticky note.", date: "6 days ago", author: "Cozy Scarf" }
+        ]
+      },
+      {
+        id: "take-time-to-feel-it-all",
+        title: "",
+        shelf: "Messy & Unsorted",
+        date: "18 February 2026",
+        accent: "#5C5470",
+        excerpt: "Take time to feel it all — the pain and the pleasure, the highs and the falls. It is only when you realise we are here not to fight or to win...",
+        content: `Take time to feel it all — the pain and the pleasure, the highs and the falls.
+
+It is only when you realise we are here not to fight or to win, but to feel everything and say the things we truly mean.
+
+What are good days and bad days when every time we look back we only see what we want to see? And no matter how gentle today is, all we want is to flee.`,
+        signature: "Knitted Sock",
+        fitsCount: 34,
+        warmthCount: 27,
+        shareCount: 10,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 82,
+        pocketNotes: [
+          { text: "That last line stayed with me for a minute.", date: "1 week ago", author: "Felt Hat" },
+          { text: "Thank you for putting this into words so gently.", date: "3 days ago", author: "Velvet Ribbon" }
+        ]
+      },
+      {
+        id: "be-the-kind-of-person",
+        title: "",
+        shelf: "Worn Soft",
+        date: "9 February 2026",
+        accent: "#69555E",
+        excerpt: "Be the kind of person you would love to be around.",
+        content: `Be the kind of person you would love to be around.`,
+        signature: "Soft Cardigan",
+        fitsCount: 41,
+        warmthCount: 29,
+        shareCount: 13,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 90,
+        pocketNotes: [
+          { text: "Best quiet rule to live by.", date: "5 days ago", author: "Lace Hem" }
+        ]
+      },
+      {
+        id: "surround-yourself-push-you",
+        title: "",
+        shelf: "Things I Never Wore",
+        date: "28 January 2026",
+        accent: "#7B6D65",
+        excerpt: "It's very important that you surround yourself with people who push you to become the best version of yourself.",
+        content: `It's very important that you surround yourself with people who push you to become the best version of yourself.`,
+        signature: "Buttoned Cuff",
+        fitsCount: 37,
+        warmthCount: 20,
+        shareCount: 9,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 98,
+        pocketNotes: [
+          { text: "The right circle changes everything without even trying.", date: "2 weeks ago", author: "Cotton Pocket" }
+        ]
+      },
+      {
+        id: "never-afraid-first-move",
+        title: "",
+        shelf: "Regular Wear",
+        date: "14 January 2026",
+        accent: "#527066",
+        excerpt: "People tend to move when they see other people moving. Never be afraid to make the first move.",
+        content: `People tend to move when they see other people moving. Never be afraid to make the first move.`,
+        signature: "Felt Hat",
+        fitsCount: 39,
+        warmthCount: 23,
+        shareCount: 11,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 105,
+        pocketNotes: [
+          { text: "Saving this for whenever I hesitate to start something new.", date: "4 days ago", author: "Denim Patch" }
+        ]
+      },
+      {
+        id: "doubt-possibility-outcome",
+        title: "",
+        shelf: "Messy & Unsorted",
+        date: "4 January 2026",
+        accent: "#5C5470",
+        excerpt: "A lot of us doubt the possibility of an outcome because we think it's uncertain. What we don't realise is that, we make it uncertain by doubting...",
+        content: `A lot of us doubt the possibility of an outcome because we think it's uncertain. What we don't realise is that, we make it uncertain by doubting the possibility of it.`,
+        signature: "Paper Tag",
+        fitsCount: 35,
+        warmthCount: 18,
+        shareCount: 9,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 112,
+        pocketNotes: [
+          { text: "Overthinking always steals half the courage before you even begin.", date: "1 week ago", author: "Cotton Pocket" }
+        ]
+      },
+      {
+        id: "fearlessly-yourself",
+        title: "",
+        shelf: "Worn Soft",
+        date: "2 January 2026",
+        accent: "#69555E",
+        excerpt: "This year, be fearlessly yourself. Be unapologetically yourself and by all means, practice being yourself.",
+        content: `This year, be fearlessly yourself. Be unapologetically yourself and by all means, practice being yourself.`,
+        signature: "Velvet Ribbon",
+        fitsCount: 47,
+        warmthCount: 30,
+        shareCount: 14,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 116,
+        pocketNotes: [
+          { text: "I love the phrase 'practice being yourself'—it takes time.", date: "5 days ago", author: "Soft Cardigan" }
+        ]
+      },
+      {
+        id: "day-one-dictate",
+        title: "",
+        shelf: "Regular Wear",
+        date: "1 January 2026",
+        accent: "#527066",
+        excerpt: "Don't let your day one dictate the rest of the year for you. Everyday is a new day and everyday you start new.",
+        content: `Don't let your day one dictate the rest of the year for you. Everyday is a new day and everyday you start new.`,
+        signature: "Cozy Scarf",
+        fitsCount: 52,
+        warmthCount: 28,
+        shareCount: 16,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 118,
+        pocketNotes: [
+          { text: "Every single morning counts as a fresh start.", date: "3 days ago", author: "Linen Shirt" },
+          { text: "Needed this reminder after a slow week.", date: "1 week ago", author: "Wool Sweater" }
+        ]
+      },
+      {
+        id: "okay-to-be-ever-changing",
+        title: "",
+        shelf: "Things I've outgrown",
+        date: "29 December 2025",
+        accent: "#8C7260",
+        excerpt: "It's okay to not have a definite idea of who you are, it's okay to be ever-changing.",
+        content: `It's okay to not have a definite idea of who you are, it's okay to be ever-changing.`,
+        signature: "Lace Hem",
+        fitsCount: 44,
+        warmthCount: 32,
+        shareCount: 12,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 124,
+        pocketNotes: [
+          { text: "Taking the pressure off figuring myself out all at once.", date: "6 days ago", author: "Silk Collar" }
+        ]
+      },
+      {
+        id: "distasteful-things-move-on",
+        title: "",
+        shelf: "Heavy Coats",
+        date: "22 December 2025",
+        accent: "#4A5568",
+        excerpt: "People will do the most distasteful things to you and you'll have to take a deep breath and think, life is bigger than this and move on.",
+        content: `People will do the most distasteful things to you and you'll have to take a deep breath and think, life is bigger than this and move on.`,
+        signature: "Flannel Sleeve",
+        fitsCount: 38,
+        warmthCount: 22,
+        shareCount: 10,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 130,
+        pocketNotes: [
+          { text: "Deep breath, protect your peace, keep walking.", date: "2 weeks ago", author: "Warm Mitten" }
+        ]
+      },
+      {
+        id: "precious-energy-frequency",
+        title: "",
+        shelf: "Things I've outgrown",
+        date: "15 December 2025",
+        accent: "#8C7260",
+        excerpt: "The sooner you realise how precious your energy is, the sooner you'll stop putting it everywhere. To avoid repeating the cycle, you need to stop...",
+        content: `The sooner you realise how precious your energy is, the sooner you'll stop putting it everywhere. To avoid repeating the cycle, you need to stop getting down on others' wavelength. Maintain your own frequency and the things which are meant for you, will meet you there.`,
+        signature: "Cashmere Fold",
+        fitsCount: 46,
+        warmthCount: 29,
+        shareCount: 15,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 138,
+        pocketNotes: [
+          { text: "Maintain your own frequency. Printing that in my brain.", date: "4 days ago", author: "Buttoned Cuff" }
+        ]
+      },
+      {
+        id: "happy-last-note-long-time-ago",
+        title: "",
+        shelf: "Things I Never Wore",
+        date: "9 December 2025",
+        accent: "#7B6D65",
+        excerpt: "You know you were happy when you come back to your notes and the last note was written a long time ago.",
+        content: `You know you were happy when you come back to your notes and the last note was written a long time ago.`,
+        signature: "Knitted Sock",
+        fitsCount: 61,
+        warmthCount: 38,
+        shareCount: 19,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 145,
+        pocketNotes: [
+          { text: "Wait this actually made me smile so hard.", date: "2 days ago", author: "Cotton Pocket" },
+          { text: "Because you were too busy living instead of processing.", date: "1 week ago", author: "Paper Tag" }
+        ]
+      },
+      {
+        id: "dont-just-agree-cool",
+        title: "",
+        shelf: "Regular Wear",
+        date: "3 December 2025",
+        accent: "#527066",
+        excerpt: "Don't just agree with something just because you think agreeing with it will make you more cool.",
+        content: `Don't just agree with something just because you think agreeing with it will make you more cool.`,
+        signature: "Denim Patch",
+        fitsCount: 30,
+        warmthCount: 16,
+        shareCount: 8,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 152,
+        pocketNotes: [
+          { text: "Having your own honest opinion is way cooler anyway.", date: "5 days ago", author: "Felt Hat" }
+        ]
+      },
+      {
+        id: "stop-liking-thoughts-align",
+        title: "",
+        shelf: "Things I've outgrown",
+        date: "27 November 2025",
+        accent: "#8C7260",
+        excerpt: "People stop liking you when your thoughts no longer align with theirs.",
+        content: `People stop liking you when your thoughts no longer align with theirs.`,
+        signature: "Wool Sweater",
+        fitsCount: 41,
+        warmthCount: 24,
+        shareCount: 11,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 158,
+        pocketNotes: [
+          { text: "And that's usually when you realise how conditional it all was.", date: "1 week ago", author: "Flannel Sleeve" }
+        ]
+      },
+      {
+        id: "disappointed-believed-once",
+        title: "",
+        shelf: "Worn Soft",
+        date: "21 November 2025",
+        accent: "#69555E",
+        excerpt: "If someone's disappointed in you now, then it actually proves they believed in you once.",
+        content: `If someone's disappointed in you now, then it actually proves they believed in you once.`,
+        signature: "Soft Cardigan",
+        fitsCount: 36,
+        warmthCount: 27,
+        shareCount: 9,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 164,
+        pocketNotes: [
+          { text: "Never thought of it from this angle before.", date: "4 days ago", author: "Cashmere Fold" }
+        ]
+      },
+      {
+        id: "rejections-are-proofs",
+        title: "",
+        shelf: "Regular Wear",
+        date: "14 November 2025",
+        accent: "#527066",
+        excerpt: "Rejections are proofs that you've tried.",
+        content: `Rejections are proofs that you've tried.`,
+        signature: "Paper Tag",
+        fitsCount: 54,
+        warmthCount: 31,
+        shareCount: 17,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 171,
+        pocketNotes: [
+          { text: "Keeping this in my head for every application I send.", date: "2 days ago", author: "Cotton Pocket" }
+        ]
+      },
+      {
+        id: "writing-to-you-about-you",
+        title: "",
+        shelf: "Things I Never Wore",
+        date: "8 November 2025",
+        accent: "#7B6D65",
+        excerpt: "Strange, how writing to you turned into writing about you.",
+        content: `Strange, how writing to you turned into writing about you.`,
+        signature: "Silk Collar",
+        fitsCount: 48,
+        warmthCount: 35,
+        shareCount: 15,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 177,
+        pocketNotes: [
+          { text: "Oof. That transition happens so quietly you barely notice.", date: "6 days ago", author: "Velvet Ribbon" },
+          { text: "Felt this right in the chest.", date: "2 weeks ago", author: "Lace Hem" }
+        ]
+      },
+      {
+        id: "stop-feeling-bad-guilty",
+        title: "",
+        shelf: "Heavy Coats",
+        date: "2 November 2025",
+        accent: "#4A5568",
+        excerpt: "Stop feeling bad for everyone and everything. You're not responsible for half of the things you feel guilty about.",
+        content: `Stop feeling bad for everyone and everything. You're not responsible for half of the things you feel guilty about.`,
+        signature: "Warm Mitten",
+        fitsCount: 59,
+        warmthCount: 40,
+        shareCount: 18,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 183,
+        pocketNotes: [
+          { text: "As a chronic apologiser, I needed this framed on my wall.", date: "3 days ago", author: "Cozy Scarf" }
+        ]
+      },
+      {
+        id: "build-relationship-part-ways",
+        title: "",
+        shelf: "Messy & Unsorted",
+        date: "26 October 2025",
+        accent: "#5C5470",
+        excerpt: "Strange how it takes so much time and effort to build a relationship yet doesn't take a few seconds to just part ways and never see each other...",
+        content: `Strange how it takes so much time and effort to build a relationship yet doesn't take a few seconds to just part ways and never see each other ever again.`,
+        signature: "Buttoned Cuff",
+        fitsCount: 45,
+        warmthCount: 29,
+        shareCount: 13,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 190,
+        pocketNotes: [
+          { text: "Years of memories turning into strangers overnight is so surreal.", date: "5 days ago", author: "Denim Patch" }
+        ]
+      },
+      {
+        id: "echo-of-my-sound",
+        title: "",
+        shelf: "Things I Never Wore",
+        date: "19 October 2025",
+        accent: "#7B6D65",
+        excerpt: "And the day you'll catch the echo of my sound, which my mouth never uttered, I am yours.",
+        content: `And the day you'll catch the echo of my sound, which my mouth never uttered, I am yours.`,
+        signature: "Linen Shirt",
+        fitsCount: 37,
+        warmthCount: 33,
+        shareCount: 12,
+        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 197,
+        pocketNotes: [
+          { text: "Poetry. Pure quiet longing.", date: "1 week ago", author: "Knitted Sock" }
+        ]
       }
     ];
 
@@ -2263,6 +2814,12 @@ It's never about how you are, it's about how they make you feel you are. You can
     // Sync callbacks called by Firebase when remote notes update
     window.__seedFirestoreIfEmpty = function(saveFn) {
       SEED_POSTS.forEach(note => saveFn(note));
+    };
+
+    window.__seedMissingPosts = function(existingIds, saveFn) {
+      SEED_POSTS.forEach(note => {
+        if (!existingIds.has(note.id)) saveFn(note);
+      });
     };
 
     window.__syncRemotePosts = function(remotePosts) {

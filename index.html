@@ -404,6 +404,11 @@
       .card { padding: 20px 18px 16px; }
       .modal-card { padding: 22px; }
     }
+    .admin-overlay .container{padding-bottom:40px}
+    .admin-stats-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+    .admin-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:24px}
+    .almirah-shelf.selected{border-color:var(--knob);box-shadow:0 0 0 2px var(--knob)}
+    .card.admin-card{cursor:default}
   </style>
 </head>
 <body>
@@ -500,28 +505,34 @@
       </div>
 
       <div id="adminContent" style="display:none;">
-        <div class="admin-header">
-          <div>
-            <div class="admin-title">wordrobe admin</div>
-            <div style="font-size:0.82rem; color:var(--muted);" id="adminStatusLine">Live analytics & moderation</div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="danger-btn" onclick="adminDeleteAllNotes()">Delete ALL notes</button>
-            <button type="button" class="danger-btn" onclick="resetAnalyticsStats()">Reset stats</button>
+        <div class="container">
+          <header>
+            <div class="brand" onclick="adminFilter(null)"></div>
+            <div class="theme-btns">
+              <button class="theme-btn" data-t="cream" style="background:#FAF8F5" onclick="setTheme('cream')" title="Warm Paper"></button>
+              <button class="theme-btn" data-t="white" style="background:#FFFFFF" onclick="setTheme('white')" title="Pure White"></button>
+              <button class="theme-btn" data-t="dark" style="background:#141517" onclick="setTheme('dark')" title="Midnight Calm"></button>
+            </div>
+          </header>
+          <section class="hero">
+            <h1 class="hook-title">Your wordrobe, behind the doors.</h1>
+            <p class="tagline">Live numbers and every note. Open a drawer to see only what's inside it.</p>
+          </section>
+          <div class="admin-actions">
             <button type="button" class="btn btn-secondary" onclick="closeAdminDashboard()">Exit admin</button>
+            <button type="button" class="danger-btn" onclick="adminStartFresh()">Start fresh with new notes</button>
+            <button type="button" class="danger-btn" onclick="adminDeleteAllNotes()">Delete all notes</button>
+            <button type="button" class="danger-btn" onclick="resetAnalyticsStats()">Reset stats</button>
           </div>
-        </div>
-
-        <div class="admin-stats-grid" id="adminStatsGrid"></div>
-
-        <div class="admin-section">
-          <h3>Shelf screen time</h3>
-          <div class="admin-list" id="adminShelfStats"></div>
-        </div>
-
-        <div class="admin-section">
-          <h3>All notes & pocket notes</h3>
-          <div class="admin-list" id="adminNotesList"></div>
+          <div class="admin-stats-grid" id="adminStatsGrid"></div>
+          <div class="almirah-wrapper">
+            <div class="almirah-crown"></div>
+            <div class="almirah-body" id="adminShelfStats"></div>
+            <div class="almirah-feet"><div class="foot"></div><div class="foot"></div></div>
+          </div>
+          <div class="shelf-view-header"><h2 class="current-shelf-heading" id="adminHeading">All notes</h2>
+            <button type="button" class="back-almirah-btn" onclick="adminFilter(null)">Show all</button></div>
+          <div class="post-list" id="adminNotesList"></div>
         </div>
       </div>
     </div>
@@ -698,8 +709,19 @@
         }
       },
       async deletePocketNote(postId, updatedPocketNotes) {
-        if (!auth.currentUser) return;
-        await updateDoc(doc(NOTES_COLLECTION, String(postId)), { pocketNotes: updatedPocketNotes }).catch(() => {});
+        if (!auth.currentUser) return { ok: false, error: 'Not signed in yet' };
+        try { await updateDoc(doc(NOTES_COLLECTION, String(postId)), { pocketNotes: updatedPocketNotes }); return { ok: true }; }
+        catch (err) { return { ok: false, error: err.message }; }
+      },
+      async replaceAll(notes) {
+        if (!auth.currentUser) return { ok: false, error: 'Not signed in yet' };
+        try {
+          const old = await getDocs(NOTES_COLLECTION);
+          await Promise.all(notes.map(n => setDoc(doc(NOTES_COLLECTION, n.id), n)));
+          const keep = new Set(notes.map(n => n.id));
+          await Promise.all(old.docs.filter(d => !keep.has(d.id)).map(d => deleteDoc(d.ref)));
+          return { ok: true };
+        } catch (err) { return { ok: false, error: err.message }; }
       },
       async toggleReaction(postId, type, isNowActive) {
         if (!auth.currentUser) return;
@@ -742,15 +764,15 @@
             localStorage.setItem(readKey, JSON.stringify(list));
           }
         } catch (e) {}
-        const payload = { [`postReads.${postId}`]: increment(1) };
-        if (isFirst) payload[`postUniqueReaders.${postId}`] = increment(1);
+        const payload = { postReads: { [postId]: increment(1) } };
+        if (isFirst) payload.postUniqueReaders = { [postId]: increment(1) };
         await setDoc(ANALYTICS_DOC, payload, { merge: true }).catch(() => {});
       },
       async recordScreenTime(shelfId, postId, seconds) {
         if (!auth.currentUser || seconds <= 0 || isAdminDevice()) return;
         const payload = { lastVisitorAt: Date.now() };
-        if (shelfId) payload[`shelfTime.${shelfId}`] = increment(seconds);
-        if (postId) payload[`postTime.${postId}`] = increment(seconds);
+        if (shelfId) payload.shelfTime = { [shelfId]: increment(seconds) };
+        if (postId) payload.postTime = { [postId]: increment(seconds) };
         await setDoc(ANALYTICS_DOC, payload, { merge: true }).catch(() => {});
       },
       async resetStats() {
@@ -986,9 +1008,12 @@
     }
 
     // Sync from Firebase (always source of truth)
+    let synced = false, pendingHash = false;
     window.__syncRemotePosts = function(remotePosts) {
+      synced = true;
       posts = remotePosts;
       savePosts();
+      if (pendingHash) { pendingHash = false; handleHashRoute(); }
       if (activeShelf) renderPosts();
       if (currentPostId) {
         const updated = posts.find(p => p.id === currentPostId);
@@ -1100,7 +1125,7 @@
             <div class="card-accent-bar" style="background:${post.accent || '#69555E'}"></div>
             <div class="meta">
               <span>${escapeHTML(getShelfDisplayName(post.shelf))}</span>
-              <span class="meta-date">${escapeHTML(post.date || '')}</span>
+              <span class="meta-date">${escapeHTML(when(post))}</span>
             </div>
             ${post.title ? `<h2>${escapeHTML(post.title)}</h2>` : ''}
             <p>${escapeHTML(post.excerpt || post.content)}</p>
@@ -1132,7 +1157,7 @@
       if (!post) return;
       currentPostId = id;
       if (window.__wordrobeDB && window.__firebaseReady) window.__wordrobeDB.recordPostRead(id);
-      document.getElementById('readerMeta').innerHTML = `<span>${escapeHTML(getShelfDisplayName(post.shelf))}</span><span class="meta-date">${escapeHTML(post.date || '')}</span>`;
+      document.getElementById('readerMeta').innerHTML = `<span>${escapeHTML(getShelfDisplayName(post.shelf))}</span><span class="meta-date">${escapeHTML(when(post))}</span>`;
       document.getElementById('readerTitle').textContent = post.title || 'Unlabelled note';
       document.getElementById('readerBody').innerHTML = String(post.content || '').split(/\n+/).map(p => `<p>${escapeHTML(p)}</p>`).join('');
       document.getElementById('readerSig').textContent = post.signature || 'wordrobe';
@@ -1163,7 +1188,7 @@
       list.innerHTML = notes.map((n, idx) => `
         <div class="pocket-note">
           <div>${escapeHTML(n.text)}</div>
-          <div class="pocket-note-meta"><strong>${escapeHTML(n.author || CUTE_NAMES[idx % CUTE_NAMES.length])}</strong> · ${escapeHTML(n.date || 'Just now')}</div>
+          <div class="pocket-note-meta"><strong>${escapeHTML(n.author || CUTE_NAMES[idx % CUTE_NAMES.length])}</strong> · ${escapeHTML(when(n) || 'Just now')}</div>
         </div>`).join('');
     }
 
@@ -1176,7 +1201,7 @@
       const post = posts.find(p => p.id === currentPostId);
       if (!post) return;
       if (!post.pocketNotes) post.pocketNotes = [];
-      const pocketObj = { text, author: getMyCuteName(), date: 'Just now' };
+      const pocketObj = { text, author: getMyCuteName(), date: '', createdAt: Date.now() };
       post.pocketNotes.push(pocketObj);
       input.value = ''; savePosts(); renderPocketNotes(post); if (activeShelf) renderPosts();
       playFoldAndTuckSound();
@@ -1213,7 +1238,7 @@
       const shelfMeta = SHELVES.find(s => s.id === shelf) || SHELVES[0];
       const newPost = {
         id: 'note-' + Date.now(),
-        title, shelf, date: 'Just now', accent: shelfMeta.accent,
+        title, shelf, date: '', createdAt: Date.now(), accent: shelfMeta.accent,
         excerpt: content.length > 140 ? content.slice(0, 140).trim() + '...' : content,
         content, signature: getMyCuteName(), fitsCount: 0, warmthCount: 0, shareCount: 0, pocketNotes: []
       };
@@ -1336,58 +1361,93 @@
       showToast('Admin dashboard unlocked.');
     }
 
+    let adminShelf = null;
+    function adminFilter(id) { adminShelf = id; renderAdminDashboard(); }
+    const sum = o => Object.values(o || {}).reduce((x, y) => x + (Number(y) || 0), 0);
+    const when = p => p.createdAt ? formatTimeAgo(p.createdAt) : (p.date || '');
+
     function renderAdminDashboard() {
-      const a = window.__analytics || { uniqueVisitors: 0, totalVisits: 0, lastVisitorAt: 0, shelfTime: {}, postReads: {}, postUniqueReaders: {}, postTime: {} };
-      const totalPocketNotes = posts.reduce((acc, p) => acc + ((p.pocketNotes || []).length), 0);
+      const a = window.__analytics || {};
+      const brand = document.querySelector('#adminContent .brand');
+      if (!brand.innerHTML) brand.innerHTML = document.querySelector('header .brand').innerHTML;
+      const reads = sum(a.postReads), time = sum(a.postTime);
+      const stats = [
+        ['Unique visitors', a.uniqueVisitors || 0], ['Total visits', a.totalVisits || 0],
+        ['Total reads', reads], ['Unique readers', sum(a.postUniqueReaders)],
+        ['Total read time', formatDuration(time)], ['Average per read', formatDuration(reads ? time / reads : 0)],
+        ['Notes', posts.length], ['Pocket notes', posts.reduce((n, p) => n + (p.pocketNotes || []).length, 0)],
+        ['Last visitor', formatTimeAgo(a.lastVisitorAt)]
+      ];
+      document.getElementById('adminStatsGrid').innerHTML = stats.map(([l, v]) =>
+        `<div class="stat-card"><div class="stat-label">${l}</div><div class="stat-value">${v}</div></div>`).join('');
 
-      document.getElementById('adminStatsGrid').innerHTML = `
-        <div class="stat-card"><div class="stat-label">Total notes</div><div class="stat-value">${posts.length}</div><div class="stat-sub">Live in Firebase</div></div>
-        <div class="stat-card"><div class="stat-label">Pocket notes</div><div class="stat-value">${totalPocketNotes}</div><div class="stat-sub">Across all drawers</div></div>
-        <div class="stat-card"><div class="stat-label">Unique visitors</div><div class="stat-value">${a.uniqueVisitors || 0}</div><div class="stat-sub">${a.totalVisits || 0} total visits</div></div>
-        <div class="stat-card"><div class="stat-label">Last visitor</div><div class="stat-value" style="font-size:1.15rem;">${formatTimeAgo(a.lastVisitorAt)}</div><div class="stat-sub">Excluding your device</div></div>
-      `;
+      document.getElementById('adminShelfStats').innerHTML = SHELVES.map((s, i) => `
+        <button type="button" class="almirah-shelf ${adminShelf === s.id ? 'selected' : ''}" onclick="adminFilter(SHELVES[${i}].id)">
+          <span class="shelf-label-text">${s.name}</span>
+          <span class="meta-date">${posts.filter(p => matchesShelf(p.shelf, s.id)).length} notes, ${formatDuration((a.shelfTime || {})[s.id])} spent</span>
+          <span class="drawer-knob"></span>
+        </button>`).join('');
 
-      document.getElementById('adminShelfStats').innerHTML = SHELVES.map(s => {
-        const count = posts.filter(p => matchesShelf(p.shelf, s.id)).length;
-        const sec = (a.shelfTime && a.shelfTime[s.id]) || 0;
-        return `
-          <div class="admin-row">
-            <div class="admin-row-main">
-              <div class="admin-row-title">${escapeHTML(s.name)}</div>
-              <div class="admin-row-meta">${count} notes · ${formatDuration(sec)} screen time</div>
-            </div>
-          </div>`;
-      }).join('');
+      document.getElementById('adminHeading').textContent = adminShelf || 'All notes';
+      const list = posts.filter(p => !adminShelf || matchesShelf(p.shelf, adminShelf));
+      document.getElementById('adminNotesList').innerHTML = list.length ? list.map(p => `
+        <article class="card admin-card">
+          <div class="card-accent-bar" style="background:${escapeHTML(p.accent || '#69555E')}"></div>
+          <div class="meta"><span>${escapeHTML(getShelfDisplayName(p.shelf))}</span><span class="meta-date">${escapeHTML(when(p))}</span></div>
+          ${p.title ? `<h2>${escapeHTML(p.title)}</h2>` : ''}
+          <p>${escapeHTML(p.content || '')}</p>
+          ${(p.pocketNotes || []).map((n, i) => `
+            <div class="admin-pocket-item"><span><strong>${escapeHTML(n.author || 'Anonymous')}:</strong> ${escapeHTML(n.text)}</span>
+              <button type="button" class="danger-btn" onclick="adminDeletePocketNote('${escapeHTML(p.id)}', ${i})">Delete</button></div>`).join('')}
+          <div class="card-footer">
+            <span class="meta-date">${(a.postReads || {})[p.id] || 0} reads, ${(a.postUniqueReaders || {})[p.id] || 0} readers, ${formatDuration((a.postTime || {})[p.id])} read time<br>
+              Fits ${p.fitsCount || 0}, warmth ${p.warmthCount || 0}, passed along ${p.shareCount || 0}</span>
+            <button type="button" class="danger-btn" onclick="adminDeleteNote('${escapeHTML(p.id)}')">Delete note</button>
+          </div>
+        </article>`).join('') : `<div class="empty-state"><p>No notes here.</p></div>`;
+    }
 
-      const listEl = document.getElementById('adminNotesList');
-      if (posts.length === 0) {
-        listEl.innerHTML = `<div class="empty-state"><p>All drawers are completely empty.</p></div>`;
-        return;
-      }
+    // [drawer index, hours ago, title, note, signature, pocket notes]
+    const SEED = [
+      [0,3,'The good mango','Cut into the last mango expecting nothing and it was perfect. I stood at the counter and ate all of it. Telling no one except you.','Linen Shirt',['This is the best news I have read today.']],
+      [0,29,'','I said "you too" when the waiter told me to enjoy my food. It has been six hours. I am still thinking about it.','Knitted Sock',['I once said it to a dentist.','He will not remember. You will, forever, sorry.']],
+      [0,140,'Bus window','Got the window seat, the right song came on, and nobody called. Twenty minutes of being completely fine.','Felt Hat',[]],
+      [1,11,'For a slow day','You do not have to earn your rest. The laundry will still be there, and it has no feelings about waiting.','Wool Sweater',['Needed this. Closing my laptop now.']],
+      [1,76,'What my nani says','Eat first, then decide if your life is ruined. So far she has been right every time.','Cotton Pocket',['Stealing this.']],
+      [1,260,'','Being new at something is supposed to feel clumsy. It is not a sign you should stop.','Paper Tag',[]],
+      [2,19,'The "I\'m fine" voice','I have got so good at sounding okay that people bring me their problems on my worst days. I do want to help. I also wish someone would ask twice.','Velvet Ribbon',['Asking twice, from here. How are you really?','Same voice. You are not the only one.']],
+      [2,98,'Empty chair','First festival at home without him. Everyone talked a little too loudly so nobody would have to notice.','Silk Collar',['We did that too. Thinking of your family.']],
+      [2,310,'','Some weeks I am not sad exactly, just very tired of being the one who holds it together.','Cashmere Fold',[]],
+      [3,7,'Draft, never sent','I was not busy that weekend. I was hurt that you only asked after everyone else had said no.','Denim Patch',[]],
+      [3,55,'To my old best friend','I saw something that only you would find funny. I had the chat open for ten minutes. I hope you are doing really well.','Lace Hem',['Send it. Or don\'t. But I hope you both laugh again.']],
+      [3,190,'Dad','I never said thank you for the 6 a.m. drops to tuition. You pretended you were awake anyway. I knew.','Warm Mitten',['You can still tell him.']],
+      [4,34,'Replying at once','I no longer answer every message the second it arrives. Nothing has caught fire.','Flannel Sleeve',[]],
+      [4,122,'The five year plan','I made it at nineteen. She meant well, but she had never paid rent. I am letting her off the hook.','Buttoned Cuff',['Mine wanted to be married by 24. Bless her.']],
+      [4,405,'','I used to laugh at jokes that were about me so it would not be awkward. It can be awkward now.','Soft Cardigan',[]],
+      [5,2,'2 a.m. question','Do I actually want this, or did I just say it so many times that changing my mind feels rude?','Cozy Scarf',['Oh. I was not ready for this one.']],
+      [5,66,'','Happy for my friend and jealous of my friend, both at full volume. I do not know where to put that.','Silk Collar',['Both can be true. Feeling one does not cancel the other.']],
+      [5,230,'No conclusion','I miss a city I could not wait to leave. I would not go back. I just miss it.','Linen Shirt',[]]
+    ];
 
-      listEl.innerHTML = posts.map(post => {
-        const pNotes = post.pocketNotes || [];
-        const reads = (a.postReads && a.postReads[post.id]) || 0;
-        return `
-          <div class="admin-row">
-            <div class="admin-row-main">
-              <div class="admin-row-title">${escapeHTML(post.title || 'Unlabelled note')}</div>
-              <div class="admin-row-meta">${escapeHTML(getShelfDisplayName(post.shelf))} · ${escapeHTML(post.signature || 'Anonymous')} · ${escapeHTML(post.date || '')} · ${reads} reads</div>
-              <div style="font-size:0.88rem; color:var(--muted); margin-top:6px;">${escapeHTML(String(post.content || '').slice(0, 140))}</div>
-              ${pNotes.map((pn, idx) => `
-                <div class="admin-pocket-item">
-                  <span><strong>${escapeHTML(pn.author || 'Anonymous')}:</strong> ${escapeHTML(pn.text)}</span>
-                  <button type="button" class="danger-btn" onclick="adminDeletePocketNote('${escapeHTML(post.id)}', ${idx})">Delete</button>
-                </div>
-              `).join('')}
-            </div>
-            <button type="button" class="danger-btn" onclick="adminDeleteNote('${escapeHTML(post.id)}')">Delete note</button>
-          </div>`;
-      }).join('');
+    async function adminStartFresh() {
+      if (!confirm('This permanently deletes EVERY current note, including ones visitors wrote, and adds the new set. Continue?')) return;
+      const now = Date.now(), H = 3600000;
+      const notes = SEED.map(([d, h, title, content, signature, pn], i) => {
+        const createdAt = now - h * H - Math.floor(Math.random() * H);
+        return {
+          id: 'seed-' + (i + 1), title, shelf: SHELVES[d].id, accent: SHELVES[d].accent, content,
+          excerpt: content.length > 140 ? content.slice(0, 140).trim() + '...' : content,
+          signature, createdAt, date: '', fitsCount: 0, warmthCount: 0, shareCount: 0,
+          pocketNotes: pn.map((text, j) => ({ text, author: CUTE_NAMES[(i + j * 5 + 3) % CUTE_NAMES.length],
+            createdAt: createdAt + Math.floor((now - createdAt) * (j + 1) / 3), date: '' }))
+        };
+      });
+      const res = window.__wordrobeDB ? await window.__wordrobeDB.replaceAll(notes) : null;
+      showToast(res && res.ok ? 'Fresh notes are in.' : 'Failed: ' + (res ? res.error : 'Firebase not ready'));
     }
 
     async function adminDeleteNote(postId) {
-      if (!postId) return;
+      if (!postId || !confirm('Delete this note permanently?')) return;
       const res = await window.__wordrobeDB.deleteNote(postId);
       if (res && res.ok) {
         posts = posts.filter(p => p.id !== postId);
@@ -1401,6 +1461,7 @@
     }
 
     async function adminDeleteAllNotes() {
+      if (!confirm('Delete every note permanently?')) return;
       const res = await window.__wordrobeDB.deleteAllNotes();
       if (res && res.ok) {
         posts = [];
@@ -1413,17 +1474,18 @@
       }
     }
 
-    function adminDeletePocketNote(postId, idx) {
+    async function adminDeletePocketNote(postId, idx) {
       const post = posts.find(p => p.id === postId);
-      if (!post || !Array.isArray(post.pocketNotes)) return;
-      post.pocketNotes.splice(idx, 1);
-      savePosts();
-      if (window.__wordrobeDB && window.__firebaseReady) window.__wordrobeDB.deletePocketNote(postId, post.pocketNotes);
-      renderAdminDashboard();
+      if (!post || !confirm('Delete this pocket note?')) return;
+      const next = (post.pocketNotes || []).filter((_, i) => i !== idx);
+      const res = await window.__wordrobeDB.deletePocketNote(postId, next);
+      if (!res || !res.ok) { showToast('Delete failed: ' + (res ? res.error : 'Firebase not ready')); return; }
+      post.pocketNotes = next; savePosts(); renderAdminDashboard();
       showToast('Pocket note deleted.');
     }
 
     function resetAnalyticsStats() {
+      if (!confirm('Reset all visitor and read stats to zero?')) return;
       if (window.__wordrobeDB && window.__firebaseReady) window.__wordrobeDB.resetStats();
       window.__analytics = { uniqueVisitors: 0, totalVisits: 0, lastVisitorAt: 0, shelfTime: {}, postTime: {}, postReads: {}, postUniqueReaders: {} };
       renderAdminDashboard();
@@ -1438,17 +1500,22 @@
 
     // Screen time tracker
     setInterval(() => {
-      if (document.hidden || adminUnlocked) return;
+      if (document.hidden || document.getElementById('adminOverlay').classList.contains('open')) return;
       if ((activeShelf || currentPostId) && window.__wordrobeDB && window.__firebaseReady) {
-        window.__wordrobeDB.recordScreenTime(activeShelf, currentPostId, 10);
+        window.__wordrobeDB.recordScreenTime(activeShelf, currentPostId, 5);
       }
-    }, 10000);
+    }, 5000);
 
     // Hash routing
     function handleHashRoute() {
       const h = window.location.hash || '';
       if (h === '#admin') { openAdminDashboard(); return; }
       document.getElementById('adminOverlay').classList.remove('open');
+      document.body.style.overflow = currentPostId ? 'hidden' : '';
+      if (currentPostId && h !== '#' + currentPostId) {
+        document.getElementById('reader').classList.remove('open');
+        document.body.style.overflow = ''; currentPostId = null;
+      }
       if (h.startsWith('#shelf:')) {
         const raw = decodeURIComponent(h.slice('#shelf:'.length));
         const normalized = raw === 'What Fits Right Now' ? 'Regular Wear' : raw;
@@ -1457,7 +1524,8 @@
       }
       if (h && h !== '#') {
         const found = posts.find(p => p.id === h.slice(1));
-        if (found) { openReader(found.id); return; }
+        if (found) { if (currentPostId !== found.id) openReader(found.id); return; }
+        if (!synced) { pendingHash = true; return; }
       }
       showAlmirah();
     }
@@ -1469,6 +1537,7 @@
       const chosen = valid.includes(theme) ? theme : 'white';
       document.documentElement.setAttribute('data-theme', chosen);
       valid.forEach(t => { const b = document.getElementById('btn-' + t); if (b) b.classList.toggle('active-theme', t === chosen); });
+      document.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('active-theme', b.dataset.t === chosen));
       try { localStorage.setItem(STORAGE_KEY_THEME, chosen); } catch (e) {}
     }
 

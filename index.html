@@ -494,9 +494,10 @@
     <div class="admin-container">
       <div class="admin-gate" id="adminGate">
         <h2>wordrobe admin</h2>
-        <p>Enter your passcode to view live stats and manage or delete notes.</p>
+        <p>Log in to view live stats and manage or delete notes.</p>
         <form onsubmit="unlockAdmin(event)">
-          <input id="adminPassInput" type="password" class="form-input" placeholder="Admin passcode" style="margin-bottom:12px;" required />
+          <input id="adminEmailInput" type="email" class="form-input" placeholder="Admin email" autocomplete="username" style="margin-bottom:12px;" required />
+          <input id="adminPassInput" autocomplete="current-password" type="password" class="form-input" placeholder="Password" style="margin-bottom:12px;" required />
           <div style="display:flex; gap:8px; justify-content:center;">
             <button type="button" class="btn btn-secondary" onclick="closeAdminDashboard()">Back</button>
             <button type="submit" class="btn btn-primary">Enter</button>
@@ -588,11 +589,11 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="noteTitle">Title (optional)</label>
-          <input id="noteTitle" type="text" class="form-input" placeholder="A few words to fold it under..." />
+          <input maxlength="150" id="noteTitle" type="text" class="form-input" placeholder="A few words to fold it under..." />
         </div>
         <div class="form-group">
           <label class="form-label" for="noteContent">Your note</label>
-          <textarea id="noteContent" class="form-textarea" placeholder="Leave what you're carrying here..." required></textarea>
+          <textarea maxlength="5000" id="noteContent" class="form-textarea" placeholder="Leave what you're carrying here..." required></textarea>
         </div>
         <div class="modal-footer">
           <span class="privacy-note">Anonymous · kept gentle</span>
@@ -652,7 +653,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, getDocs,
       onSnapshot, increment, arrayUnion
@@ -680,9 +681,11 @@
     }
 
     window.__wordrobeDB = {
+      async adminLogin(email, password) { await signInWithEmailAndPassword(auth, email, password); },
+      async adminLogout() { if (auth.currentUser && !auth.currentUser.isAnonymous) await signOut(auth); },
       async addNote(note) {
         if (!auth.currentUser) return false;
-        await setDoc(doc(NOTES_COLLECTION, note.id), { ...note, createdAt: Date.now() });
+        await setDoc(doc(NOTES_COLLECTION, note.id), { ...note, createdAt: Date.now(), ownerUid: auth.currentUser.uid });
         return true;
       },
       async deleteNote(postId) {
@@ -784,36 +787,28 @@
       }
     };
 
-    signInAnonymously(auth).then(() => {
+    let started = false, stopStats = null;
+    onAuthStateChanged(auth, (user) => {
+      if (!user) { signInAnonymously(auth).catch(err => console.warn(err.message)); return; }
       window.__firebaseReady = true;
-      window.__wordrobeDB.recordVisit();
-
-      onSnapshot(ANALYTICS_DOC, (snap) => {
-        if (snap.exists()) {
-          window.__analytics = {
-            uniqueVisitors: 0, totalVisits: 0, lastVisitorAt: 0,
-            shelfTime: {}, postTime: {}, postReads: {}, postUniqueReaders: {},
-            ...snap.data()
-          };
-          if (typeof window.__renderAdminIfOpen === 'function') window.__renderAdminIfOpen();
-        }
-      });
-
+      const isAdmin = !user.isAnonymous;
+      window.__setAdmin(isAdmin);
+      if (stopStats) { stopStats(); stopStats = null; }
+      if (isAdmin) {
+        stopStats = onSnapshot(ANALYTICS_DOC, (snap) => {
+          window.__analytics = snap.data() || {};
+          window.__renderAdminIfOpen();
+        }, (err) => window.__adminDenied(err.message));
+      }
+      if (started) return;
+      started = true;
+      if (!isAdmin) window.__wordrobeDB.recordVisit();
       onSnapshot(NOTES_COLLECTION, (snapshot) => {
-        const remoteNotes = [];
-        snapshot.forEach((d) => {
-          remoteNotes.push({ ...d.data(), id: d.id });
-        });
-        remoteNotes.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        if (typeof window.__syncRemotePosts === 'function') {
-          window.__syncRemotePosts(remoteNotes);
-        }
-        if (typeof window.__renderAdminIfOpen === 'function') window.__renderAdminIfOpen();
-      }, (err) => {
-        console.warn('wordrobe sync error:', err.message);
-      });
-    }).catch((err) => {
-      console.warn('Anonymous auth skipped:', err.message);
+        const notes = snapshot.docs.map(d => ({ ...d.data(), id: d.id }));
+        notes.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        window.__syncRemotePosts(notes);
+        window.__renderAdminIfOpen();
+      }, (err) => console.warn('wordrobe sync error:', err.message));
     });
   </script>
 
@@ -847,7 +842,6 @@
     const STORAGE_KEY_REACTIONS = 'wordrobe_reactions_v1';
     const STORAGE_KEY_THEME = 'wordrobe_theme_v1';
     const STORAGE_KEY_MY_NOTES = 'wordrobe_my_notes_v1';
-    const ADMIN_PASSCODE = 'wordrobe7171';
 
     let posts = [];
     let userReactions = {};
@@ -1122,7 +1116,7 @@
         const noteCount = (post.pocketNotes || []).length;
         return `
           <article class="card" onclick="openReader('${escapeHTML(post.id)}')">
-            <div class="card-accent-bar" style="background:${post.accent || '#69555E'}"></div>
+            <div class="card-accent-bar" style="background:${escapeHTML(post.accent || '#69555E')}"></div>
             <div class="meta">
               <span>${escapeHTML(getShelfDisplayName(post.shelf))}</span>
               <span class="meta-date">${escapeHTML(when(post))}</span>
@@ -1343,27 +1337,35 @@
     }
 
     function closeAdminDashboard() {
+      if (window.__wordrobeDB) window.__wordrobeDB.adminLogout();
       document.getElementById('adminOverlay').classList.remove('open');
       document.body.style.overflow = '';
       try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
     }
 
-    function unlockAdmin(event) {
+    async function unlockAdmin(event) {
       event.preventDefault();
-      const val = document.getElementById('adminPassInput').value.trim();
-      if (val !== ADMIN_PASSCODE) { showToast('Incorrect passcode.'); return; }
-      adminUnlocked = true;
-      try { localStorage.setItem('wordrobe_is_admin', 'true'); } catch (e) {}
-      document.getElementById('adminPassInput').value = '';
-      document.getElementById('adminGate').style.display = 'none';
-      document.getElementById('adminContent').style.display = 'block';
-      renderAdminDashboard();
-      showToast('Admin dashboard unlocked.');
+      const pass = document.getElementById('adminPassInput');
+      if (!window.__wordrobeDB) { showToast('Still connecting, try again.'); return; }
+      try {
+        await window.__wordrobeDB.adminLogin(document.getElementById('adminEmailInput').value.trim(), pass.value);
+        pass.value = '';
+      } catch (e) { showToast('Login failed. Check email and password.'); }
     }
+
+    window.__setAdmin = function(isAdmin) {
+      adminUnlocked = isAdmin;
+      if (isAdmin) { try { localStorage.setItem('wordrobe_is_admin', 'true'); } catch (e) {} }
+      if (document.getElementById('adminOverlay').classList.contains('open')) openAdminDashboard();
+    };
+    window.__adminDenied = async function() {
+      showToast('This account is not the admin.');
+      await window.__wordrobeDB.adminLogout();
+    };
 
     let adminShelf = null;
     function adminFilter(id) { adminShelf = id; renderAdminDashboard(); }
-    const sum = o => Object.values(o || {}).reduce((x, y) => x + (Number(y) || 0), 0);
+    const sum = o => Object.values(o || {}).reduce((x, y) => x + (Number(y) || 0), 0), num = v => Number(v) || 0;
     const when = p => p.createdAt ? formatTimeAgo(p.createdAt) : (p.date || '');
 
     function renderAdminDashboard() {
@@ -1372,7 +1374,7 @@
       if (!brand.innerHTML) brand.innerHTML = document.querySelector('header .brand').innerHTML;
       const reads = sum(a.postReads), time = sum(a.postTime);
       const stats = [
-        ['Unique visitors', a.uniqueVisitors || 0], ['Total visits', a.totalVisits || 0],
+        ['Unique visitors', num(a.uniqueVisitors)], ['Total visits', num(a.totalVisits)],
         ['Total reads', reads], ['Unique readers', sum(a.postUniqueReaders)],
         ['Total read time', formatDuration(time)], ['Average per read', formatDuration(reads ? time / reads : 0)],
         ['Notes', posts.length], ['Pocket notes', posts.reduce((n, p) => n + (p.pocketNotes || []).length, 0)],
@@ -1400,7 +1402,7 @@
             <div class="admin-pocket-item"><span><strong>${escapeHTML(n.author || 'Anonymous')}:</strong> ${escapeHTML(n.text)}</span>
               <button type="button" class="danger-btn" onclick="adminDeletePocketNote('${escapeHTML(p.id)}', ${i})">Delete</button></div>`).join('')}
           <div class="card-footer">
-            <span class="meta-date">${(a.postReads || {})[p.id] || 0} reads, ${(a.postUniqueReaders || {})[p.id] || 0} readers, ${formatDuration((a.postTime || {})[p.id])} read time<br>
+            <span class="meta-date">${num((a.postReads || {})[p.id])} reads, ${num((a.postUniqueReaders || {})[p.id])} readers, ${formatDuration((a.postTime || {})[p.id])} read time<br>
               Fits ${p.fitsCount || 0}, warmth ${p.warmthCount || 0}, passed along ${p.shareCount || 0}</span>
             <button type="button" class="danger-btn" onclick="adminDeleteNote('${escapeHTML(p.id)}')">Delete note</button>
           </div>

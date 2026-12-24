@@ -1671,7 +1671,7 @@
         const remoteNotes = [];
         const existingIds = new Set();
         snapshot.forEach((d) => {
-          remoteNotes.push(d.data());
+          remoteNotes.push({ ...d.data(), id: d.id });
           existingIds.add(d.id);
         });
         remoteNotes.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));

@@ -1554,9 +1554,13 @@
         return true;
       },
       async deleteNote(postId) {
-        if (!auth.currentUser) return false;
+        if (!auth.currentUser) {
+          console.warn('deleteNote called before auth ready');
+          return false;
+        }
         try {
-          await deleteDoc(doc(NOTES_COLLECTION, postId));
+          console.log('Deleting note from Firestore:', postId);
+          await deleteDoc(doc(NOTES_COLLECTION, String(postId)));
           return true;
         } catch (err) {
           console.error('deleteNote error:', err);
@@ -1804,211 +1808,7 @@
       if (el) el.textContent = getPromptForShelf(shelfId);
     }
 
-    const SEED_POSTS = [
-      {
-        id: "seed-rw-small-morning-win",
-        title: "Made my bed before checking my phone",
-        shelf: "Regular Wear",
-        date: "2 days ago",
-        accent: "#527066",
-        excerpt: "It sounds ridiculous, but folding the blanket and opening the window before scrolling changed the whole pace of my morning.",
-        content: `It sounds ridiculous, but folding the blanket and opening the window before scrolling changed the whole pace of my morning. Not everything has to be a huge breakthrough to count as taking care of yourself.`,
-        signature: "Cotton Pocket",
-        fitsCount: 28,
-        warmthCount: 15,
-        shareCount: 6,
-        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 2,
-        pocketNotes: [
-          { text: "Trying this tomorrow morning—my phone usually steals the first hour.", date: "1 day ago", author: "Linen Shirt" }
-        ]
-      },
-      {
-        id: "seed-rw-quiet-coffee",
-        title: "Warm tea & no urgent notifications",
-        shelf: "Regular Wear",
-        date: "5 days ago",
-        accent: "#527066",
-        excerpt: "Sometimes a good day is just warm tea, no urgent notifications, and finally replying to that one message you've been putting off.",
-        content: `Sometimes a good day is just warm tea, no urgent notifications, and finally replying to that one message you've been putting off.`,
-        signature: "Paper Tag",
-        fitsCount: 34,
-        warmthCount: 19,
-        shareCount: 8,
-        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 5,
-        pocketNotes: [
-          { text: "Honestly the most underrated kind of day.", date: "3 days ago", author: "Denim Patch" }
-        ]
-      },
-      {
-        id: "seed-ws-soft-with-yourself",
-        title: "Be gentle with the version of you that is still learning",
-        shelf: "Worn Soft",
-        date: "1 week ago",
-        accent: "#69555E",
-        excerpt: "You wouldn't scold a friend for not knowing how to carry something heavy on the first try. Give yourself that same patience.",
-        content: `You wouldn't scold a friend for not knowing how to carry something heavy on the first try. Give yourself that same patience. You are allowed to grow slowly and still be proud of how far you've walked.`,
-        signature: "Soft Cardigan",
-        fitsCount: 46,
-        warmthCount: 31,
-        shareCount: 14,
-        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 7,
-        pocketNotes: [
-          { text: "Needed to read this tonight. Thank you for leaving it here.", date: "4 days ago", author: "Velvet Ribbon" },
-          { text: "Keeping this folded in my head for rough days.", date: "2 days ago", author: "Cashmere Fold" }
-        ]
-      },
-      {
-        id: "seed-ws-right-people",
-        title: "Space to be yourself",
-        shelf: "Worn Soft",
-        date: "11 days ago",
-        accent: "#69555E",
-        excerpt: "The right people won't make you feel like you have to shrink just to fit comfortably in the room.",
-        content: `The right people won't make you feel like you have to shrink just to fit comfortably in the room.`,
-        signature: "Cozy Scarf",
-        fitsCount: 52,
-        warmthCount: 29,
-        shareCount: 12,
-        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 11,
-        pocketNotes: [
-          { text: "Once you feel that kind of ease, you can't go back.", date: "6 days ago", author: "Wool Sweater" }
-        ]
-      },
-      {
-        id: "seed-hc-smiling-through-it",
-        title: "Tired of being the strong one",
-        shelf: "Heavy Coats",
-        date: "3 days ago",
-        accent: "#4A5568",
-        excerpt: "Everyone comes to me when things fall apart, and I'm glad they trust me—I just wish someone noticed when I'm quietly wearing down too.",
-        content: `Everyone comes to me when things fall apart, and I'm glad they trust me—I just wish someone noticed when I'm quietly wearing down too. It gets lonely pretending the coat isn't heavy.`,
-        signature: "Warm Mitten",
-        fitsCount: 39,
-        warmthCount: 27,
-        shareCount: 9,
-        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 3,
-        pocketNotes: [
-          { text: "You deserve a soft place to land too. Sending you so much warmth.", date: "2 days ago", author: "Soft Cardigan" }
-        ]
-      },
-      {
-        id: "seed-hc-grief-in-waves",
-        title: "Healing comes in waves",
-        shelf: "Heavy Coats",
-        date: "9 days ago",
-        accent: "#4A5568",
-        excerpt: "Some days you feel completely fine, and then a random song or street corner reminds you of everything you lost.",
-        content: `Some days you feel completely fine, and then a random song or street corner reminds you of everything you lost. Healing doesn't move in a straight line.`,
-        signature: "Flannel Sleeve",
-        fitsCount: 44,
-        warmthCount: 33,
-        shareCount: 11,
-        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 9,
-        pocketNotes: [
-          { text: "It comes in waves, and you don't have to rush it.", date: "5 days ago", author: "Silk Collar" }
-        ]
-      },
-      {
-        id: "seed-nw-unsent-apology",
-        title: "The reply I typed and deleted",
-        shelf: "Things I Never Wore",
-        date: "4 days ago",
-        accent: "#7B6D65",
-        excerpt: "I wrote out a whole paragraph explaining how much I missed talking to you, then deleted it because silence felt safer.",
-        content: `I wrote out a whole paragraph explaining how much I missed talking to you, then deleted it because silence felt safer. Maybe one day I'll stop drafting messages meant for a version of us that doesn't exist anymore.`,
-        signature: "Lace Hem",
-        fitsCount: 37,
-        warmthCount: 18,
-        shareCount: 7,
-        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 4,
-        pocketNotes: [
-          { text: "My notes app is full of these exact paragraphs.", date: "2 days ago", author: "Buttoned Cuff" }
-        ]
-      },
-      {
-        id: "seed-nw-proud-of-you",
-        title: "Things I never said out loud",
-        shelf: "Things I Never Wore",
-        date: "12 days ago",
-        accent: "#7B6D65",
-        excerpt: "I never told you how deeply I admired how kindly you treated strangers when nobody was watching.",
-        content: `I never told you how deeply I admired how kindly you treated strangers when nobody was watching.`,
-        signature: "Knitted Sock",
-        fitsCount: 25,
-        warmthCount: 22,
-        shareCount: 5,
-        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 12,
-        pocketNotes: []
-      },
-      {
-        id: "seed-og-over-explaining",
-        title: "Done over-explaining my boundaries",
-        shelf: "Things I've outgrown",
-        date: "6 days ago",
-        accent: "#8C7260",
-        excerpt: "I used to write essays just to say no without feeling guilty. Now I'm learning that a kind, simple no is enough.",
-        content: `I used to write essays just to say no without feeling guilty. Now I'm learning that a kind, simple no is enough. The people who respect me don't need a courtroom defense.`,
-        signature: "Felt Hat",
-        fitsCount: 41,
-        warmthCount: 24,
-        shareCount: 10,
-        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 6,
-        pocketNotes: [
-          { text: "Unlearning the guilt of saying no is the best gift to yourself.", date: "3 days ago", author: "Cotton Pocket" }
-        ]
-      },
-      {
-        id: "seed-og-old-expectations",
-        title: "Letting go of the old timeline",
-        shelf: "Things I've outgrown",
-        date: "14 days ago",
-        accent: "#8C7260",
-        excerpt: "I'm finally letting go of the timeline I made for myself when I was younger and didn't know who I'd become.",
-        content: `I'm finally letting go of the timeline I made for myself when I was younger and didn't know who I'd become.`,
-        signature: "Cashmere Fold",
-        fitsCount: 49,
-        warmthCount: 28,
-        shareCount: 13,
-        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 14,
-        pocketNotes: [
-          { text: "You're not behind. You're just on your own pace.", date: "1 week ago", author: "Paper Tag" }
-        ]
-      },
-      {
-        id: "seed-mu-2am-thoughts",
-        title: "Why does everything feel louder after midnight?",
-        shelf: "Messy & Unsorted",
-        date: "1 day ago",
-        accent: "#5C5470",
-        excerpt: "Nothing is even wrong in my life right now, yet my brain insists on inventing problems the second I turn off the lamp.",
-        content: `Nothing is even wrong in my life right now, yet my brain insists on inventing problems the second I turn off the lamp. I never trust how I feel about my life after 11 PM anymore.`,
-        signature: "Denim Patch",
-        fitsCount: 55,
-        warmthCount: 21,
-        shareCount: 16,
-        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 1,
-        pocketNotes: [
-          { text: "Never trust late-night thoughts—everything looks lighter in the morning.", date: "18 hours ago", author: "Wool Sweater" }
-        ]
-      },
-      {
-        id: "seed-mu-in-between",
-        title: "Living in the in-between",
-        shelf: "Messy & Unsorted",
-        date: "8 days ago",
-        accent: "#5C5470",
-        excerpt: "Stuck in that weird chapter where I'm not who I used to be, and I haven't quite met who I'm becoming yet.",
-        content: `Stuck in that weird chapter where I'm not who I used to be, and I haven't quite met who I'm becoming yet.`,
-        signature: "Silk Collar",
-        fitsCount: 48,
-        warmthCount: 26,
-        shareCount: 14,
-        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 8,
-        pocketNotes: [
-          { text: "The in-between chapter is uncomfortable, but it means you're growing.", date: "4 days ago", author: "Linen Shirt" }
-        ]
-      }
-    ];
+    const SEED_POSTS = [];
 
     const STORAGE_KEY_POSTS = 'wordrobe_posts_v1';
     const STORAGE_KEY_REACTIONS = 'wordrobe_reactions_v1';
@@ -2573,7 +2373,7 @@
             ${showAdmin ? `
               <div class="admin-inline-stats" onclick="event.stopPropagation()">
                 <span><strong>${unique}</strong> unique ${unique === 1 ? 'reader' : 'readers'} · <strong>${opens}</strong> ${opens === 1 ? 'open' : 'opens'} · <strong>${formatDuration(sec)}</strong> reading time</span>
-                <button class="danger-btn" onclick="adminDeleteNote('${post.id}')">Delete note</button>
+                <button type="button" class="danger-btn" onclick="adminDeleteNote(event, '${escapeHTML(post.id)}')">Delete note</button>
               </div>
             ` : ''}
             <div class="card-footer">
@@ -2607,30 +2407,34 @@
         window.__wordrobeDB.recordPostRead(id);
       }
 
-      document.getElementById('readerMeta').textContent = `${getShelfDisplayName(post.shelf)} · ${post.date}`;
+      document.getElementById('readerMeta').innerHTML = `
+        <span>${escapeHTML(getShelfDisplayName(post.shelf))}</span>
+        <span class="meta-date">${escapeHTML(post.date)}</span>
+      `;
       document.getElementById('readerTitle').textContent = post.title || 'Unlabelled note';
       document.getElementById('readerBody').innerHTML = post.content
-        .split('\n\n')
+        .split(/\n+/)
         .map(p => `<p>${escapeHTML(p)}</p>`)
         .join('');
-      document.getElementById('readerSig').textContent = post.signature || 'anonymous';
+      document.getElementById('readerSig').textContent = post.signature || 'wordrobe';
 
       renderReaderReactions(post);
       renderPocketNotes(post);
 
-      document.getElementById('reader').classList.add('open');
+      const reader = document.getElementById('reader');
+      reader.classList.add('open');
+      reader.scrollTop = 0;
       document.body.style.overflow = 'hidden';
       try { window.location.hash = post.id; } catch (e) {}
 
       if (focusPocket) {
         setTimeout(() => {
-          const pocketSection = document.querySelector('.pocket-section');
-          if (pocketSection) pocketSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
           const input = document.getElementById('pocketInput');
-          if (input) input.focus({ preventScroll: true });
-        }, 120);
-      } else {
-        document.getElementById('reader').scrollTop = 0;
+          if (input) {
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            input.focus();
+          }
+        }, 220);
       }
     }
 
@@ -3026,7 +2830,16 @@
       showToast('Admin mode unlocked.');
     }
 
-    async function adminDeleteNote(postId) {
+    async function adminDeleteNote(event, postId) {
+      if (event) {
+        if (typeof event.preventDefault === 'function') event.preventDefault();
+        if (typeof event.stopPropagation === 'function') event.stopPropagation();
+      }
+      if (typeof event === 'string' && !postId) {
+        postId = event;
+      }
+      if (!postId) return;
+
       // Remove immediately on screen for instant feedback
       const previousPosts = posts.slice();
       posts = posts.filter(p => p.id !== postId);

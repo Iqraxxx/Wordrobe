@@ -900,15 +900,19 @@
       if (el) el.textContent = getPromptForShelf(shelfId);
     }
 
+    const NAME_FIRST = 'Soft Warm Velvet Cotton Cozy Linen Woolly Silky Buttoned Knitted Fuzzy Quilted Ribboned Pleated Stitched Fleecy Lacy Plush Tidy Sleepy Little Sunny Misty Honey Peach Minty Lilac Butter Rosy Cloudy Maple Vanilla Berry Cocoa Pearl Dusty Gentle Snug Dainty Crumpled'.split(' ');
+    const NAME_LAST = 'Cardigan Mitten Ribbon Pocket Scarf Shirt Sweater Collar Cuff Tag Sleeve Sock Fold Patch Hem Hat Button Shawl Beanie Slipper Pyjama Jumper Hoodie Glove Bow Lapel Stitch Thread Tassel Pompom Apron Kurta Dupatta Muffler Waistcoat Blanket Satchel Brooch Bonnet Zipper'.split(' ');
+
+    // 1,600 names; skips any already used on a note or pocket note
     function getMyCuteName() {
-      try {
-        let name = sessionStorage.getItem('wordrobe_my_name_session');
-        if (!name) {
-          name = CUTE_NAMES[Math.floor(Math.random() * CUTE_NAMES.length)];
-          sessionStorage.setItem('wordrobe_my_name_session', name);
-        }
-        return name;
-      } catch (e) { return 'Soft Cardigan'; }
+      try { const saved = localStorage.getItem('wordrobe_my_name_v2'); if (saved) return saved; } catch (e) {}
+      const used = new Set(posts.flatMap(p => [p.signature, ...(p.pocketNotes || []).map(n => n.author)]));
+      const all = NAME_FIRST.flatMap(a => NAME_LAST.map(b => a + ' ' + b));
+      const free = all.filter(n => !used.has(n));
+      const pool = free.length ? free : all;
+      const name = pool[Math.floor(Math.random() * pool.length)];
+      try { localStorage.setItem('wordrobe_my_name_v2', name); } catch (e) {}
+      return name;
     }
 
     function getMyNoteIds() {

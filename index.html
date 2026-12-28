@@ -510,9 +510,10 @@
     <div class="admin-container">
       <div class="admin-gate" id="adminGate">
         <h2>wordrobe admin</h2>
-        <p>Enter your passcode to view live stats and manage or delete notes.</p>
+        <p>Log in with your admin email and password to view live stats and manage or delete notes.</p>
         <form onsubmit="unlockAdmin(event)">
-          <input id="adminPassInput" type="password" class="form-input" placeholder="Admin passcode" style="margin-bottom:12px;" required />
+          <input id="adminEmailInput" type="email" class="form-input" placeholder="Admin email" autocomplete="username" style="margin-bottom:12px;" required />
+          <input id="adminPassInput" type="password" class="form-input" placeholder="Password" autocomplete="current-password" style="margin-bottom:12px;" required />
           <div style="display:flex; gap:8px; justify-content:center;">
             <button type="button" class="btn btn-secondary" onclick="closeAdminDashboard()">Back</button>
             <button type="submit" class="btn btn-primary">Enter</button>
@@ -668,7 +669,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, getDocs,
       onSnapshot, increment, arrayUnion
@@ -696,9 +697,11 @@
     }
 
     window.__wordrobeDB = {
+      async adminLogin(email, password) { await signInWithEmailAndPassword(auth, email, password); },
+      async adminLogout() { if (auth.currentUser && !auth.currentUser.isAnonymous) await signOut(auth); },
       async addNote(note) {
         if (!auth.currentUser) return false;
-        await setDoc(doc(NOTES_COLLECTION, note.id), { ...note, createdAt: Date.now() });
+        await setDoc(doc(NOTES_COLLECTION, note.id), { ...note, createdAt: Date.now(), ownerUid: auth.currentUser.uid });
         return true;
       },
       async deleteNote(postId) {
@@ -789,21 +792,28 @@
       }
     };
 
-    signInAnonymously(auth).then(() => {
+    let started = false, stopStats = null;
+    onAuthStateChanged(auth, (user) => {
+      if (!user) { signInAnonymously(auth).catch(err => console.warn(err.message)); return; }
       window.__firebaseReady = true;
-      window.__wordrobeDB.recordVisit();
-
-      onSnapshot(ANALYTICS_DOC, (snap) => {
-        if (snap.exists()) {
+      const isAdmin = !user.isAnonymous;
+      if (typeof window.__setAdmin === 'function') window.__setAdmin(isAdmin);
+      if (stopStats) { stopStats(); stopStats = null; }
+      if (isAdmin) {
+        stopStats = onSnapshot(ANALYTICS_DOC, (snap) => {
           window.__analytics = {
             uniqueVisitors: 0, totalVisits: 0, lastVisitorAt: 0,
             shelfTime: {}, postTime: {}, postReads: {}, postUniqueReaders: {},
-            ...snap.data()
+            ...(snap.data() || {})
           };
           if (typeof window.__renderAdminIfOpen === 'function') window.__renderAdminIfOpen();
-        }
-      });
-
+        }, (err) => {
+          if (typeof window.__adminDenied === 'function') window.__adminDenied(err.message);
+        });
+      }
+      if (started) return;
+      started = true;
+      if (!isAdmin) window.__wordrobeDB.recordVisit();
       onSnapshot(NOTES_COLLECTION, (snapshot) => {
         const remoteNotes = [];
         snapshot.forEach((d) => {
@@ -817,8 +827,6 @@
       }, (err) => {
         console.warn('wordrobe sync error:', err.message);
       });
-    }).catch((err) => {
-      console.warn('Anonymous auth skipped:', err.message);
     });
   </script>
 
@@ -1626,122 +1634,34 @@
     }
 
     function closeAdminDashboard() {
+      if (window.__wordrobeDB && adminUnlocked) window.__wordrobeDB.adminLogout();
       document.getElementById('adminOverlay').classList.remove('open');
       document.body.style.overflow = '';
       try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
     }
 
-    function unlockAdmin(event) {
+    async function unlockAdmin(event) {
       event.preventDefault();
-      const val = document.getElementById('adminPassInput').value.trim();
-      if (val !== ADMIN_PASSCODE) { showToast('Incorrect passcode.'); return; }
-      adminUnlocked = true;
-      try { localStorage.setItem('wordrobe_is_admin', 'true'); } catch (e) {}
-      document.getElementById('adminPassInput').value = '';
-      document.getElementById('adminGate').style.display = 'none';
-      document.getElementById('adminContent').style.display = 'block';
-      renderAdminDashboard();
-      showToast('Admin dashboard unlocked.');
-    }
-
-    function renderAdminDashboard() {
-      const a = window.__analytics || { uniqueVisitors: 0, totalVisits: 0, lastVisitorAt: 0, shelfTime: {}, postReads: {}, postUniqueReaders: {}, postTime: {} };
-      const totalPocketNotes = posts.reduce((acc, p) => acc + ((p.pocketNotes || []).length), 0);
-
-      document.getElementById('adminStatsGrid').innerHTML = `
-        <div class="stat-card"><div class="stat-label">Total notes</div><div class="stat-value">${posts.length}</div><div class="stat-sub">Live in Firebase</div></div>
-        <div class="stat-card"><div class="stat-label">Pocket notes</div><div class="stat-value">${totalPocketNotes}</div><div class="stat-sub">Across all drawers</div></div>
-        <div class="stat-card"><div class="stat-label">Unique visitors</div><div class="stat-value">${a.uniqueVisitors || 0}</div><div class="stat-sub">${a.totalVisits || 0} total visits</div></div>
-        <div class="stat-card"><div class="stat-label">Last visitor</div><div class="stat-value" style="font-size:1.15rem;">${formatTimeAgo(a.lastVisitorAt)}</div><div class="stat-sub">Excluding your device</div></div>
-      `;
-
-      document.getElementById('adminShelfStats').innerHTML = SHELVES.map(s => {
-        const count = posts.filter(p => matchesShelf(p.shelf, s.id)).length;
-        const sec = (a.shelfTime && a.shelfTime[s.id]) || 0;
-        return `
-          <div class="admin-row">
-            <div class="admin-row-main">
-              <div class="admin-row-title">${escapeHTML(s.name)}</div>
-              <div class="admin-row-meta">${count} notes · ${formatDuration(sec)} screen time</div>
-            </div>
-          </div>`;
-      }).join('');
-
-      const listEl = document.getElementById('adminNotesList');
-      if (posts.length === 0) {
-        listEl.innerHTML = `<div class="empty-state"><p>All drawers are completely empty.</p></div>`;
-        return;
-      }
-
-      listEl.innerHTML = posts.map(post => {
-        const pNotes = post.pocketNotes || [];
-        const reads = (a.postReads && a.postReads[post.id]) || 0;
-        return `
-          <div class="admin-row">
-            <div class="admin-row-main">
-              <div class="admin-row-title">${escapeHTML(post.title || 'Unlabelled note')}</div>
-              <div class="admin-row-meta">${escapeHTML(getShelfDisplayName(post.shelf))} · ${escapeHTML(post.signature || 'Anonymous')} · ${escapeHTML(post.date || '')} · ${reads} reads</div>
-              <div style="font-size:0.88rem; color:var(--muted); margin-top:6px;">${escapeHTML(String(post.content || '').slice(0, 140))}</div>
-              ${pNotes.map((pn, idx) => `
-                <div class="admin-pocket-item">
-                  <span><strong>${escapeHTML(pn.author || 'Anonymous')}:</strong> ${escapeHTML(pn.text)}</span>
-                  <button type="button" class="danger-btn" onclick="adminDeletePocketNote('${escapeHTML(post.id)}', ${idx})">Delete</button>
-                </div>
-              `).join('')}
-            </div>
-            <button type="button" class="danger-btn" onclick="adminDeleteNote('${escapeHTML(post.id)}')">Delete note</button>
-          </div>`;
-      }).join('');
-    }
-
-    async function adminDeleteNote(postId) {
-      if (!postId) return;
-      const res = await window.__wordrobeDB.deleteNote(postId);
-      if (res && res.ok) {
-        posts = posts.filter(p => p.id !== postId);
-        savePosts();
-        renderAdminDashboard();
-        if (activeShelf) renderPosts();
-        showToast('Deleted from Firebase permanently.');
-      } else {
-        showToast('Delete failed: ' + (res ? res.error : 'Firebase not ready'));
+      const email = document.getElementById('adminEmailInput').value.trim();
+      const pass = document.getElementById('adminPassInput');
+      if (!window.__wordrobeDB) { showToast('Still connecting, try again.'); return; }
+      try {
+        await window.__wordrobeDB.adminLogin(email, pass.value);
+        pass.value = '';
+        showToast('Admin dashboard unlocked.');
+      } catch (e) {
+        showToast('Login failed. Check email and password.');
       }
     }
 
-    async function adminDeleteAllNotes() {
-      const res = await window.__wordrobeDB.deleteAllNotes();
-      if (res && res.ok) {
-        posts = [];
-        savePosts();
-        renderAdminDashboard();
-        if (activeShelf) renderPosts();
-        showToast(`Deleted all ${res.count} notes from Firebase.`);
-      } else {
-        showToast('Delete all failed: ' + (res ? res.error : 'Firebase not ready'));
-      }
-    }
-
-    function adminDeletePocketNote(postId, idx) {
-      const post = posts.find(p => p.id === postId);
-      if (!post || !Array.isArray(post.pocketNotes)) return;
-      post.pocketNotes.splice(idx, 1);
-      savePosts();
-      if (window.__wordrobeDB && window.__firebaseReady) window.__wordrobeDB.deletePocketNote(postId, post.pocketNotes);
-      renderAdminDashboard();
-      showToast('Pocket note deleted.');
-    }
-
-    function resetAnalyticsStats() {
-      if (window.__wordrobeDB && window.__firebaseReady) window.__wordrobeDB.resetStats();
-      window.__analytics = { uniqueVisitors: 0, totalVisits: 0, lastVisitorAt: 0, shelfTime: {}, postTime: {}, postReads: {}, postUniqueReaders: {} };
-      renderAdminDashboard();
-      showToast('Analytics reset to 0.');
-    }
-
-    window.__renderAdminIfOpen = function() {
-      if (adminUnlocked && document.getElementById('adminOverlay').classList.contains('open')) {
-        renderAdminDashboard();
-      }
+    window.__setAdmin = function(isAdmin) {
+      adminUnlocked = isAdmin;
+      if (isAdmin) { try { localStorage.setItem('wordrobe_is_admin', 'true'); } catch (e) {} }
+      if (document.getElementById('adminOverlay').classList.contains('open')) openAdminDashboard();
+    };
+    window.__adminDenied = async function() {
+      showToast('This account is not the admin.');
+      if (window.__wordrobeDB) await window.__wordrobeDB.adminLogout();
     };
 
     // Screen time tracker

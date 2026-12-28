@@ -649,7 +649,7 @@
         </div>
         <button class="icon-close" onclick="closeModal('shareCardModal')" aria-label="Close">&times;</button>
       </div>
-      <canvas id="shareCardCanvas" width="1080" height="1080" style="display:none;"></canvas>
+      <canvas id="shareCardCanvas" width="1080" height="1350" style="display:none;"></canvas>
       <img id="shareCardImg" class="share-card-preview" alt="wordrobe quote card preview" />
       <div class="share-slide-nav" id="shareSlideNav" style="display:none;">
         <button type="button" class="share-nav-btn" id="sharePrevBtn" onclick="changeShareSlide(-1)" aria-label="Previous slide">&larr;</button>
@@ -1398,7 +1398,7 @@
       const total = shareSlides.length;
       const canvas = document.getElementById('shareCardCanvas');
       const ctx = canvas.getContext('2d');
-      const W = 1080, H = 1080;
+      const W = 1080, H = 1350;
 
       ctx.fillStyle = '#FAF8F5';
       ctx.fillRect(0, 0, W, H);
@@ -1521,7 +1521,7 @@
 
       const canvas = document.getElementById('shareCardCanvas');
       const ctx = canvas.getContext('2d');
-      const W = 1080, H = 1080;
+      const W = 1080, H = 1350;
       const contentW = W - 232;
 
       let titleBlockH = 0;

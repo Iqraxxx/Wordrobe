@@ -658,7 +658,8 @@
       </div>
       <div class="modal-footer" style="justify-content:flex-end;">
         <button type="button" class="btn btn-secondary" onclick="copyCurrentNoteLink()">Copy link</button>
-        <button type="button" class="btn btn-primary" id="shareDownloadBtn" onclick="downloadOrShareCard()">Save / Share card</button>
+        <button type="button" class="btn btn-primary" id="shareNativeBtn" onclick="shareToApps()">Share to Instagram / WhatsApp</button>
+        <button type="button" class="btn btn-secondary" id="shareDownloadBtn" onclick="saveAllShareCards()">Save image</button>
       </div>
     </div>
   </div>
@@ -1487,7 +1488,7 @@
       const total = shareSlides.length;
       const nav = document.getElementById('shareSlideNav');
       const sub = document.getElementById('shareCardSub');
-      const btn = document.getElementById('shareDownloadBtn');
+      const dlBtn = document.getElementById('shareDownloadBtn');
 
       if (total > 1) {
         nav.style.display = 'flex';
@@ -1495,11 +1496,11 @@
         document.getElementById('sharePrevBtn').disabled = currentShareSlideIdx === 0;
         document.getElementById('shareNextBtn').disabled = currentShareSlideIdx === total - 1;
         sub.textContent = `${total} slides ready for Instagram carousel`;
-        btn.textContent = `Save all ${total} slides`;
+        dlBtn.textContent = `Save all ${total} slides`;
       } else {
         nav.style.display = 'none';
         sub.textContent = 'Quoted card ready';
-        btn.textContent = 'Save / Share card';
+        dlBtn.textContent = 'Save image';
       }
     }
 
@@ -1556,7 +1557,16 @@
       if (activeShelf) renderPosts();
     }
 
-    function downloadOrShareCard() {
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(',');
+      const mime = parts[0].match(/:(.*?);/)[1];
+      const bin = atob(parts[1]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    function saveAllShareCards() {
       const post = posts.find(p => p.id === currentPostId);
       if (!post || shareSlides.length === 0) return;
 
@@ -1574,6 +1584,31 @@
       });
       setTimeout(() => updateShareCardPreview(), total * 260 + 80);
       showToast(total > 1 ? `Saving all ${total} slides for Instagram!` : 'Quote card saved!');
+    }
+
+    async function shareToApps() {
+      const post = posts.find(p => p.id === currentPostId);
+      if (!post || shareSlides.length === 0) return;
+
+      const total = shareSlides.length;
+      const files = shareSlides.map((_, idx) => {
+        const dataUrl = renderShareSlideToDataUrl(post, idx);
+        const blob = dataUrlToBlob(dataUrl);
+        return new File([blob], total > 1 ? `wordrobe-note-slide-${idx + 1}.png` : 'wordrobe-note.png', { type: 'image/png' });
+      });
+      updateShareCardPreview();
+
+      const url = `${location.origin}${location.pathname}#${currentPostId}`;
+      if (!navigator.canShare || !navigator.canShare({ files })) {
+        saveAllShareCards();
+        return;
+      }
+      if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+      try {
+        await navigator.share({ files, text: 'Read this on wordrobe: ' + url });
+      } catch (e) {
+        if (e.name !== 'AbortError') saveAllShareCards();
+      }
     }
 
     // Fresh Separate Admin Dashboard (#admin)

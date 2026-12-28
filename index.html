@@ -1664,6 +1664,133 @@
       if (window.__wordrobeDB) await window.__wordrobeDB.adminLogout();
     };
 
+    window.__renderAdminIfOpen = function() {
+      if (adminUnlocked && document.getElementById('adminOverlay').classList.contains('open')) {
+        renderAdminDashboard();
+      }
+    };
+
+    function renderAdminDashboard() {
+      const a = window.__analytics || {};
+      const num = (v) => Number(v) || 0;
+      const sumObj = (o) => Object.values(o || {}).reduce((x, y) => x + num(y), 0);
+
+      const reads = sumObj(a.postReads);
+      const time = sumObj(a.postTime);
+      const pocketCount = posts.reduce((n, p) => n + (p.pocketNotes || []).length, 0);
+
+      const stats = [
+        ['Unique visitors', num(a.uniqueVisitors)],
+        ['Total visits', num(a.totalVisits)],
+        ['Total reads', reads],
+        ['Unique readers', sumObj(a.postUniqueReaders)],
+        ['Total read time', formatDuration(time)],
+        ['Notes', posts.length],
+        ['Pocket notes', pocketCount],
+        ['Last visitor', formatTimeAgo(a.lastVisitorAt)]
+      ];
+
+      document.getElementById('adminStatsGrid').innerHTML = stats.map(([label, val]) => `
+        <div class="stat-card">
+          <div class="stat-label">${escapeHTML(label)}</div>
+          <div class="stat-value">${escapeHTML(String(val))}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('adminShelfStats').innerHTML = SHELVES.map(s => {
+        const count = posts.filter(p => matchesShelf(p.shelf, s.id)).length;
+        const t = num((a.shelfTime || {})[s.id]);
+        return `
+          <div class="admin-row">
+            <div class="admin-row-main">
+              <div class="admin-row-title">${escapeHTML(s.name)}</div>
+              <div class="admin-row-meta">${count} ${count === 1 ? 'note' : 'notes'}</div>
+            </div>
+            <div class="admin-row-meta">${formatDuration(t)} spent here</div>
+          </div>`;
+      }).join('');
+
+      const listEl = document.getElementById('adminNotesList');
+      if (!posts.length) {
+        listEl.innerHTML = `<div class="empty-state"><p>No notes yet.</p></div>`;
+        return;
+      }
+
+      listEl.innerHTML = posts.map(p => {
+        const r = num((a.postReads || {})[p.id]);
+        const t = num((a.postTime || {})[p.id]);
+        const u = num((a.postUniqueReaders || {})[p.id]);
+        const pn = p.pocketNotes || [];
+        return `
+          <div class="admin-row">
+            <div class="admin-row-main">
+              <div class="admin-row-title">${escapeHTML(p.title || 'Unlabelled note')}</div>
+              <div class="admin-row-meta">
+                ${escapeHTML(getShelfDisplayName(p.shelf))} · Reads ${r} (${u} unique) · Time ${formatDuration(t)} · Fits ${num(p.fitsCount)} · Warmth ${num(p.warmthCount)} · Shares ${num(p.shareCount)}
+              </div>
+              <div style="font-size:0.88rem; color:var(--muted); margin-top:6px;">${escapeHTML(p.content || '')}</div>
+              ${pn.map((n, i) => `
+                <div class="admin-pocket-item">
+                  <span><strong>${escapeHTML(n.author || 'Anonymous')}:</strong> ${escapeHTML(n.text)}</span>
+                  <button type="button" class="danger-btn" onclick="adminDeletePocketNote('${escapeHTML(p.id)}', ${i})">Delete</button>
+                </div>
+              `).join('')}
+            </div>
+            <button type="button" class="danger-btn" onclick="adminDeleteNote('${escapeHTML(p.id)}')">Delete note</button>
+          </div>`;
+      }).join('');
+    }
+
+    async function adminDeleteNote(postId) {
+      if (!postId || !confirm('Delete this note permanently?')) return;
+      const res = await window.__wordrobeDB.deleteNote(postId);
+      if (res && res.ok) {
+        posts = posts.filter(p => p.id !== postId);
+        savePosts();
+        renderAdminDashboard();
+        if (activeShelf) renderPosts();
+        showToast('Note deleted permanently.');
+      } else {
+        showToast('Delete failed: ' + (res ? res.error : 'Firebase not ready'));
+      }
+    }
+
+    async function adminDeleteAllNotes() {
+      if (!confirm('Delete EVERY note permanently?')) return;
+      const res = await window.__wordrobeDB.deleteAllNotes();
+      if (res && res.ok) {
+        posts = [];
+        savePosts();
+        renderAdminDashboard();
+        if (activeShelf) renderPosts();
+        showToast(`Deleted all ${res.count} notes.`);
+      } else {
+        showToast('Delete all failed: ' + (res ? res.error : 'Firebase not ready'));
+      }
+    }
+
+    async function adminDeletePocketNote(postId, idx) {
+      const post = posts.find(p => p.id === postId);
+      if (!post || !confirm('Delete this pocket note?')) return;
+      const next = (post.pocketNotes || []).filter((_, i) => i !== idx);
+      await window.__wordrobeDB.deletePocketNote(postId, next);
+      post.pocketNotes = next;
+      savePosts();
+      renderAdminDashboard();
+      showToast('Pocket note deleted.');
+    }
+
+    function resetAnalyticsStats() {
+      if (!confirm('Reset all visitor and read stats to zero?')) return;
+      if (window.__wordrobeDB && window.__firebaseReady) window.__wordrobeDB.resetStats();
+      window.__analytics = {
+        uniqueVisitors: 0, totalVisits: 0, lastVisitorAt: 0,
+        shelfTime: {}, postTime: {}, postReads: {}, postUniqueReaders: {}
+      };
+      renderAdminDashboard();
+      showToast('Analytics reset to 0.');
+    }
+
     // Screen time tracker
     setInterval(() => {
       if (document.hidden || adminUnlocked) return;

@@ -8,7 +8,7 @@
   <!-- Google Fonts for Lora & Lato -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
 
   <style>
     /* Theme Tokens */
@@ -338,6 +338,27 @@
 
     .share-card-preview { width: 100%; border-radius: 14px; border: 1px solid var(--border); display: block; margin: 14px 0 16px; box-shadow: 0 8px 24px var(--wood-shadow); }
 
+    .share-slide-nav {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin: -6px 0 14px;
+    }
+    .share-nav-btn {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 1rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .share-nav-btn:hover:not(:disabled) { background: var(--surface-soft); border-color: var(--accent); }
+    .share-nav-btn:disabled { opacity: 0.35; cursor: default; }
+    .share-slide-indicator {
+      font-size: 0.8rem; color: var(--muted); font-family: 'Lato', sans-serif;
+      letter-spacing: 0.06em;
+    }
+
     /* Toast */
     .toast {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
@@ -404,11 +425,6 @@
       .card { padding: 20px 18px 16px; }
       .modal-card { padding: 22px; }
     }
-    .admin-overlay .container{padding-bottom:40px}
-    .admin-stats-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
-    .admin-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:24px}
-    .almirah-shelf.selected{border-color:var(--knob);box-shadow:0 0 0 2px var(--knob)}
-    .card.admin-card{cursor:default}
   </style>
 </head>
 <body>
@@ -494,10 +510,9 @@
     <div class="admin-container">
       <div class="admin-gate" id="adminGate">
         <h2>wordrobe admin</h2>
-        <p>Log in to view live stats and manage or delete notes.</p>
+        <p>Enter your passcode to view live stats and manage or delete notes.</p>
         <form onsubmit="unlockAdmin(event)">
-          <input id="adminEmailInput" type="email" class="form-input" placeholder="Admin email" autocomplete="username" style="margin-bottom:12px;" required />
-          <input id="adminPassInput" autocomplete="current-password" type="password" class="form-input" placeholder="Password" style="margin-bottom:12px;" required />
+          <input id="adminPassInput" type="password" class="form-input" placeholder="Admin passcode" style="margin-bottom:12px;" required />
           <div style="display:flex; gap:8px; justify-content:center;">
             <button type="button" class="btn btn-secondary" onclick="closeAdminDashboard()">Back</button>
             <button type="submit" class="btn btn-primary">Enter</button>
@@ -506,40 +521,28 @@
       </div>
 
       <div id="adminContent" style="display:none;">
-        <div class="container">
-          <header>
-            <div class="brand" onclick="adminFilter(null)"></div>
-            <div class="theme-btns">
-              <button class="theme-btn" data-t="cream" style="background:#FAF8F5" onclick="setTheme('cream')" title="Warm Paper"></button>
-              <button class="theme-btn" data-t="white" style="background:#FFFFFF" onclick="setTheme('white')" title="Pure White"></button>
-              <button class="theme-btn" data-t="dark" style="background:#141517" onclick="setTheme('dark')" title="Midnight Calm"></button>
-            </div>
-          </header>
-          <section class="hero">
-            <h1 class="hook-title">Your wordrobe, behind the doors.</h1>
-            <p class="tagline">Live numbers and every note. Open a drawer to see only what's inside it.</p>
-          </section>
-          <div class="admin-actions">
-            <button type="button" class="btn btn-secondary" onclick="closeAdminDashboard()">Exit admin</button>
-            <button type="button" class="danger-btn" onclick="adminStartFresh()">Start fresh with new notes</button>
-            <button type="button" class="danger-btn" onclick="adminDeleteAllNotes()">Delete all notes</button>
+        <div class="admin-header">
+          <div>
+            <div class="admin-title">wordrobe admin</div>
+            <div style="font-size:0.82rem; color:var(--muted);" id="adminStatusLine">Live analytics & moderation</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="danger-btn" onclick="adminDeleteAllNotes()">Delete ALL notes</button>
             <button type="button" class="danger-btn" onclick="resetAnalyticsStats()">Reset stats</button>
+            <button type="button" class="btn btn-secondary" onclick="closeAdminDashboard()">Exit admin</button>
           </div>
-          <div class="admin-stats-grid" id="adminStatsGrid"></div>
-          <div class="almirah-wrapper" id="adminAlmirah">
-            <div class="almirah-crown"></div>
-            <div class="almirah-body" id="adminShelfStats"></div>
-            <div class="almirah-feet"><div class="foot"></div><div class="foot"></div></div>
-          </div>
-          <div class="shelf-view" id="adminShelfView">
-            <div class="shelf-view-header">
-              <button type="button" class="back-almirah-btn" onclick="adminFilter(null)">&lsaquo; Back</button>
-              <h2 class="current-shelf-heading" id="adminHeading"></h2>
-              <span class="meta-date" id="adminShelfTime"></span>
-            </div>
-            <p class="shelf-description" id="adminDescription"></p>
-            <div class="post-list" id="adminNotesList"></div>
-          </div>
+        </div>
+
+        <div class="admin-stats-grid" id="adminStatsGrid"></div>
+
+        <div class="admin-section">
+          <h3>Shelf screen time</h3>
+          <div class="admin-list" id="adminShelfStats"></div>
+        </div>
+
+        <div class="admin-section">
+          <h3>All notes & pocket notes</h3>
+          <div class="admin-list" id="adminNotesList"></div>
         </div>
       </div>
     </div>
@@ -595,11 +598,11 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="noteTitle">Title (optional)</label>
-          <input maxlength="150" id="noteTitle" type="text" class="form-input" placeholder="A few words to fold it under..." />
+          <input id="noteTitle" type="text" class="form-input" placeholder="A few words to fold it under..." />
         </div>
         <div class="form-group">
           <label class="form-label" for="noteContent">Your note</label>
-          <textarea maxlength="5000" id="noteContent" class="form-textarea" placeholder="Leave what you're carrying here..." required></textarea>
+          <textarea id="noteContent" class="form-textarea" placeholder="Leave what you're carrying here..." required></textarea>
         </div>
         <div class="modal-footer">
           <span class="privacy-note">Anonymous · kept gentle</span>
@@ -646,12 +649,16 @@
         </div>
         <button class="icon-close" onclick="closeModal('shareCardModal')" aria-label="Close">&times;</button>
       </div>
-      <canvas id="shareCardCanvas" width="1080" height="1350" style="display:none;"></canvas>
+      <canvas id="shareCardCanvas" width="1080" height="1080" style="display:none;"></canvas>
       <img id="shareCardImg" class="share-card-preview" alt="wordrobe quote card preview" />
+      <div class="share-slide-nav" id="shareSlideNav" style="display:none;">
+        <button type="button" class="share-nav-btn" id="sharePrevBtn" onclick="changeShareSlide(-1)" aria-label="Previous slide">&larr;</button>
+        <span class="share-slide-indicator" id="shareSlideIndicator">1 / 1</span>
+        <button type="button" class="share-nav-btn" id="shareNextBtn" onclick="changeShareSlide(1)" aria-label="Next slide">&rarr;</button>
+      </div>
       <div class="modal-footer" style="justify-content:flex-end;">
         <button type="button" class="btn btn-secondary" onclick="copyCurrentNoteLink()">Copy link</button>
-        <button type="button" class="btn btn-primary" onclick="downloadOrShareCard()">Share to Instagram / WhatsApp</button>
-        <button type="button" class="btn btn-secondary" onclick="saveCard()">Save image</button>
+        <button type="button" class="btn btn-primary" id="shareDownloadBtn" onclick="downloadOrShareCard()">Save / Share card</button>
       </div>
     </div>
   </div>
@@ -660,7 +667,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, getDocs,
       onSnapshot, increment, arrayUnion
@@ -688,11 +695,9 @@
     }
 
     window.__wordrobeDB = {
-      async adminLogin(email, password) { await signInWithEmailAndPassword(auth, email, password); },
-      async adminLogout() { if (auth.currentUser && !auth.currentUser.isAnonymous) await signOut(auth); },
       async addNote(note) {
         if (!auth.currentUser) return false;
-        await setDoc(doc(NOTES_COLLECTION, note.id), { ...note, createdAt: Date.now(), ownerUid: auth.currentUser.uid });
+        await setDoc(doc(NOTES_COLLECTION, note.id), { ...note, createdAt: Date.now() });
         return true;
       },
       async deleteNote(postId) {
@@ -719,19 +724,8 @@
         }
       },
       async deletePocketNote(postId, updatedPocketNotes) {
-        if (!auth.currentUser) return { ok: false, error: 'Not signed in yet' };
-        try { await updateDoc(doc(NOTES_COLLECTION, String(postId)), { pocketNotes: updatedPocketNotes }); return { ok: true }; }
-        catch (err) { return { ok: false, error: err.message }; }
-      },
-      async replaceAll(notes) {
-        if (!auth.currentUser) return { ok: false, error: 'Not signed in yet' };
-        try {
-          const old = await getDocs(NOTES_COLLECTION);
-          await Promise.all(notes.map(n => setDoc(doc(NOTES_COLLECTION, n.id), n)));
-          const keep = new Set(notes.map(n => n.id));
-          await Promise.all(old.docs.filter(d => !keep.has(d.id)).map(d => deleteDoc(d.ref)));
-          return { ok: true };
-        } catch (err) { return { ok: false, error: err.message }; }
+        if (!auth.currentUser) return;
+        await updateDoc(doc(NOTES_COLLECTION, String(postId)), { pocketNotes: updatedPocketNotes }).catch(() => {});
       },
       async toggleReaction(postId, type, isNowActive) {
         if (!auth.currentUser) return;
@@ -774,15 +768,15 @@
             localStorage.setItem(readKey, JSON.stringify(list));
           }
         } catch (e) {}
-        const payload = { postReads: { [postId]: increment(1) } };
-        if (isFirst) payload.postUniqueReaders = { [postId]: increment(1) };
+        const payload = { [`postReads.${postId}`]: increment(1) };
+        if (isFirst) payload[`postUniqueReaders.${postId}`] = increment(1);
         await setDoc(ANALYTICS_DOC, payload, { merge: true }).catch(() => {});
       },
       async recordScreenTime(shelfId, postId, seconds) {
         if (!auth.currentUser || seconds <= 0 || isAdminDevice()) return;
         const payload = { lastVisitorAt: Date.now() };
-        if (shelfId) payload.shelfTime = { [shelfId]: increment(seconds) };
-        if (postId) payload.postTime = { [postId]: increment(seconds) };
+        if (shelfId) payload[`shelfTime.${shelfId}`] = increment(seconds);
+        if (postId) payload[`postTime.${postId}`] = increment(seconds);
         await setDoc(ANALYTICS_DOC, payload, { merge: true }).catch(() => {});
       },
       async resetStats() {
@@ -794,28 +788,36 @@
       }
     };
 
-    let started = false, stopStats = null;
-    onAuthStateChanged(auth, (user) => {
-      if (!user) { signInAnonymously(auth).catch(err => console.warn(err.message)); return; }
+    signInAnonymously(auth).then(() => {
       window.__firebaseReady = true;
-      const isAdmin = !user.isAnonymous;
-      window.__setAdmin(isAdmin);
-      if (stopStats) { stopStats(); stopStats = null; }
-      if (isAdmin) {
-        stopStats = onSnapshot(ANALYTICS_DOC, (snap) => {
-          window.__analytics = snap.data() || {};
-          window.__renderAdminIfOpen();
-        }, (err) => window.__adminDenied(err.message));
-      }
-      if (started) return;
-      started = true;
-      if (!isAdmin) window.__wordrobeDB.recordVisit();
+      window.__wordrobeDB.recordVisit();
+
+      onSnapshot(ANALYTICS_DOC, (snap) => {
+        if (snap.exists()) {
+          window.__analytics = {
+            uniqueVisitors: 0, totalVisits: 0, lastVisitorAt: 0,
+            shelfTime: {}, postTime: {}, postReads: {}, postUniqueReaders: {},
+            ...snap.data()
+          };
+          if (typeof window.__renderAdminIfOpen === 'function') window.__renderAdminIfOpen();
+        }
+      });
+
       onSnapshot(NOTES_COLLECTION, (snapshot) => {
-        const notes = snapshot.docs.map(d => ({ ...d.data(), id: d.id }));
-        notes.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        window.__syncRemotePosts(notes);
-        window.__renderAdminIfOpen();
-      }, (err) => console.warn('wordrobe sync error:', err.message));
+        const remoteNotes = [];
+        snapshot.forEach((d) => {
+          remoteNotes.push({ ...d.data(), id: d.id });
+        });
+        remoteNotes.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        if (typeof window.__syncRemotePosts === 'function') {
+          window.__syncRemotePosts(remoteNotes);
+        }
+        if (typeof window.__renderAdminIfOpen === 'function') window.__renderAdminIfOpen();
+      }, (err) => {
+        console.warn('wordrobe sync error:', err.message);
+      });
+    }).catch((err) => {
+      console.warn('Anonymous auth skipped:', err.message);
     });
   </script>
 
@@ -845,10 +847,33 @@
       'Cashmere Fold', 'Denim Patch', 'Lace Hem', 'Felt Hat'
     ];
 
+    // [drawer index, hours ago, title, note, signature, pocket notes]
+    const SEED = [
+      [0,3,'The good mango','Cut into the last mango expecting nothing and it was perfect. I stood at the counter and ate all of it. Telling no one except you.','Linen Shirt',['This is the best news I have read today.']],
+      [0,29,'','I said "you too" when the waiter told me to enjoy my food. It has been six hours. I am still thinking about it.','Knitted Sock',['I once said it to a dentist.','He will not remember. You will, forever, sorry.']],
+      [0,140,'Bus window','Got the window seat, the right song came on, and nobody called. Twenty minutes of being completely fine.','Felt Hat',[]],
+      [1,11,'For a slow day','You do not have to earn your rest. The laundry will still be there, and it has no feelings about waiting.','Wool Sweater',['Needed this. Closing my laptop now.']],
+      [1,76,'What my nani says','Eat first, then decide if your life is ruined. So far she has been right every time.','Cotton Pocket',['Stealing this.']],
+      [1,260,'','Being new at something is supposed to feel clumsy. It is not a sign you should stop.','Paper Tag',[]],
+      [2,19,'The "I\'m fine" voice','I have got so good at sounding okay that people bring me their problems on my worst days. I do want to help. I also wish someone would ask twice.','Velvet Ribbon',['Asking twice, from here. How are you really?','Same voice. You are not the only one.']],
+      [2,98,'Empty chair','First festival at home without him. Everyone talked a little too loudly so nobody would have to notice.','Silk Collar',['We did that too. Thinking of your family.']],
+      [2,310,'','Some weeks I am not sad exactly, just very tired of being the one who holds it together.','Cashmere Fold',[]],
+      [3,7,'Draft, never sent','I was not busy that weekend. I was hurt that you only asked after everyone else had said no.','Denim Patch',[]],
+      [3,55,'To my old best friend','I saw something that only you would find funny. I had the chat open for ten minutes. I hope you are doing really well.','Lace Hem',['Send it. Or don\'t. But I hope you both laugh again.']],
+      [3,190,'Dad','I never said thank you for the 6 a.m. drops to tuition. You pretended you were awake anyway. I knew.','Warm Mitten',['You can still tell him.']],
+      [4,34,'Replying at once','I no longer answer every message the second it arrives. Nothing has caught fire.','Flannel Sleeve',[]],
+      [4,122,'The five year plan','I made it at nineteen. She meant well, but she had never paid rent. I am letting her off the hook.','Buttoned Cuff',['Mine wanted to be married by 24. Bless her.']],
+      [4,405,'','I used to laugh at jokes that were about me so it would not be awkward. It can be awkward now.','Soft Cardigan',[]],
+      [5,2,'2 a.m. question','Do I actually want this, or did I just say it so many times that changing my mind feels rude?','Cozy Scarf',['Oh. I was not ready for this one.']],
+      [5,66,'','Happy for my friend and jealous of my friend, both at full volume. I do not know where to put that.','Silk Collar',['Both can be true. Feeling one does not cancel the other.']],
+      [5,230,'No conclusion','I miss a city I could not wait to leave. I would not go back. I just miss it.','Linen Shirt',[]]
+    ];
+
     const STORAGE_KEY_POSTS = 'wordrobe_posts_v2';
     const STORAGE_KEY_REACTIONS = 'wordrobe_reactions_v1';
     const STORAGE_KEY_THEME = 'wordrobe_theme_v1';
     const STORAGE_KEY_MY_NOTES = 'wordrobe_my_notes_v1';
+    const ADMIN_PASSCODE = 'wordrobe7171';
 
     let posts = [];
     let userReactions = {};
@@ -901,19 +926,15 @@
       if (el) el.textContent = getPromptForShelf(shelfId);
     }
 
-    const NAME_FIRST = 'Soft Warm Velvet Cotton Cozy Linen Woolly Silky Buttoned Knitted Fuzzy Quilted Ribboned Pleated Stitched Fleecy Lacy Plush Tidy Sleepy Little Sunny Misty Honey Peach Minty Lilac Butter Rosy Cloudy Maple Vanilla Berry Cocoa Pearl Dusty Gentle Snug Dainty Crumpled'.split(' ');
-    const NAME_LAST = 'Cardigan Mitten Ribbon Pocket Scarf Shirt Sweater Collar Cuff Tag Sleeve Sock Fold Patch Hem Hat Button Shawl Beanie Slipper Pyjama Jumper Hoodie Glove Bow Lapel Stitch Thread Tassel Pompom Apron Kurta Dupatta Muffler Waistcoat Blanket Satchel Brooch Bonnet Zipper'.split(' ');
-
-    // 1,600 names; skips any already used on a note or pocket note
     function getMyCuteName() {
-      try { const saved = localStorage.getItem('wordrobe_my_name_v2'); if (saved) return saved; } catch (e) {}
-      const used = new Set(posts.flatMap(p => [p.signature, ...(p.pocketNotes || []).map(n => n.author)]));
-      const all = NAME_FIRST.flatMap(a => NAME_LAST.map(b => a + ' ' + b));
-      const free = all.filter(n => !used.has(n));
-      const pool = free.length ? free : all;
-      const name = pool[Math.floor(Math.random() * pool.length)];
-      try { localStorage.setItem('wordrobe_my_name_v2', name); } catch (e) {}
-      return name;
+      try {
+        let name = sessionStorage.getItem('wordrobe_my_name_session');
+        if (!name) {
+          name = CUTE_NAMES[Math.floor(Math.random() * CUTE_NAMES.length)];
+          sessionStorage.setItem('wordrobe_my_name_session', name);
+        }
+        return name;
+      } catch (e) { return 'Soft Cardigan'; }
     }
 
     function getMyNoteIds() {
@@ -1014,9 +1035,23 @@
 
     // Sync from Firebase (always source of truth)
     let synced = false, pendingHash = false;
+    function getSeedPosts() {
+      const now = Date.now(), H = 3600000;
+      return SEED.map(([d, h, title, content, signature, pn], i) => {
+        const createdAt = now - h * H - Math.floor(Math.random() * H);
+        return {
+          id: 'seed-' + (i + 1), title, shelf: SHELVES[d].id, accent: SHELVES[d].accent, content,
+          excerpt: content.length > 140 ? content.slice(0, 140).trim() + '...' : content,
+          signature, createdAt, date: '', fitsCount: 4 + (i * 7) % 19, warmthCount: 2 + (i * 5) % 13, shareCount: (i * 3) % 6,
+          pocketNotes: pn.map((text, j) => ({ text, author: CUTE_NAMES[(i + j * 5 + 3) % CUTE_NAMES.length],
+            createdAt: createdAt + Math.floor((now - createdAt) * (j + 1) / 3), date: '' }))
+        };
+      });
+    }
+
     window.__syncRemotePosts = function(remotePosts) {
       synced = true;
-      posts = remotePosts;
+      posts = (remotePosts && remotePosts.length) ? remotePosts : getSeedPosts();
       savePosts();
       if (pendingHash) { pendingHash = false; handleHashRoute(); }
       if (activeShelf) renderPosts();
@@ -1127,10 +1162,10 @@
         const noteCount = (post.pocketNotes || []).length;
         return `
           <article class="card" onclick="openReader('${escapeHTML(post.id)}')">
-            <div class="card-accent-bar" style="background:${escapeHTML(post.accent || '#69555E')}"></div>
+            <div class="card-accent-bar" style="background:${post.accent || '#69555E'}"></div>
             <div class="meta">
               <span>${escapeHTML(getShelfDisplayName(post.shelf))}</span>
-              <span class="meta-date">${escapeHTML(when(post))}</span>
+              <span class="meta-date">${escapeHTML(post.date || '')}</span>
             </div>
             ${post.title ? `<h2>${escapeHTML(post.title)}</h2>` : ''}
             <p>${escapeHTML(post.excerpt || post.content)}</p>
@@ -1162,7 +1197,7 @@
       if (!post) return;
       currentPostId = id;
       if (window.__wordrobeDB && window.__firebaseReady) window.__wordrobeDB.recordPostRead(id);
-      document.getElementById('readerMeta').innerHTML = `<span>${escapeHTML(getShelfDisplayName(post.shelf))}</span><span class="meta-date">${escapeHTML(when(post))}</span>`;
+      document.getElementById('readerMeta').innerHTML = `<span>${escapeHTML(getShelfDisplayName(post.shelf))}</span><span class="meta-date">${escapeHTML(post.date || '')}</span>`;
       document.getElementById('readerTitle').textContent = post.title || 'Unlabelled note';
       document.getElementById('readerBody').innerHTML = String(post.content || '').split(/\n+/).map(p => `<p>${escapeHTML(p)}</p>`).join('');
       document.getElementById('readerSig').textContent = post.signature || 'wordrobe';
@@ -1193,7 +1228,7 @@
       list.innerHTML = notes.map((n, idx) => `
         <div class="pocket-note">
           <div>${escapeHTML(n.text)}</div>
-          <div class="pocket-note-meta"><strong>${escapeHTML(n.author || CUTE_NAMES[idx % CUTE_NAMES.length])}</strong> · ${escapeHTML(when(n) || 'Just now')}</div>
+          <div class="pocket-note-meta"><strong>${escapeHTML(n.author || CUTE_NAMES[idx % CUTE_NAMES.length])}</strong> · ${escapeHTML(n.date || 'Just now')}</div>
         </div>`).join('');
     }
 
@@ -1206,7 +1241,7 @@
       const post = posts.find(p => p.id === currentPostId);
       if (!post) return;
       if (!post.pocketNotes) post.pocketNotes = [];
-      const pocketObj = { text, author: getMyCuteName(), date: '', createdAt: Date.now() };
+      const pocketObj = { text, author: getMyCuteName(), date: 'Just now' };
       post.pocketNotes.push(pocketObj);
       input.value = ''; savePosts(); renderPocketNotes(post); if (activeShelf) renderPosts();
       playFoldAndTuckSound();
@@ -1243,7 +1278,7 @@
       const shelfMeta = SHELVES.find(s => s.id === shelf) || SHELVES[0];
       const newPost = {
         id: 'note-' + Date.now(),
-        title, shelf, date: '', createdAt: Date.now(), accent: shelfMeta.accent,
+        title, shelf, date: 'Just now', accent: shelfMeta.accent,
         excerpt: content.length > 140 ? content.slice(0, 140).trim() + '...' : content,
         content, signature: getMyCuteName(), fitsCount: 0, warmthCount: 0, shareCount: 0, pocketNotes: []
       };
@@ -1289,64 +1324,256 @@
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function backdropClose(event, id) { if (event.target.id === id) closeModal(id); }
 
-    // Share Card
+    // Share Card (Multi-slide Instagram Carousel)
+    let shareSlides = [];
+    let currentShareSlideIdx = 0;
+
     function copyCurrentNoteLink() {
       const url = currentPostId ? `${window.location.origin}${window.location.pathname}#${currentPostId}` : window.location.href;
       const t = document.createElement('input'); t.value = url; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t);
       showToast('Note link copied!');
     }
+
     function wrapCanvasText(ctx, text, maxWidth) {
-      const words = String(text).split(/\s+/), lines = []; let line = '';
-      for (const w of words) { const test = line ? line + ' ' + w : w; if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = w; } else line = test; }
+      const words = String(text).split(/\s+/).filter(Boolean), lines = [];
+      let line = '';
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = test;
+        }
+      }
       if (line) lines.push(line);
       return lines;
     }
+
+    function buildParagraphLines(ctx, text, maxWidth) {
+      const rawParas = String(text || '').replace(/\r\n/g, '\n').split(/\n+/);
+      const items = [];
+      rawParas.forEach((p, idx) => {
+        const trimmed = p.trim();
+        if (!trimmed) return;
+        const wrapped = wrapCanvasText(ctx, trimmed, maxWidth);
+        wrapped.forEach(l => items.push({ type: 'line', text: l }));
+        if (idx < rawParas.length - 1) items.push({ type: 'gap' });
+      });
+      return items;
+    }
+
+    function paginateSlideItems(items, firstSlideMaxH, nextSlideMaxH, lineHeight, gapHeight) {
+      const slides = [];
+      let current = [];
+      let usedH = 0;
+      let maxH = firstSlideMaxH;
+
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        const h = item.type === 'gap' ? gapHeight : lineHeight;
+        if (item.type === 'gap' && current.length === 0) continue;
+
+        if (usedH + h > maxH && current.length > 0) {
+          while (current.length && current[current.length - 1].type === 'gap') current.pop();
+          slides.push(current);
+          current = [];
+          usedH = 0;
+          maxH = nextSlideMaxH;
+          if (item.type === 'gap') continue;
+        }
+        current.push(item);
+        usedH += h;
+      }
+      if (current.length > 0) {
+        while (current.length && current[current.length - 1].type === 'gap') current.pop();
+        slides.push(current);
+      }
+      return slides;
+    }
+
+    function renderShareSlideToDataUrl(post, slideIdx) {
+      const slide = shareSlides[slideIdx];
+      const total = shareSlides.length;
+      const canvas = document.getElementById('shareCardCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = 1080, H = 1080;
+
+      ctx.fillStyle = '#FAF8F5';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#DDD3C7';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(54, 54, W - 108, H - 108);
+
+      ctx.fillStyle = post.accent || '#69555E';
+      ctx.fillRect(54, 54, 10, H - 108);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = post.accent || '#69555E';
+      ctx.font = '700 22px Lato, sans-serif';
+      ctx.fillText(getShelfDisplayName(post.shelf).toUpperCase(), 116, 132);
+
+      if (total > 1) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#9B8E82';
+        ctx.font = '400 22px Lato, sans-serif';
+        ctx.fillText(`${slideIdx + 1} / ${total}`, W - 116, 132);
+      }
+
+      const contentW = W - 232;
+      let cursorY = 190;
+
+      if (slideIdx === 0 && post.title) {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#262422';
+        ctx.font = `500 ${slide.fontSize}px Lora, Georgia, serif`;
+        const titleLines = wrapCanvasText(ctx, post.title, contentW);
+        titleLines.forEach(tl => {
+          ctx.fillText(tl, 116, cursorY + slide.fontSize);
+          cursorY += slide.lineHeight;
+        });
+        cursorY += 14;
+        ctx.fillStyle = '#D9CFC3';
+        ctx.fillRect(116, cursorY, 72, 3);
+        cursorY += 42;
+      } else {
+        cursorY = 200;
+      }
+
+      const lh = slide.lineHeight;
+      const gh = slide.gapHeight;
+      let blockH = 0;
+      slide.items.forEach(it => { blockH += it.type === 'gap' ? gh : lh; });
+      const availH = (H - 175) - cursorY;
+      if (total === 1 && blockH < availH * 0.72) {
+        cursorY += (availH - blockH) / 2;
+      }
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#2E2B29';
+      ctx.font = `400 ${slide.fontSize}px Lora, Georgia, serif`;
+      slide.items.forEach(it => {
+        if (it.type === 'gap') {
+          cursorY += gh;
+        } else {
+          ctx.fillText(it.text, 116, cursorY + slide.fontSize);
+          cursorY += lh;
+        }
+      });
+
+      ctx.fillStyle = '#E6DFD6';
+      ctx.fillRect(116, H - 150, contentW, 1.5);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#6E6A66';
+      ctx.font = '400 24px Lato, sans-serif';
+      ctx.fillText(post.signature || 'Anonymous', 116, H - 102);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#8C7260';
+      ctx.font = '500 26px Lora, Georgia, serif';
+      ctx.fillText('wordrobe', W - 116, H - 102);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function updateShareCardPreview() {
+      const post = posts.find(p => p.id === currentPostId);
+      if (!post || shareSlides.length === 0) return;
+
+      const dataUrl = renderShareSlideToDataUrl(post, currentShareSlideIdx);
+      document.getElementById('shareCardImg').src = dataUrl;
+
+      const total = shareSlides.length;
+      const nav = document.getElementById('shareSlideNav');
+      const sub = document.getElementById('shareCardSub');
+      const btn = document.getElementById('shareDownloadBtn');
+
+      if (total > 1) {
+        nav.style.display = 'flex';
+        document.getElementById('shareSlideIndicator').textContent = `${currentShareSlideIdx + 1} / ${total}`;
+        document.getElementById('sharePrevBtn').disabled = currentShareSlideIdx === 0;
+        document.getElementById('shareNextBtn').disabled = currentShareSlideIdx === total - 1;
+        sub.textContent = `${total} slides ready for Instagram carousel`;
+        btn.textContent = `Save all ${total} slides`;
+      } else {
+        nav.style.display = 'none';
+        sub.textContent = 'Quoted card ready';
+        btn.textContent = 'Save / Share card';
+      }
+    }
+
+    function changeShareSlide(delta) {
+      const next = currentShareSlideIdx + delta;
+      if (next < 0 || next >= shareSlides.length) return;
+      currentShareSlideIdx = next;
+      updateShareCardPreview();
+    }
+
     function openShareCardModal() {
-      const post = posts.find(p => p.id === currentPostId); if (!post) return;
+      const post = posts.find(p => p.id === currentPostId);
+      if (!post) return;
       if (!isMyNote(post.id)) {
         post.shareCount = (post.shareCount || 0) + 1; savePosts();
         if (window.__wordrobeDB && window.__firebaseReady) window.__wordrobeDB.incrementShareCount(post.id);
       }
-      const canvas = document.getElementById('shareCardCanvas'), ctx = canvas.getContext('2d'), W = 1080, H = 1350;
-      const serif = 'Lora, Georgia, serif', accent = post.accent || '#69555E';
-      const text = (x, y, str, font, color, align = 'left') => { ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(str, x, y); };
-      ctx.fillStyle = '#FAF6F1'; ctx.fillRect(0, 0, W, H);
-      // header, like a post
-      ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(110, 110, 42, 0, Math.PI * 2); ctx.fill();
-      text(110, 126, 'w', '46px ' + serif, '#FAF6F1', 'center');
-      text(174, 105, post.signature || 'wordrobe', '600 34px Lato, sans-serif', '#262422');
-      text(174, 147, getShelfDisplayName(post.shelf), '28px Lato, sans-serif', '#6E6A66');
-      // the note on its card
-      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(60, 200, W - 120, 900);
-      ctx.fillStyle = accent; ctx.fillRect(60, 200, 10, 900);
-      ctx.font = '44px ' + serif;
-      let lines = wrapCanvasText(ctx, (post.title ? post.title + ' — ' : '') + post.content, W - 260);
-      if (lines.length > 11) { lines = lines.slice(0, 11); lines[10] += '…'; }
-      lines.forEach((l, i) => text(W / 2, 650 - (lines.length - 1) * 34 + i * 68, l, '44px ' + serif, '#262422', 'center'));
-      // footer
-      text(60, 1175, '♡ ' + (post.warmthCount || 0) + ' warmth    ' + (post.fitsCount || 0) + ' fits', '32px Lato, sans-serif', '#262422');
-      shareBlob = null;
-      canvas.toBlob(b => { shareBlob = b; }, 'image/png');
-      document.getElementById('shareCardImg').src = canvas.toDataURL('image/png');
+
+      const canvas = document.getElementById('shareCardCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = 1080, H = 1080;
+      const contentW = W - 232;
+
+      let titleBlockH = 0;
+      const charLen = String(post.content || '').length;
+      let fontSize = 36, lineHeight = 56, gapHeight = 28;
+      if (charLen < 140) { fontSize = 44; lineHeight = 68; gapHeight = 32; }
+      else if (charLen > 320 && charLen <= 620) { fontSize = 32; lineHeight = 50; gapHeight = 24; }
+      else if (charLen > 620) { fontSize = 30; lineHeight = 47; gapHeight = 22; }
+
+      if (post.title) {
+        ctx.font = `500 ${fontSize}px Lora, Georgia, serif`;
+        const tLines = wrapCanvasText(ctx, post.title, contentW);
+        titleBlockH = tLines.length * lineHeight + 56;
+      }
+
+      const firstMaxH = (H - 185) - (190 + titleBlockH);
+      const nextMaxH = (H - 185) - 200;
+
+      ctx.font = `400 ${fontSize}px Lora, Georgia, serif`;
+      const items = buildParagraphLines(ctx, post.content, contentW);
+      const rawSlides = paginateSlideItems(items, firstMaxH, nextMaxH, lineHeight, gapHeight);
+
+      shareSlides = rawSlides.map(slideItems => ({
+        items: slideItems,
+        fontSize,
+        lineHeight,
+        gapHeight
+      }));
+      currentShareSlideIdx = 0;
+
+      updateShareCardPreview();
       document.getElementById('shareCardModal').classList.add('open');
       if (activeShelf) renderPosts();
     }
-    let shareBlob = null;
-    function saveCard() {
-      if (!shareBlob) return;
-      const a = document.createElement('a'); a.href = URL.createObjectURL(shareBlob); a.download = 'wordrobe-note.png';
-      document.body.appendChild(a); a.click(); a.remove();
-      showToast('Card saved.');
-    }
-    async function downloadOrShareCard() {
-      if (!shareBlob) { showToast('Card is still loading, tap again.'); return; }
-      const file = new File([shareBlob], 'wordrobe-note.png', { type: 'image/png' });
-      const url = `${location.origin}${location.pathname}#${currentPostId}`;
-      if (!navigator.canShare || !navigator.canShare({ files: [file] })) { saveCard(); return; }
-      // copied so it can be pasted into an Instagram link sticker
-      if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
-      try { await navigator.share({ files: [file], text: 'Read this on wordrobe: ' + url }); }
-      catch (e) { if (e.name !== 'AbortError') saveCard(); }
+
+    function downloadOrShareCard() {
+      const post = posts.find(p => p.id === currentPostId);
+      if (!post || shareSlides.length === 0) return;
+
+      const total = shareSlides.length;
+      shareSlides.forEach((_, idx) => {
+        setTimeout(() => {
+          const dataUrl = renderShareSlideToDataUrl(post, idx);
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = total > 1 ? `wordrobe-note-slide-${idx + 1}.png` : 'wordrobe-note.png';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }, idx * 260);
+      });
+      setTimeout(() => updateShareCardPreview(), total * 260 + 80);
+      showToast(total > 1 ? `Saving all ${total} slides for Instagram!` : 'Quote card saved!');
     }
 
     // Fresh Separate Admin Dashboard (#admin)
@@ -1364,137 +1591,76 @@
     }
 
     function closeAdminDashboard() {
-      if (window.__wordrobeDB) window.__wordrobeDB.adminLogout();
       document.getElementById('adminOverlay').classList.remove('open');
       document.body.style.overflow = '';
       try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
     }
 
-    async function unlockAdmin(event) {
+    function unlockAdmin(event) {
       event.preventDefault();
-      const pass = document.getElementById('adminPassInput');
-      if (!window.__wordrobeDB) { showToast('Still connecting, try again.'); return; }
-      try {
-        await window.__wordrobeDB.adminLogin(document.getElementById('adminEmailInput').value.trim(), pass.value);
-        pass.value = '';
-      } catch (e) { showToast('Login failed. Check email and password.'); }
+      const val = document.getElementById('adminPassInput').value.trim();
+      if (val !== ADMIN_PASSCODE) { showToast('Incorrect passcode.'); return; }
+      adminUnlocked = true;
+      try { localStorage.setItem('wordrobe_is_admin', 'true'); } catch (e) {}
+      document.getElementById('adminPassInput').value = '';
+      document.getElementById('adminGate').style.display = 'none';
+      document.getElementById('adminContent').style.display = 'block';
+      renderAdminDashboard();
+      showToast('Admin dashboard unlocked.');
     }
-
-    window.__setAdmin = function(isAdmin) {
-      adminUnlocked = isAdmin;
-      if (isAdmin) { try { localStorage.setItem('wordrobe_is_admin', 'true'); } catch (e) {} }
-      if (document.getElementById('adminOverlay').classList.contains('open')) openAdminDashboard();
-    };
-    window.__adminDenied = async function() {
-      showToast('This account is not the admin.');
-      await window.__wordrobeDB.adminLogout();
-    };
-
-    let adminShelf = null;
-    function adminFilter(id) { adminShelf = id; renderAdminDashboard(); document.getElementById(id ? 'adminShelfView' : 'adminStatsGrid').scrollIntoView(); }
-    const sum = o => Object.values(o || {}).reduce((x, y) => x + (Number(y) || 0), 0), num = v => Number(v) || 0;
-    const when = p => p.createdAt ? formatTimeAgo(p.createdAt) : (p.date || '');
 
     function renderAdminDashboard() {
-      const a = window.__analytics || {};
-      const brand = document.querySelector('#adminContent .brand');
-      if (!brand.innerHTML) brand.innerHTML = document.querySelector('header .brand').innerHTML;
-      const reads = sum(a.postReads), time = sum(a.postTime);
-      const stats = [
-        ['Unique visitors', num(a.uniqueVisitors)], ['Total visits', num(a.totalVisits)],
-        ['Total reads', reads], ['Unique readers', sum(a.postUniqueReaders)],
-        ['Total read time', formatDuration(time)], ['Average per read', formatDuration(reads ? time / reads : 0)],
-        ['Notes', posts.length], ['Pocket notes', posts.reduce((n, p) => n + (p.pocketNotes || []).length, 0)],
-        ['Last visitor', formatTimeAgo(a.lastVisitorAt)]
-      ];
-      document.getElementById('adminStatsGrid').innerHTML = stats.map(([l, v]) =>
-        `<div class="stat-card"><div class="stat-label">${l}</div><div class="stat-value">${v}</div></div>`).join('');
+      const a = window.__analytics || { uniqueVisitors: 0, totalVisits: 0, lastVisitorAt: 0, shelfTime: {}, postReads: {}, postUniqueReaders: {}, postTime: {} };
+      const totalPocketNotes = posts.reduce((acc, p) => acc + ((p.pocketNotes || []).length), 0);
 
-      document.getElementById('adminShelfStats').innerHTML = SHELVES.map((s, i) => `
-        <button type="button" class="almirah-shelf" onclick="adminFilter(SHELVES[${i}].id)">
-          <span class="shelf-label-text">${s.name}</span>
-          <span class="meta-date">${posts.filter(p => matchesShelf(p.shelf, s.id)).length} notes</span>
-          <span class="drawer-knob"></span>
-        </button>`).join('');
+      document.getElementById('adminStatsGrid').innerHTML = `
+        <div class="stat-card"><div class="stat-label">Total notes</div><div class="stat-value">${posts.length}</div><div class="stat-sub">Live in Firebase</div></div>
+        <div class="stat-card"><div class="stat-label">Pocket notes</div><div class="stat-value">${totalPocketNotes}</div><div class="stat-sub">Across all drawers</div></div>
+        <div class="stat-card"><div class="stat-label">Unique visitors</div><div class="stat-value">${a.uniqueVisitors || 0}</div><div class="stat-sub">${a.totalVisits || 0} total visits</div></div>
+        <div class="stat-card"><div class="stat-label">Last visitor</div><div class="stat-value" style="font-size:1.15rem;">${formatTimeAgo(a.lastVisitorAt)}</div><div class="stat-sub">Excluding your device</div></div>
+      `;
 
-      document.getElementById('adminAlmirah').classList.toggle('hidden', !!adminShelf);
-      document.getElementById('adminShelfView').classList.toggle('open', !!adminShelf);
-      if (!adminShelf) return;
-      const meta = SHELVES.find(s => s.id === adminShelf);
-      document.getElementById('adminHeading').textContent = meta.name;
-      document.getElementById('adminDescription').textContent = meta.description;
-      document.getElementById('adminShelfTime').textContent = formatDuration((a.shelfTime || {})[meta.id]) + ' spent here';
-      const list = posts.filter(p => matchesShelf(p.shelf, adminShelf));
-      document.getElementById('adminNotesList').innerHTML = list.length ? list.map(p => {
-        const r = num((a.postReads || {})[p.id]), t = num((a.postTime || {})[p.id]), pn = p.pocketNotes || [];
+      document.getElementById('adminShelfStats').innerHTML = SHELVES.map(s => {
+        const count = posts.filter(p => matchesShelf(p.shelf, s.id)).length;
+        const sec = (a.shelfTime && a.shelfTime[s.id]) || 0;
         return `
-        <div>
-          <article class="card admin-card">
-            <div class="card-accent-bar" style="background:${escapeHTML(p.accent || '#69555E')}"></div>
-            <div class="meta"><span>${escapeHTML(getShelfDisplayName(p.shelf))}</span><span class="meta-date">${escapeHTML(when(p))}</span></div>
-            ${p.title ? `<h2>${escapeHTML(p.title)}</h2>` : ''}
-            <p>${escapeHTML(p.content || '')}</p>
-            <div class="card-footer">
-              <div class="reactions-row">
-                <span class="react-btn">This fits me too ${num(p.fitsCount)}</span>
-                <span class="react-btn">Leaving warmth ${num(p.warmthCount)}</span>
-                <span class="react-btn">Passed along ${num(p.shareCount)}</span>
-              </div>
-              <span class="pocket-link">${pn.length} pocket ${pn.length === 1 ? 'note' : 'notes'}</span>
+          <div class="admin-row">
+            <div class="admin-row-main">
+              <div class="admin-row-title">${escapeHTML(s.name)}</div>
+              <div class="admin-row-meta">${count} notes · ${formatDuration(sec)} screen time</div>
             </div>
-            ${pn.map((n, i) => `
-              <div class="admin-pocket-item"><span><strong>${escapeHTML(n.author || 'Anonymous')}:</strong> ${escapeHTML(n.text)}</span>
-                <button type="button" class="danger-btn" onclick="adminDeletePocketNote('${escapeHTML(p.id)}', ${i})">Delete</button></div>`).join('')}
-          </article>
-          <div class="card-footer" style="margin-top:8px;border:0;padding:0 8px;">
-            <span class="meta-date">Reads ${r} · Readers ${num((a.postUniqueReaders || {})[p.id])} · Read time ${formatDuration(t)} · Average ${formatDuration(r ? t / r : 0)}</span>
-            <button type="button" class="danger-btn" onclick="adminDeleteNote('${escapeHTML(p.id)}')">Delete note</button>
-          </div>
-        </div>`;
-      }).join('') : `<div class="empty-state"><p>This shelf is quiet right now.</p></div>`;
-    }
+          </div>`;
+      }).join('');
 
-    // [drawer index, hours ago, title, note, signature, pocket notes]
-    const SEED = [
-      [0,3,'The good mango','Cut into the last mango expecting nothing and it was perfect. I stood at the counter and ate all of it. Telling no one except you.','Linen Shirt',['This is the best news I have read today.']],
-      [0,29,'','I said "you too" when the waiter told me to enjoy my food. It has been six hours. I am still thinking about it.','Knitted Sock',['I once said it to a dentist.','He will not remember. You will, forever, sorry.']],
-      [0,140,'Bus window','Got the window seat, the right song came on, and nobody called. Twenty minutes of being completely fine.','Felt Hat',[]],
-      [1,11,'For a slow day','You do not have to earn your rest. The laundry will still be there, and it has no feelings about waiting.','Wool Sweater',['Needed this. Closing my laptop now.']],
-      [1,76,'What my nani says','Eat first, then decide if your life is ruined. So far she has been right every time.','Cotton Pocket',['Stealing this.']],
-      [1,260,'','Being new at something is supposed to feel clumsy. It is not a sign you should stop.','Paper Tag',[]],
-      [2,19,'The "I\'m fine" voice','I have got so good at sounding okay that people bring me their problems on my worst days. I do want to help. I also wish someone would ask twice.','Velvet Ribbon',['Asking twice, from here. How are you really?','Same voice. You are not the only one.']],
-      [2,98,'Empty chair','First festival at home without him. Everyone talked a little too loudly so nobody would have to notice.','Silk Collar',['We did that too. Thinking of your family.']],
-      [2,310,'','Some weeks I am not sad exactly, just very tired of being the one who holds it together.','Cashmere Fold',[]],
-      [3,7,'Draft, never sent','I was not busy that weekend. I was hurt that you only asked after everyone else had said no.','Denim Patch',[]],
-      [3,55,'To my old best friend','I saw something that only you would find funny. I had the chat open for ten minutes. I hope you are doing really well.','Lace Hem',['Send it. Or don\'t. But I hope you both laugh again.']],
-      [3,190,'Dad','I never said thank you for the 6 a.m. drops to tuition. You pretended you were awake anyway. I knew.','Warm Mitten',['You can still tell him.']],
-      [4,34,'Replying at once','I no longer answer every message the second it arrives. Nothing has caught fire.','Flannel Sleeve',[]],
-      [4,122,'The five year plan','I made it at nineteen. She meant well, but she had never paid rent. I am letting her off the hook.','Buttoned Cuff',['Mine wanted to be married by 24. Bless her.']],
-      [4,405,'','I used to laugh at jokes that were about me so it would not be awkward. It can be awkward now.','Soft Cardigan',[]],
-      [5,2,'2 a.m. question','Do I actually want this, or did I just say it so many times that changing my mind feels rude?','Cozy Scarf',['Oh. I was not ready for this one.']],
-      [5,66,'','Happy for my friend and jealous of my friend, both at full volume. I do not know where to put that.','Silk Collar',['Both can be true. Feeling one does not cancel the other.']],
-      [5,230,'No conclusion','I miss a city I could not wait to leave. I would not go back. I just miss it.','Linen Shirt',[]]
-    ];
+      const listEl = document.getElementById('adminNotesList');
+      if (posts.length === 0) {
+        listEl.innerHTML = `<div class="empty-state"><p>All drawers are completely empty.</p></div>`;
+        return;
+      }
 
-    async function adminStartFresh() {
-      if (!confirm('This permanently deletes EVERY current note, including ones visitors wrote, and adds the new set. Continue?')) return;
-      const now = Date.now(), H = 3600000;
-      const notes = SEED.map(([d, h, title, content, signature, pn], i) => {
-        const createdAt = now - h * H - Math.floor(Math.random() * H);
-        return {
-          id: 'seed-' + (i + 1), title, shelf: SHELVES[d].id, accent: SHELVES[d].accent, content,
-          excerpt: content.length > 140 ? content.slice(0, 140).trim() + '...' : content,
-          signature, createdAt, date: '', fitsCount: 4 + (i * 7) % 19, warmthCount: 2 + (i * 5) % 13, shareCount: (i * 3) % 6,
-          pocketNotes: pn.map((text, j) => ({ text, author: CUTE_NAMES[(i + j * 5 + 3) % CUTE_NAMES.length],
-            createdAt: createdAt + Math.floor((now - createdAt) * (j + 1) / 3), date: '' }))
-        };
-      });
-      const res = window.__wordrobeDB ? await window.__wordrobeDB.replaceAll(notes) : null;
-      showToast(res && res.ok ? 'Fresh notes are in.' : 'Failed: ' + (res ? res.error : 'Firebase not ready'));
+      listEl.innerHTML = posts.map(post => {
+        const pNotes = post.pocketNotes || [];
+        const reads = (a.postReads && a.postReads[post.id]) || 0;
+        return `
+          <div class="admin-row">
+            <div class="admin-row-main">
+              <div class="admin-row-title">${escapeHTML(post.title || 'Unlabelled note')}</div>
+              <div class="admin-row-meta">${escapeHTML(getShelfDisplayName(post.shelf))} · ${escapeHTML(post.signature || 'Anonymous')} · ${escapeHTML(post.date || '')} · ${reads} reads</div>
+              <div style="font-size:0.88rem; color:var(--muted); margin-top:6px;">${escapeHTML(String(post.content || '').slice(0, 140))}</div>
+              ${pNotes.map((pn, idx) => `
+                <div class="admin-pocket-item">
+                  <span><strong>${escapeHTML(pn.author || 'Anonymous')}:</strong> ${escapeHTML(pn.text)}</span>
+                  <button type="button" class="danger-btn" onclick="adminDeletePocketNote('${escapeHTML(post.id)}', ${idx})">Delete</button>
+                </div>
+              `).join('')}
+            </div>
+            <button type="button" class="danger-btn" onclick="adminDeleteNote('${escapeHTML(post.id)}')">Delete note</button>
+          </div>`;
+      }).join('');
     }
 
     async function adminDeleteNote(postId) {
-      if (!postId || !confirm('Delete this note permanently?')) return;
+      if (!postId) return;
       const res = await window.__wordrobeDB.deleteNote(postId);
       if (res && res.ok) {
         posts = posts.filter(p => p.id !== postId);
@@ -1508,7 +1674,6 @@
     }
 
     async function adminDeleteAllNotes() {
-      if (!confirm('Delete every note permanently?')) return;
       const res = await window.__wordrobeDB.deleteAllNotes();
       if (res && res.ok) {
         posts = [];
@@ -1521,18 +1686,17 @@
       }
     }
 
-    async function adminDeletePocketNote(postId, idx) {
+    function adminDeletePocketNote(postId, idx) {
       const post = posts.find(p => p.id === postId);
-      if (!post || !confirm('Delete this pocket note?')) return;
-      const next = (post.pocketNotes || []).filter((_, i) => i !== idx);
-      const res = await window.__wordrobeDB.deletePocketNote(postId, next);
-      if (!res || !res.ok) { showToast('Delete failed: ' + (res ? res.error : 'Firebase not ready')); return; }
-      post.pocketNotes = next; savePosts(); renderAdminDashboard();
+      if (!post || !Array.isArray(post.pocketNotes)) return;
+      post.pocketNotes.splice(idx, 1);
+      savePosts();
+      if (window.__wordrobeDB && window.__firebaseReady) window.__wordrobeDB.deletePocketNote(postId, post.pocketNotes);
+      renderAdminDashboard();
       showToast('Pocket note deleted.');
     }
 
     function resetAnalyticsStats() {
-      if (!confirm('Reset all visitor and read stats to zero?')) return;
       if (window.__wordrobeDB && window.__firebaseReady) window.__wordrobeDB.resetStats();
       window.__analytics = { uniqueVisitors: 0, totalVisits: 0, lastVisitorAt: 0, shelfTime: {}, postTime: {}, postReads: {}, postUniqueReaders: {} };
       renderAdminDashboard();
@@ -1547,22 +1711,17 @@
 
     // Screen time tracker
     setInterval(() => {
-      if (document.hidden || document.getElementById('adminOverlay').classList.contains('open')) return;
+      if (document.hidden || adminUnlocked) return;
       if ((activeShelf || currentPostId) && window.__wordrobeDB && window.__firebaseReady) {
-        window.__wordrobeDB.recordScreenTime(activeShelf, currentPostId, 5);
+        window.__wordrobeDB.recordScreenTime(activeShelf, currentPostId, 10);
       }
-    }, 5000);
+    }, 10000);
 
     // Hash routing
     function handleHashRoute() {
       const h = window.location.hash || '';
       if (h === '#admin') { openAdminDashboard(); return; }
       document.getElementById('adminOverlay').classList.remove('open');
-      document.body.style.overflow = currentPostId ? 'hidden' : '';
-      if (currentPostId && h !== '#' + currentPostId) {
-        document.getElementById('reader').classList.remove('open');
-        document.body.style.overflow = ''; currentPostId = null;
-      }
       if (h.startsWith('#shelf:')) {
         const raw = decodeURIComponent(h.slice('#shelf:'.length));
         const normalized = raw === 'What Fits Right Now' ? 'Regular Wear' : raw;
@@ -1571,8 +1730,7 @@
       }
       if (h && h !== '#') {
         const found = posts.find(p => p.id === h.slice(1));
-        if (found) { if (currentPostId !== found.id) openReader(found.id); return; }
-        if (!synced) { pendingHash = true; return; }
+        if (found) { openReader(found.id); return; }
       }
       showAlmirah();
     }
@@ -1584,13 +1742,18 @@
       const chosen = valid.includes(theme) ? theme : 'white';
       document.documentElement.setAttribute('data-theme', chosen);
       valid.forEach(t => { const b = document.getElementById('btn-' + t); if (b) b.classList.toggle('active-theme', t === chosen); });
-      document.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('active-theme', b.dataset.t === chosen));
       try { localStorage.setItem(STORAGE_KEY_THEME, chosen); } catch (e) {}
     }
 
     // Boot
     (function init() {
       try { setTheme(localStorage.getItem(STORAGE_KEY_THEME) || 'white'); } catch (e) { setTheme('white'); }
+      try {
+        const cached = JSON.parse(localStorage.getItem(STORAGE_KEY_POSTS) || '[]');
+        posts = cached.length ? cached : getSeedPosts();
+      } catch (e) {
+        posts = getSeedPosts();
+      }
       renderAlmirah();
       if (window.location.hash) handleHashRoute();
     })();
